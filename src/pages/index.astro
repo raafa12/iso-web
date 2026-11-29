@@ -12,7 +12,6 @@ import { ISO_CLASSICS } from '../data/isolation-drop';
 // Orden en el perchero: camiseta negra, sudadera gris, camiseta blanca, camiseta gris, sudadera negra
 const RACK_ORDER = [0, 4, 1, 2, 3].map((i) => ISO_CLASSICS[i]);
 import Footer from '../components/Footer.astro';
-import LogoOutro from '../components/LogoOutro.astro';
 ---
 
 <Layout>
@@ -26,7 +25,6 @@ import LogoOutro from '../components/LogoOutro.astro';
     </div>
     <TournamentRecap />
     <About />
-    <LogoOutro />
   </main>
   <Footer />
 </Layout>

@@ -34,6 +34,9 @@
         <p data-reveal data-early data-delay="180" class="about-tag">
           Drops limitados. Ropa de calidad. Call for an ISO.
         </p>
+        <div class="about-logo" data-reveal data-early data-delay="270">
+          <img src="/iso-logo-tagline-white.webp" alt="ISO · Basketball clothing brand" width="1800" height="558" loading="lazy" />
+        </div>
       </div>
       </div>
     </div>
@@ -151,6 +154,33 @@
   :global(html.fx) .eyebrow:global(.is-in) .line { width: 1.75rem; }
 
   .about-tag { color: var(--white) !important; font-weight: 500 !important; }
+
+  /* Logo pequeño debajo del texto, con un brillo azul que lo recorre de vez en cuando */
+  .about-logo {
+    position: relative;
+    width: clamp(150px, 16vw, 200px);
+    margin-top: 0.75rem;
+  }
+  .about-logo img { width: 100%; height: auto; display: block; }
+  .about-logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(126, 200, 227, 0.95) 50%, transparent 60%);
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-mask: url(/iso-logo-tagline-white.webp) center / contain no-repeat;
+    mask: url(/iso-logo-tagline-white.webp) center / contain no-repeat;
+    animation: about-shine 6s ease-in-out 1.5s infinite;
+    pointer-events: none;
+  }
+  @keyframes about-shine {
+    0% { background-position: 100% 0; }
+    30%, 100% { background-position: 0% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-logo::after { animation: none; opacity: 0; }
+  }
 
   .filled {
     color: var(--white);
