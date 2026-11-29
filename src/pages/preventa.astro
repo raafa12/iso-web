@@ -824,22 +824,6 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     transition: opacity 0.3s;
   }
   .pv-list :global(.ps-mediawrap.is-tilt)::after { opacity: 1; }
-  /* "Próximamente": una línea de luz escanea la foto difuminada */
-  .pv-list :global(.ps-veil)::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 28%;
-    background: linear-gradient(180deg, transparent, rgba(126, 200, 227, 0.18) 70%, rgba(126, 200, 227, 0.55) 98%, transparent);
-    animation: pv-scan 3.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
-    mix-blend-mode: screen;
-  }
-  .pv-list :global(.ps-item:nth-child(2) .ps-veil)::before { animation-delay: 0.45s; }
-  .pv-list :global(.ps-item:nth-child(3) .ps-veil)::before { animation-delay: 0.9s; }
-  .pv-list :global(.ps-item:nth-child(4) .ps-veil)::before { animation-delay: 1.35s; }
-  .pv-list :global(.ps-veil b) { animation: pv-flicker 4.5s steps(1) infinite; }
   /* Lista prioritaria: un brillo recorre el borde */
   .pv-list :global(.ps-notify.featured) { position: relative; overflow: hidden; }
   .pv-list :global(.ps-notify.featured)::after {
@@ -877,8 +861,6 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   @keyframes pv-slide { from { opacity: 0; transform: translateX(-14%) skewX(-8deg); } to { opacity: 1; transform: none; } }
   @keyframes pv-rise { from { transform: translateY(105%); } to { transform: none; } }
   @keyframes pv-flip { from { transform: translateY(-38%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
-  @keyframes pv-scan { 0% { transform: translateY(-100%); opacity: 0; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(360%); opacity: 0; } }
-  @keyframes pv-flicker { 0%, 100% { opacity: 1; } 91% { opacity: 1; } 92% { opacity: 0.35; } 93% { opacity: 1; } 95% { opacity: 0.6; } 96% { opacity: 1; } }
   @keyframes pv-border { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
   @keyframes pv-shock { 0% { opacity: 0.9; transform: translateX(-50%) scale(0.2); } 100% { opacity: 0; transform: translateX(-50%) scale(1.2); } }
   @keyframes pv-bounce {
@@ -892,7 +874,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
   @media (prefers-reduced-motion: reduce) {
     .pv-eyebrow, .pv-outline, .pv-fill, .pv-def, .pv-clock, .pv-facts li, .pv-clock-nums b.flip { animation: none !important; }
-    .pv-list :global(.ps-veil)::before, .pv-list :global(.ps-veil b), .pv-list :global(.ps-notify.featured)::after { animation: none; display: none; }
+    .pv-list :global(.ps-notify.featured)::after { animation: none; display: none; }
   }
 
   @keyframes pv-marquee { to { transform: translateX(-50%); } }

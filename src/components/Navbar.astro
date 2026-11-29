@@ -79,14 +79,15 @@ const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself",
 )}
 
 <style>
-  /* Barra de progreso del scroll, justo debajo del nav */
+  /* Barra de progreso del scroll, justo debajo del nav.
+     Por debajo del nav y de las fichas/carrito (z-index 250+) para que no se quede encima al abrirlas */
   .scrollbar {
     position: fixed;
-    top: calc(var(--bar, 0px) + var(--nav-h) - 1px);
+    top: calc(var(--bar, 0px) + var(--nav-h));
     left: 0;
     right: 0;
     height: 2px;
-    z-index: 300;
+    z-index: 199;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: 0 50%;
