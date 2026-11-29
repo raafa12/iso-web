@@ -14,7 +14,7 @@ import { ISO_CLASSICS, PRESALE } from '../data/isolation-drop';
   description="Camisetas y sudaderas ISO con el logo clásico. Envío gratis en Santander."
   image="/rack/classic-tee-black-front.webp"
 >
-  <Navbar />
+  <Navbar bar="always" />
   <main class="col">
     <header class="col-head">
       <h1 class="col-kicker">Best sellers</h1>
@@ -49,7 +49,7 @@ import { ISO_CLASSICS, PRESALE } from '../data/isolation-drop';
   .col {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: calc(var(--nav-h) + clamp(2.5rem, 6vw, 4.5rem)) var(--pad) clamp(4rem, 8vw, 6rem);
+    padding: calc(var(--nav-h) + var(--bar, 0px) + clamp(2.5rem, 6vw, 4.5rem)) var(--pad) clamp(4rem, 8vw, 6rem);
   }
   .col-head { margin-bottom: clamp(2rem, 4vw, 3rem); }
   .col-kicker {

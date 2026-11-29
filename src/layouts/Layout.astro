@@ -101,9 +101,14 @@ const ogImageURL = new URL(image, Astro.site);
     --font-body: "Barlow", sans-serif;
 
     --nav-h: 64px;
+    --bar-h: 30px;   /* cinta de arriba (Navbar bar="…") */
+    --bar: 0px;      /* alto que ocupa ahora la cinta: 0 o --bar-h */
     --max-w: 1400px;
     --pad: clamp(1.25rem, 4vw, 3rem);
   }
+
+  /* Cuando la cinta de arriba está visible, el nav y el contenido bajan lo que mide */
+  :root:has(.topbar.is-on) { --bar: var(--bar-h); }
 
   *, *::before, *::after {
     box-sizing: border-box;

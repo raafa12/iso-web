@@ -17,7 +17,7 @@ import KineticBand from '../components/KineticBand.astro';
 
 <Layout>
   <div class="scrollbar" data-scrollbar aria-hidden="true"></div>
-  <Navbar />
+  <Navbar bar="scroll" />
   <main>
     <HeroISO />
     <div id="perchero">
@@ -40,7 +40,9 @@ import KineticBand from '../components/KineticBand.astro';
   /* Barra de progreso del scroll, arriba del todo */
   .scrollbar {
     position: fixed;
-    top: 0;
+    /* justo debajo del nav (que baja cuando aparece la cinta de arriba) */
+    top: calc(var(--bar, 0px) + var(--nav-h) - 1px);
+    transition: top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     left: 0;
     right: 0;
     height: 2px;

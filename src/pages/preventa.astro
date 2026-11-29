@@ -36,7 +36,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   title="ISO - Preventa Drop 001 - Isolation"
   description="Unidades limitadas. 14 de diciembre. Envío gratis en Santander."
 >
-  <Navbar />
+  <Navbar bar="always" />
   <main class="pv" data-open={PRESALE.open} data-close={PRESALE.close}>
     <!-- ============ HERO ============ -->
     <section class="pv-hero">
@@ -395,7 +395,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
 </script>
 
 <style>
-  .pv { padding-top: var(--nav-h); }
+  .pv { padding-top: calc(var(--nav-h) + var(--bar, 0px)); }
 
 
   .pv-eyebrow {

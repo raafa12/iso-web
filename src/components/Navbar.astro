@@ -1,6 +1,29 @@
 ---
 import CartDrawerReact from './CartDrawerReact.tsx';
+// Cinta de arriba (encima del nav), con el texto moviéndose solo:
+//   bar="always" → siempre visible (colección, preventa)
+//   bar="scroll" → aparece cuando bajas y pasas la franja grande de la home (.kb); desaparece si vuelves a subir
+interface Props { bar?: "always" | "scroll" }
+const { bar } = Astro.props;
+const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
 ---
+
+{bar && (
+  <a href="/preventa" class={`topbar${bar === "always" ? " is-on" : ""}`} data-topbar={bar} aria-label="Drop 001 · Isolation: ver la preventa">
+    <span class="tb-track" aria-hidden="true">
+      {[0, 1].map(() => (
+        <span class="tb-run">
+          {barItems.map((t) => (
+            <>
+              <span>{t}</span>
+              <svg class="tb-ball" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+            </>
+          ))}
+        </span>
+      ))}
+    </span>
+  </a>
+)}
 
 <header class="navbar" id="navbar">
   <a href="/" class="brand" aria-label="ISO — inicio">
@@ -24,10 +47,75 @@ import CartDrawerReact from './CartDrawerReact.tsx';
 
 <CartDrawerReact client:load />
 
+{bar === "scroll" && (
+  <script>
+    // Home: la cinta se "engancha" arriba cuando la franja grande llega al nav
+    const tb = document.querySelector<HTMLElement>('[data-topbar="scroll"]');
+    const band = document.querySelector<HTMLElement>(".kb");
+    if (tb && band) {
+      const root = document.documentElement;
+      let on = false;
+      const check = () => {
+        const navH = parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 64;
+        const want = band.getBoundingClientRect().top < navH;
+        if (want === on) return;
+        on = want;
+        tb.classList.toggle("is-on", on);
+      };
+      let raf = 0;
+      window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); }, { passive: true });
+      check();
+    }
+  </script>
+)}
+
 <style>
-  .navbar {
+  /* ---------- Cinta de arriba ---------- */
+  .topbar {
     position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    z-index: 201;
+    height: var(--bar-h);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--accent);
+    color: var(--accent-dark);
+    transform: translateY(-100%);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .topbar.is-on { transform: none; }
+  .tb-track {
+    display: flex;
+    width: max-content;
+    animation: tb-marquee 38s linear infinite;
+  }
+  .topbar:hover .tb-track { animation-play-state: paused; }
+  .tb-run {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding-right: 1.1rem;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tb-ball { width: 0.95em; height: 0.95em; flex: none; animation: tb-spin 4s linear infinite; }
+  @keyframes tb-marquee { to { transform: translateX(-50%); } }
+  @keyframes tb-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .tb-track, .tb-ball { animation: none; }
+  }
+
+  .navbar {
+    position: fixed;
+    top: var(--bar, 0px);
     left: 0;
     right: 0;
     z-index: 200;
@@ -41,7 +129,7 @@ import CartDrawerReact from './CartDrawerReact.tsx';
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
-    transition: background 0.3s;
+    transition: background 0.3s, top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .brand {
