@@ -2,7 +2,7 @@
 import CartDrawerReact from './CartDrawerReact.tsx';
 // Cinta de arriba (encima del nav), con el texto moviéndose solo:
 //   bar="always" → siempre visible (colección, preventa)
-//   bar="scroll" → aparece cuando bajas y pasas la franja grande de la home (.kb); desaparece si vuelves a subir
+//   bar="scroll" → en la home aparece cuando el perchero (#perchero) llega al nav; desaparece si vuelves a subir
 interface Props { bar?: "always" | "scroll" }
 const { bar } = Astro.props;
 const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
@@ -49,9 +49,9 @@ const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself",
 
 {bar === "scroll" && (
   <script>
-    // Home: la cinta se "engancha" arriba cuando la franja grande llega al nav
+    // Home: la cinta se "engancha" arriba cuando el perchero llega al nav
     const tb = document.querySelector<HTMLElement>('[data-topbar="scroll"]');
-    const band = document.querySelector<HTMLElement>(".kb");
+    const band = document.querySelector<HTMLElement>("#perchero");
     if (tb && band) {
       const root = document.documentElement;
       let on = false;
