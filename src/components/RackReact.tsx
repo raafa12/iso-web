@@ -114,6 +114,8 @@ export default function RackReact({ products: initial, title = "El Perchero", pr
   const raf = useRef<number | null>(null);
   const last = useRef<{ x: number; t: number; vx: number }>({ x: 0, t: 0, vx: 0 });
   const railRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef<number | null>(null);
+  openRef.current = open;
   const bigRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const srcRect = useRef<DOMRect | null>(null);
@@ -181,6 +183,47 @@ export default function RackReact({ products: initial, title = "El Perchero", pr
   }, []);
 
   useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+
+  // ---- Al aparecer en pantalla las prendas se balancean en cadena, y al hacer scroll
+  //      se mecen un poco con la "corriente" (más cuanto más rápido bajas) ----
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || prefersReducedMotion() || !products.length) return;
+    let visible = false;
+    let kicked = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !kicked) {
+          kicked = true;
+          bodies.current.forEach((b, i) =>
+            window.setTimeout(() => {
+              b.vSwing += 34 - i * 2;
+              tick();
+            }, 180 + i * 110),
+          );
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(rail);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      if (!visible || openRef.current != null) return;
+      const push = Math.max(-6, Math.min(6, dy * 0.12));
+      if (Math.abs(push) < 0.3) return;
+      bodies.current.forEach((b) => (b.vSwing += push));
+      tick();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [products.length, tick]);
 
   // Prendas con foto de lado: cuelgan de lado y giran hasta verse de frente. Sin ella: delante → espalda.
   const hasBack = (i: number) => Boolean(products[i]?.image_side_url || products[i]?.image_back_url);

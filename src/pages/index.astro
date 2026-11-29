@@ -12,9 +12,11 @@ import { ISO_CLASSICS } from '../data/isolation-drop';
 // Orden en el perchero: camiseta negra, sudadera gris, camiseta blanca, camiseta gris, sudadera negra
 const RACK_ORDER = [0, 4, 1, 2, 3].map((i) => ISO_CLASSICS[i]);
 import Footer from '../components/Footer.astro';
+import KineticBand from '../components/KineticBand.astro';
 ---
 
 <Layout>
+  <div class="scrollbar" data-scrollbar aria-hidden="true"></div>
   <Navbar />
   <main>
     <HeroISO />
@@ -22,8 +24,31 @@ import Footer from '../components/Footer.astro';
       <RackReact client:visible products={RACK_ORDER} title="" />
       <CollectionReact client:load models={CLASSIC_MODELS} shippingCents={PRESALE.shippingCents} modalOnly />
     </div>
+    <KineticBand />
     <TournamentRecap />
     <About />
   </main>
   <Footer />
 </Layout>
+
+<script>
+  import { scrollFx } from "../lib/scrollFx";
+  scrollFx();
+</script>
+
+<style>
+  /* Barra de progreso del scroll, arriba del todo */
+  .scrollbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 300;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(126, 200, 227, 0.6);
+  }
+</style>

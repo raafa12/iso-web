@@ -52,6 +52,14 @@ const ogImageURL = new URL(image, Astro.site);
       rel="stylesheet"
     />
     <title>{title}</title>
+    <!-- Animaciones de scroll (src/lib/scrollFx.ts): se activan antes de pintar para que no haya parpadeo.
+         Si el script no llega a arrancar en 4 s, se quitan y todo se ve normal. -->
+    <script is:inline>
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("fx");
+        setTimeout(function () { if (!window.__fxReady) document.documentElement.classList.remove("fx"); }, 4000);
+      }
+    </script>
 
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -131,6 +139,42 @@ const ogImageURL = new URL(image, Astro.site);
 
   /* Selection */
   ::selection { background: var(--accent); color: var(--bg); }
+
+  /* ---------- Animaciones de scroll (ver src/lib/scrollFx.ts) ---------- */
+  :root { --ease-fx: cubic-bezier(0.16, 1, 0.3, 1); }
+  html.fx [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    transition: opacity 0.9s var(--ease-fx), transform 1.1s var(--ease-fx);
+    will-change: opacity, transform;
+  }
+  html.fx [data-reveal="fade"] { transform: none; }
+  html.fx [data-reveal="left"] { transform: translate3d(-48px, 0, 0); }
+  html.fx [data-reveal="scale"] { transform: scale(0.94); }
+  /* Cortina: una capa del color del fondo que se retira hacia arriba (el elemento necesita position) */
+  html.fx [data-reveal="mask"] { opacity: 1; transform: none; }
+  html.fx [data-reveal="mask"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--bg);
+    transform-origin: 50% 0;
+    transition: transform 1.3s var(--ease-fx);
+    transition-delay: inherit;
+    pointer-events: none;
+  }
+  html.fx [data-reveal="mask"].is-in::after { transform: scaleY(0); }
+  /* Títulos: cada línea sube desde detrás de una máscara */
+  html.fx [data-reveal="line"] { opacity: 1; transform: none; overflow: hidden; padding: 0 0.08em 0.06em 0; margin: 0 -0.08em -0.06em 0; }
+  html.fx [data-reveal="line"] > * {
+    display: inline-block;
+    transform: translate3d(0, 110%, 0) skewY(6deg);
+    transition: transform 1.1s var(--ease-fx);
+    transition-delay: inherit;
+  }
+  html.fx [data-reveal].is-in { opacity: 1; transform: none; }
+  html.fx [data-reveal="line"].is-in > * { transform: none; }
 
   /* Utility */
   .sr-only {

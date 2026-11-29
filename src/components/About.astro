@@ -4,34 +4,34 @@
 <section class="about" id="about">
   <div class="about-inner">
     <!-- Decorative left column (image inside the left slot) -->
-    <div class="about-deco" aria-hidden="true">
+    <div class="about-deco" aria-hidden="true" data-reveal="mask">
       <img src="/rufus.JPEG" alt="Rufus" class="about-photo" />
     </div>
 
     <!-- Title block (appears above the photo on mobile) -->
     <div class="about-top">
-      <p class="eyebrow">
+      <p class="eyebrow" data-reveal="left">
         <span class="line" aria-hidden="true"></span>
         ¿Qué es ISO?
       </p>
 
       <h2 class="about-title">
-        <span class="outline">take a break.</span>
+        <span class="outline" data-fill>take a break.</span>
       </h2>
     </div>
 
     <!-- Body block (appears below the photo on mobile) -->
     <div class="about-bottom">
       <div class="about-body">
-        <p>
+        <p data-reveal>
           ISO nace en la cancha. En ese momento en que solo estás tú y el balón.
           Sin compañeros, sin excusas. 
         </p>
-        <p>
+        <p data-reveal data-delay="120">
           Diseñamos ropa para los que entienden esto. Para los que se quedan
           después del entrenamiento. Para los que llevan la pista a la calle.
         </p>
-        <p>
+        <p data-reveal data-delay="240" class="about-tag">
           Drops limitados. Ropa de calidad. Call for an ISO.
         </p>
       </div>
@@ -133,7 +133,24 @@
     color: transparent;
     -webkit-text-stroke: 1.5px var(--white);
     display: block;
+    /* se va rellenando de blanco al bajar (--fill lo pone scrollFx) */
+    background: linear-gradient(90deg, var(--white) calc(var(--fill, 0) * 100%), transparent calc(var(--fill, 0) * 100%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    padding-right: 0.08em;
   }
+
+  /* La foto entra con una cortina y se asienta desde un poco de zoom */
+  :global(html.fx) .about-photo {
+    transform: scale(1.18);
+    transition: transform 1.8s var(--ease-fx);
+  }
+  :global(html.fx) .about-deco:global(.is-in) .about-photo { transform: none; }
+
+  :global(html.fx) .line { width: 0; transition: width 0.9s var(--ease-fx) 0.35s; }
+  :global(html.fx) .eyebrow:global(.is-in) .line { width: 1.75rem; }
+
+  .about-tag { color: var(--white) !important; font-weight: 500 !important; }
 
   .filled {
     color: var(--white);

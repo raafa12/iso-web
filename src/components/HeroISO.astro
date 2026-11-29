@@ -13,7 +13,7 @@ const ticker = ["Isolation drop", "Preventa 14.12", "Isolate yourself", "Not lik
 const SHOW_PIECE = false;
 ---
 
-<section class="hx" id="inicio" data-open={PRESALE_OPEN} data-close={PRESALE_CLOSE}>
+<section class="hx" id="inicio" data-open={PRESALE_OPEN} data-close={PRESALE_CLOSE} data-progress>
   <script is:inline>document.currentScript.parentElement.classList.add("hx-wait");</script>
   <!-- Media pista: capa tenue + capa iluminada por el cursor -->
   <div class="hx-court" aria-hidden="true">
@@ -193,6 +193,9 @@ const SHOW_PIECE = false;
     position: absolute;
     inset: 0;
     z-index: -2;
+    /* al bajar, la pista se acerca un poco (--p lo pone scrollFx) */
+    transform: scale(calc(1 + var(--p, 0) * 0.16));
+    transform-origin: 50% 100%;
   }
   .court {
     position: absolute;
@@ -255,6 +258,9 @@ const SHOW_PIECE = false;
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
+    /* al bajar, el contenido se queda un poco atrás y se apaga */
+    transform: translate3d(0, calc(var(--p, 0) * 18vh), 0);
+    opacity: calc(1 - var(--p, 0) * 1.3);
   }
 
   .hx-eyebrow {
@@ -563,6 +569,9 @@ const SHOW_PIECE = false;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     white-space: nowrap;
+    /* se inclina con la velocidad del scroll */
+    transform: skewX(calc(var(--sv, 0) * -0.4deg));
+    transition: transform 0.3s;
   }
   .hx-dot { width: 1em; height: 1em; flex: none; }
   .hx-ticker:hover .hx-track { animation-play-state: paused; }

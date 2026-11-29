@@ -4,6 +4,7 @@
 <!-- RECAP DEL TORNEO — sustituye a la cuenta atrás ahora que ya pasó -->
 <section class="recap" id="recap">
   <div class="recap-media">
+    <div class="recap-move" data-parallax="-0.18">
     <img
       src="/torneo-recap.jpg"
       alt="Foto de grupo con todos los asistentes al primer torneo 1v1 de ISO en la cancha"
@@ -12,24 +13,25 @@
       width="2000"
       height="2126"
     />
+    </div>
     <div class="recap-scrim" aria-hidden="true"></div>
   </div>
 
   <div class="recap-inner">
-    <p class="recap-eyebrow">Sábado 1 de agosto de 2026 · Santander</p>
+    <p class="recap-eyebrow" data-reveal="fade">Sábado 1 de agosto de 2026 · Santander</p>
 
     <h2 class="recap-title">
-      <span class="outline-text">Historia</span><br />
-      <span class="filled-text">hecha.</span>
+      <span class="recap-line" data-reveal="line"><span class="outline-text">Historia</span></span>
+      <span class="recap-line" data-reveal="line" data-delay="140"><span class="filled-text">hecha.</span></span>
     </h2>
 
-    <p class="recap-desc">
+    <p class="recap-desc" data-reveal data-delay="250">
       El primer torneo 1v1 de la historia de Cantabria, y lo vivisteis
-      <strong>más de 300 personas</strong> en directo desde la grada.
+      <strong>más de <span data-count="300">300</span> personas</strong> en directo desde la grada.
       Gracias por convertirlo en un hito de verdad.
     </p>
 
-    <div class="recap-ctas">
+    <div class="recap-ctas" data-reveal data-delay="380">
       <a href="https://instagram.com/isowear_" target="_blank" rel="noopener noreferrer" class="cta-ghost">Revive el torneo en Instagram</a>
     </div>
   </div>
@@ -53,8 +55,18 @@
     position: absolute;
     inset: 0;
     z-index: 0;
+    overflow: hidden;
   }
 
+  /* la foto es un poco más alta que la sección para poder moverse con el scroll sin dejar huecos */
+  .recap-move {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12%;
+    bottom: -12%;
+    will-change: transform;
+  }
   .recap-photo {
     width: 100%;
     height: 100%;
@@ -100,6 +112,7 @@
     text-transform: uppercase;
     margin-bottom: 1.4rem;
   }
+  .recap-line { display: block; }
   .outline-text {
     color: transparent;
     -webkit-text-stroke: 1.5px var(--white);
