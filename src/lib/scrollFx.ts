@@ -35,7 +35,23 @@ export function scrollFx(root: ParentNode = document) {
     },
     { rootMargin: "0px 0px -12% 0px", threshold: 0.12 },
   );
-  root.querySelectorAll<HTMLElement>("[data-reveal], [data-count]").forEach((el) => io.observe(el));
+  // data-early: aparece en cuanto asoma (incluso un poco antes de entrar en pantalla)
+  const ioEarly = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        const d = Number(el.dataset.delay || 0);
+        if (d) el.style.transitionDelay = `${d}ms`;
+        el.classList.add("is-in");
+        ioEarly.unobserve(el);
+      }
+    },
+    { rootMargin: "0px 0px 15% 0px", threshold: 0 },
+  );
+  root.querySelectorAll<HTMLElement>("[data-reveal], [data-count]").forEach((el) =>
+    (el.hasAttribute("data-early") ? ioEarly : io).observe(el),
+  );
 
   // ---------- Efectos ligados a la posición ----------
   const parallax = Array.from(root.querySelectorAll<HTMLElement>("[data-parallax]"));
@@ -68,8 +84,8 @@ export function scrollFx(root: ParentNode = document) {
     }
     for (const el of fills) {
       const r = el.getBoundingClientRect();
-      // empieza a rellenarse al entrar por abajo y termina cuando llega al 40 % de la pantalla
-      const f = clamp((vh - r.top) / (vh * 0.6), 0, 1);
+      // empieza a rellenarse al entrar por abajo y termina cuando llega al 65 % de la pantalla
+      const f = clamp((vh - r.top) / (vh * 0.35), 0, 1);
       el.style.setProperty("--fill", f.toFixed(3));
     }
     for (const el of progress) {
