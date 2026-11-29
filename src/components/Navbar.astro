@@ -47,6 +47,15 @@ const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself",
 
 <CartDrawerReact client:load />
 
+{bar && <div class="scrollbar" data-scrollbar aria-hidden="true"></div>}
+{bar && (
+  <script>
+    // Animaciones de scroll (src/lib/scrollFx.ts) en las páginas con cinta: home, colección, preventa
+    import { scrollFx } from "../lib/scrollFx";
+    scrollFx();
+  </script>
+)}
+
 {bar === "scroll" && (
   <script>
     // Home: la cinta se "engancha" arriba cuando el perchero llega al nav
@@ -70,6 +79,22 @@ const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself",
 )}
 
 <style>
+  /* Barra de progreso del scroll, justo debajo del nav */
+  .scrollbar {
+    position: fixed;
+    top: calc(var(--bar, 0px) + var(--nav-h) - 1px);
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 300;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(126, 200, 227, 0.6);
+    transition: top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
   /* ---------- Cinta de arriba ---------- */
   .topbar {
     position: fixed;

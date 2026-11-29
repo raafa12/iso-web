@@ -15,7 +15,6 @@ import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
-  <div class="scrollbar" data-scrollbar aria-hidden="true"></div>
   <Navbar bar="scroll" />
   <main>
     <HeroISO />
@@ -29,26 +28,4 @@ import Footer from '../components/Footer.astro';
   <Footer />
 </Layout>
 
-<script>
-  import { scrollFx } from "../lib/scrollFx";
-  scrollFx();
-</script>
 
-<style>
-  /* Barra de progreso del scroll, arriba del todo */
-  .scrollbar {
-    position: fixed;
-    /* justo debajo del nav (que baja cuando aparece la cinta de arriba) */
-    top: calc(var(--bar, 0px) + var(--nav-h) - 1px);
-    transition: top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    left: 0;
-    right: 0;
-    height: 2px;
-    z-index: 300;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    pointer-events: none;
-    box-shadow: 0 0 10px rgba(126, 200, 227, 0.6);
-  }
-</style>

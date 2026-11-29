@@ -39,7 +39,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   <Navbar bar="always" />
   <main class="pv" data-open={PRESALE.open} data-close={PRESALE.close}>
     <!-- ============ HERO ============ -->
-    <section class="pv-hero">
+    <section class="pv-hero" data-progress>
       <!-- Media pista: capa tenue + capa iluminada por el cursor (como en la home) -->
       <div class="pv-court" aria-hidden="true">
         {[0, 1].map((layer) => (
@@ -183,10 +183,11 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     </section>
 
     <!-- ============ CIERRE ============ -->
-    <section class="pv-end">
+    <section class="pv-end" data-reveal="fade">
       <span class="pv-logo" aria-hidden="true">
         <img class="pv-letters" src="/hero/iso-letters.webp" alt="" width="1600" height="369" loading="lazy" />
         <img class="pv-ball" src="/hero/iso-ball.webp" alt="" width="632" height="369" loading="lazy" />
+        <span class="pv-shock"></span>
       </span>
       <p class="pv-end-sub">Unidades limitadas · Diseñado en Santander</p>
       <a href="/" class="pv-back">← Volver a ISO</a>
@@ -221,10 +222,20 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         return;
       }
       const t = Math.max(0, Math.floor((target - now) / 1000));
-      if (D) D.textContent = pad(Math.floor(t / 86400));
-      if (H) H.textContent = pad(Math.floor((t % 86400) / 3600));
-      if (M) M.textContent = pad(Math.floor((t % 3600) / 60));
-      if (S) S.textContent = pad(t % 60);
+      // al cambiar, la cifra entra desde arriba (clase .flip)
+      const set = (el: HTMLElement | null, v: string) => {
+        if (!el || el.textContent === v) return;
+        const first = el.textContent === '--';
+        el.textContent = v;
+        if (first) return;
+        el.classList.remove('flip');
+        void el.offsetWidth;
+        el.classList.add('flip');
+      };
+      set(D, pad(Math.floor(t / 86400)));
+      set(H, pad(Math.floor((t % 86400) / 3600)));
+      set(M, pad(Math.floor((t % 3600) / 60)));
+      set(S, pad(t % 60));
     };
     tick();
     setInterval(tick, 1000);
@@ -386,6 +397,35 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
 </script>
 
+
+<script>
+  // Tarjetas del drop: se inclinan hacia el cursor y un brillo sigue al ratón (solo ratón)
+  const list = document.querySelector<HTMLElement>('.pv-list');
+  if (list && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let cur: HTMLElement | null = null;
+    const reset = (el: HTMLElement) => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+      el.classList.remove('is-tilt');
+    };
+    list.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const w = (e.target as HTMLElement).closest<HTMLElement>('.ps-mediawrap');
+      if (cur && cur !== w) reset(cur);
+      cur = w;
+      if (!w) return;
+      const r = w.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      w.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
+      w.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+      w.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+      w.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+      w.classList.add('is-tilt');
+    });
+    list.addEventListener('pointerleave', () => { if (cur) reset(cur); cur = null; });
+  }
+</script>
 
 <script>
   // Foco sobre la pista del título (cursor en ordenador, dedo / recorrido automático en móvil)
@@ -743,6 +783,116 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     color: var(--accent);
     border-bottom: 1px solid currentColor;
     padding-bottom: 2px;
+  }
+
+  /* ================= Dinamismo ================= */
+  /* Entrada del hero (al cargar) */
+  .pv-eyebrow { animation: pv-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+  .pv-title { display: flex; overflow: hidden; padding: 0 0.06em 0.05em 0; }
+  .pv-outline { display: inline-block; animation: pv-slide 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; transition: color 0.35s; }
+  .pv-fill { display: inline-block; animation: pv-rise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
+  .pv-title:hover .pv-outline { color: var(--accent); -webkit-text-stroke-color: var(--accent); }
+  .pv-def { animation: pv-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both; }
+  .pv-clock { animation: pv-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both; }
+  .pv-facts li { animation: pv-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .pv-facts li:nth-child(1) { animation-delay: 1.15s; }
+  .pv-facts li:nth-child(2) { animation-delay: 1.28s; }
+  /* Al bajar: el contenido del hero se queda atrás y la pista se acerca (--p lo pone scrollFx) */
+  .pv-hero-inner { transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); opacity: calc(1 - var(--p, 0) * 1.25); }
+  .pv-court { transform: scale(calc(1 + var(--p, 0) * 0.15)); transform-origin: 50% 100%; }
+  /* Reloj: cada cifra entra desde arriba al cambiar */
+  .pv-clock-nums b { display: inline-block; }
+  .pv-clock-nums b.flip { animation: pv-flip 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+  /* Cinta: se inclina con la velocidad del scroll */
+  .pv-ticker-set { transform: skewX(calc(var(--sv, 0) * -0.4deg)); transition: transform 0.3s; }
+
+  /* Tarjetas: inclinación 3D hacia el cursor + brillo */
+  .pv-list :global(.ps-mediawrap) {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-style: preserve-3d;
+  }
+  .pv-list :global(.ps-mediawrap.is-tilt) { transition: transform 0.12s linear; }
+  .pv-list :global(.ps-mediawrap)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(126, 200, 227, 0.22), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pv-list :global(.ps-mediawrap.is-tilt)::after { opacity: 1; }
+  /* "Próximamente": una línea de luz escanea la foto difuminada */
+  .pv-list :global(.ps-veil)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 28%;
+    background: linear-gradient(180deg, transparent, rgba(126, 200, 227, 0.18) 70%, rgba(126, 200, 227, 0.55) 98%, transparent);
+    animation: pv-scan 3.6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+    mix-blend-mode: screen;
+  }
+  .pv-list :global(.ps-item:nth-child(2) .ps-veil)::before { animation-delay: 0.45s; }
+  .pv-list :global(.ps-item:nth-child(3) .ps-veil)::before { animation-delay: 0.9s; }
+  .pv-list :global(.ps-item:nth-child(4) .ps-veil)::before { animation-delay: 1.35s; }
+  .pv-list :global(.ps-veil b) { animation: pv-flicker 4.5s steps(1) infinite; }
+  /* Lista prioritaria: un brillo recorre el borde */
+  .pv-list :global(.ps-notify.featured) { position: relative; overflow: hidden; }
+  .pv-list :global(.ps-notify.featured)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: pv-border 3.2s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Cierre: el balón cae y bota hasta encajar en el logo */
+  .pv-shock {
+    position: absolute;
+    left: 80%;
+    bottom: -4%;
+    width: 46%;
+    height: 22%;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    transform: translateX(-50%) scale(0.2);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(html.fx) .pv-end .pv-letters { opacity: 0; }
+  :global(html.fx) .pv-end .pv-ball { opacity: 0; }
+  :global(html.fx) .pv-end:global(.is-in) .pv-letters { animation: pv-slide 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+  :global(html.fx) .pv-end:global(.is-in) .pv-ball { transform-origin: 50% 100%; animation: pv-bounce 1.25s 0.4s both; }
+  :global(html.fx) .pv-end:global(.is-in) .pv-shock { animation: pv-shock 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.97s both; }
+
+  @keyframes pv-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes pv-slide { from { opacity: 0; transform: translateX(-14%) skewX(-8deg); } to { opacity: 1; transform: none; } }
+  @keyframes pv-rise { from { transform: translateY(105%); } to { transform: none; } }
+  @keyframes pv-flip { from { transform: translateY(-38%); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+  @keyframes pv-scan { 0% { transform: translateY(-100%); opacity: 0; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(360%); opacity: 0; } }
+  @keyframes pv-flicker { 0%, 100% { opacity: 1; } 91% { opacity: 1; } 92% { opacity: 0.35; } 93% { opacity: 1; } 95% { opacity: 0.6; } 96% { opacity: 1; } }
+  @keyframes pv-border { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  @keyframes pv-shock { 0% { opacity: 0.9; transform: translateX(-50%) scale(0.2); } 100% { opacity: 0; transform: translateX(-50%) scale(1.2); } }
+  @keyframes pv-bounce {
+    0% { transform: translateY(-340%) rotate(-24deg); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    8% { opacity: 1; }
+    46% { transform: translateY(0) rotate(-6deg) scale(1.08, 0.84); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+    64% { transform: translateY(-48%) rotate(4deg) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    80% { transform: translateY(0) rotate(-2deg) scale(1.04, 0.92); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+    90% { transform: translateY(-14%) rotate(0) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    100% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pv-eyebrow, .pv-outline, .pv-fill, .pv-def, .pv-clock, .pv-facts li, .pv-clock-nums b.flip { animation: none !important; }
+    .pv-list :global(.ps-veil)::before, .pv-list :global(.ps-veil b), .pv-list :global(.ps-notify.featured)::after { animation: none; display: none; }
   }
 
   @keyframes pv-marquee { to { transform: translateX(-50%); } }
