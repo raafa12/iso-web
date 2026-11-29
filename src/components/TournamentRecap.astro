@@ -1,4 +1,15 @@
 ---
+// Fotos del torneo (public/torneo/*.webp; las -thumb son las de la tira). Autor: @lcgactionshots (lleva su firma)
+const photos = [
+  { id: "1v1-crossover", w: 1600, h: 1066, alt: "Cruce en el uno contra uno con la grada llena detrás" },
+  { id: "1v1-bandeja", w: 1066, h: 1600, alt: "Bandeja a aro pasado con el defensor saltando" },
+  { id: "1v1-grada", w: 1600, h: 1066, alt: "Tiro en el 1v1 con todo el público alrededor de la pista" },
+  { id: "1v1-mate", w: 1600, h: 1600, alt: "Entrada a canasta por encima del defensor" },
+  { id: "1v1-penetracion", w: 1600, h: 1067, alt: "Penetración botando con la mano derecha ante la grada" },
+  { id: "1v1-tiro", w: 960, h: 1200, alt: "Tiro en suspensión con el defensor encima" },
+  { id: "1v1-speaker", w: 1600, h: 1067, alt: "El speaker del torneo con el micro en la mesa de música" },
+];
+const THUMB_H = 440;
 ---
 
 <!-- RECAP DEL TORNEO — sustituye a la cuenta atrás ahora que ya pasó -->
@@ -35,7 +46,114 @@
       <a href="https://instagram.com/isowear_" target="_blank" rel="noopener noreferrer" class="cta-ghost">Revive el torneo en Instagram</a>
     </div>
   </div>
+
+  <!-- Tira de fotos: se mueve sola, se para al tocarla y se puede arrastrar. Al pinchar, se abre en grande -->
+  <div class="rg" data-reveal data-delay="450">
+    <div class="rg-rail" data-rg-rail>
+      {[0, 1].map((copy) => (
+        <div class="rg-set" aria-hidden={copy ? "true" : undefined}>
+          {photos.map((p, i) => (
+            <button type="button" class="rg-item" data-rg-open={i} tabindex={copy ? -1 : undefined} aria-label={`Ver foto: ${p.alt}`}>
+              <img src={`/torneo/${p.id}-thumb.webp`} alt="" loading="lazy" decoding="async" width={Math.round((p.w / p.h) * THUMB_H)} height={THUMB_H} draggable="false" />
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+    <a class="rg-credit" href="https://instagram.com/lcgactionshots" target="_blank" rel="noopener noreferrer">Fotos: @lcgactionshots</a>
+  </div>
+
+  <dialog class="rg-box" data-rg-box aria-label="Fotos del torneo">
+    <button type="button" class="rg-close" data-rg-close aria-label="Cerrar">✕</button>
+    <button type="button" class="rg-nav prev" data-rg-prev aria-label="Foto anterior">←</button>
+    <figure class="rg-fig">
+      <img data-rg-img alt="" />
+      <figcaption data-rg-count></figcaption>
+    </figure>
+    <button type="button" class="rg-nav next" data-rg-next aria-label="Foto siguiente">→</button>
+  </dialog>
 </section>
+
+<script define:vars={{ photos }}>
+  (() => {
+    const rail = document.querySelector("[data-rg-rail]");
+    const box = document.querySelector("[data-rg-box]");
+    if (!rail || !box) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ---- Movimiento automático (bucle infinito: hay dos copias seguidas) ----
+    let pos = 0, last = 0, raf = 0, paused = false, visible = false, resumeT = 0;
+    const SPEED = 28; // px por segundo
+    const half = () => rail.scrollWidth / 2;
+    const step = (t) => {
+      raf = 0;
+      if (paused || !visible || box.open) { last = 0; return; }
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      pos += SPEED * dt;
+      if (pos >= half()) pos -= half();
+      rail.scrollLeft = pos;
+      raf = requestAnimationFrame(step);
+    };
+    const play = () => { if (!reduce && !raf) raf = requestAnimationFrame(step); };
+    const pause = () => { paused = true; clearTimeout(resumeT); };
+    const resumeSoon = (ms = 2200) => {
+      clearTimeout(resumeT);
+      resumeT = setTimeout(() => { paused = false; pos = rail.scrollLeft; if (pos >= half()) pos -= half(); last = 0; play(); }, ms);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) play(); }).observe(rail);
+    rail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pause(); });
+    rail.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") resumeSoon(400); });
+    rail.addEventListener("touchstart", pause, { passive: true });
+    rail.addEventListener("touchend", () => resumeSoon(), { passive: true });
+    rail.addEventListener("wheel", () => { pause(); resumeSoon(); }, { passive: true });
+    // si se arrastra hasta el final de la segunda copia, vuelve a la primera sin que se note
+    rail.addEventListener("scroll", () => {
+      if (!paused) return;
+      if (rail.scrollLeft >= half()) rail.scrollLeft -= half();
+    }, { passive: true });
+
+    // ---- Foto en grande ----
+    const img = box.querySelector("[data-rg-img]");
+    const count = box.querySelector("[data-rg-count]");
+    let cur = 0;
+    const show = (i) => {
+      cur = (i + photos.length) % photos.length;
+      const p = photos[cur];
+      img.src = `/torneo/${p.id}.webp`;
+      img.alt = p.alt;
+      img.width = p.w;
+      img.height = p.h;
+      count.textContent = `${cur + 1} / ${photos.length}`;
+      // precarga la siguiente
+      const n = new Image();
+      n.src = `/torneo/${photos[(cur + 1) % photos.length].id}.webp`;
+    };
+    rail.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-rg-open]");
+      if (!b) return;
+      show(Number(b.dataset.rgOpen));
+      box.showModal();
+      document.documentElement.style.overflow = "hidden";
+    });
+    box.addEventListener("close", () => { document.documentElement.style.overflow = ""; play(); });
+    box.querySelector("[data-rg-close]").addEventListener("click", () => box.close());
+    box.querySelector("[data-rg-prev]").addEventListener("click", () => show(cur - 1));
+    box.querySelector("[data-rg-next]").addEventListener("click", () => show(cur + 1));
+    box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+    });
+    // deslizar con el dedo
+    let sx = 0;
+    img.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+    img.addEventListener("pointerup", (e) => {
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 45) show(cur + (dx < 0 ? 1 : -1));
+    });
+  })();
+</script>
 
 <style>
   .recap {
@@ -44,6 +162,7 @@
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: clamp(38rem, 100vh, 58rem);
@@ -86,7 +205,8 @@
     position: relative;
     z-index: 1;
     max-width: var(--max-w);
-    margin: 0 auto;
+    /* el texto queda centrado en el hueco que deja la tira de fotos, que va abajo */
+    margin: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -174,11 +294,119 @@
   }
   .cta-ghost:hover { color: var(--accent); border-color: var(--accent); }
 
+  /* ---------- Tira de fotos ---------- */
+  .rg {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    margin: clamp(2.2rem, 5vw, 3.2rem) calc(var(--pad) * -1) 0;
+  }
+  .rg-rail {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .rg-rail::-webkit-scrollbar { display: none; }
+  .rg-set { display: flex; gap: 8px; padding-right: 8px; flex: none; }
+  .rg-item {
+    flex: none;
+    height: 200px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--surface2);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: zoom-in;
+  }
+  .rg-item img {
+    height: 100%;
+    width: auto;
+    display: block;
+    filter: saturate(0.75) brightness(0.82);
+    transition: filter 0.35s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .rg-item:hover img,
+  .rg-item:focus-visible img { filter: none; transform: scale(1.04); }
+  .rg-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .rg-credit {
+    display: block;
+    margin-top: 0.7rem;
+    text-align: center;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    transition: color 0.2s;
+  }
+  .rg-credit:hover { color: var(--accent); }
+
+  /* Foto en grande */
+  .rg-box {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(7, 7, 7, 0.94);
+    color: var(--white);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .rg-box[open] { display: flex; animation: rg-in 0.3s ease both; }
+  .rg-box::backdrop { background: transparent; }
+  .rg-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+  .rg-fig img {
+    max-width: min(92vw, 1400px);
+    max-height: 82dvh;
+    width: auto;
+    height: auto;
+    display: block;
+    touch-action: pan-y;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+  .rg-fig figcaption {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--muted-light);
+  }
+  .rg-close,
+  .rg-nav {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+    color: var(--white);
+    border: 1px solid var(--border-light);
+    background: rgba(13, 13, 13, 0.8);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .rg-close:hover, .rg-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .rg-close { top: 1rem; right: 1rem; }
+  .rg-nav { top: 50%; transform: translateY(-50%); }
+  .rg-nav.prev { left: 1rem; }
+  .rg-nav.next { right: 1rem; }
+  @keyframes rg-in { from { opacity: 0; } }
+
   /* ========== RESPONSIVE ========== */
   /* Móvil: misma foto de fondo, pero el texto arriba (sobre la canasta y las lonas) para que se vea a la gente */
   @media (max-width: 760px) {
+    .rg-item { height: 140px; }
+    .recap-inner { margin: 0 auto auto; }
+    .rg-nav { top: auto; bottom: 1rem; transform: none; }
     .recap {
-      align-items: flex-start;
+      justify-content: flex-start;
       min-height: clamp(40rem, 100svh, 50rem);
       padding-top: clamp(2.2rem, 6vh, 3.2rem);
     }

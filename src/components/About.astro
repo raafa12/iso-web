@@ -158,8 +158,9 @@
   /* Logo pequeño debajo del texto, con un brillo azul que lo recorre de vez en cuando */
   .about-logo {
     position: relative;
-    width: clamp(150px, 16vw, 200px);
-    margin-top: 0.75rem;
+    width: clamp(75px, 8vw, 100px);
+    margin-top: 2.25rem;
+    align-self: center;   /* centrado bajo el texto */
   }
   .about-logo img { width: 100%; height: auto; display: block; }
   .about-logo::after {
@@ -190,6 +191,7 @@
   .about-body {
     display: flex;
     flex-direction: column;
+    max-width: 400px;
     gap: 1rem;
     margin-bottom: 3rem;
   }
@@ -267,6 +269,7 @@
       font-size: clamp(1.9rem, 10.5vw, 4.6rem);
     }
 
+    .about-body,
     .about-body p {
       max-width: none;
     }
