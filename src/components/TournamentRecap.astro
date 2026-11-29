@@ -165,14 +165,16 @@ const THUMB_H = 440;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: clamp(38rem, 100vh, 58rem);
-    padding: clamp(3.5rem, 8vw, 6rem) var(--pad);
+    /* --rg-h: hueco de abajo para la tira de fotos; la foto de grupo termina encima para no tapar a nadie */
+    --rg-h: 230px;
+    min-height: calc(clamp(38rem, 100vh, 58rem) + 120px);
+    padding: clamp(3.5rem, 8vw, 6rem) var(--pad) 1.25rem;
     box-sizing: border-box;
   }
 
   .recap-media {
     position: absolute;
-    inset: 0;
+    inset: 0 0 var(--rg-h) 0;
     z-index: 0;
     overflow: hidden;
   }
@@ -407,7 +409,8 @@ const THUMB_H = 440;
     .rg-nav { top: auto; bottom: 1rem; transform: none; }
     .recap {
       justify-content: flex-start;
-      min-height: clamp(40rem, 100svh, 50rem);
+      --rg-h: 170px;
+      min-height: calc(clamp(40rem, 100svh, 50rem) + 90px);
       padding-top: clamp(2.2rem, 6vh, 3.2rem);
     }
     .recap-media { top: 8%; }
