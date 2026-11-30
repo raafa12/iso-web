@@ -8,6 +8,8 @@ const PRESALE_OPEN = "2026-12-14T00:00:00+01:00";
 const PRESALE_CLOSE = "2026-12-20T23:59:59+01:00";
 
 const ticker = ["Isolation drop", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
+// Modo incógnita (hasta PRESALE.reveal en src/data/isolation-drop.ts): sin fecha ni nombre del drop
+const teaserTicker = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos a @isowear_", "Envío gratis en Santander"];
 // Prenda del drop flotando a la derecha. Pon a true cuando estén las fotos de la sudadera del logo goteando
 // (public/hero/hoodie-back.webp y hoodie-front.webp, fondo transparente).
 const SHOW_PIECE = false;
@@ -37,7 +39,7 @@ const SHOW_PIECE = false;
 
   <!-- Prenda del drop: flota y se da la vuelta al pasar el cursor -->
   {SHOW_PIECE && (
-  <a href="/preventa" class="hx-piece" aria-label="Ver la sudadera del Isolation drop">
+  <a href="/preventa" class="hx-piece only-reveal" aria-label="Ver la sudadera del Isolation drop">
     <span class="hx-piece-float">
       <span class="hx-piece-flip">
         <img class="hx-face hx-back" src="/hero/hoodie-back.webp" alt="" width="910" height="1300" />
@@ -49,7 +51,7 @@ const SHOW_PIECE = false;
   )}
 
   <div class="hx-inner">
-    <p class="hx-eyebrow"><span class="hx-live" aria-hidden="true"></span>Drop 001 · Isolation</p>
+    <p class="hx-eyebrow"><span class="hx-live" aria-hidden="true"></span><span class="only-reveal">Drop 001 · Isolation</span><span class="only-teaser">Algo se acerca</span></p>
 
     <h1 class="hx-title" aria-label="Call for an ISO">
       <span class="hx-words" aria-hidden="true">
@@ -74,11 +76,11 @@ const SHOW_PIECE = false;
 
     <div class="hx-bottom">
       <div class="hx-ctas">
-        <a href="/preventa" class="hx-cta">Ver preventa <span aria-hidden="true">→</span></a>
+        <a href="/preventa" class="hx-cta"><span class="only-reveal">Ver preventa</span><span class="only-teaser">Próximamente</span> <span aria-hidden="true">→</span></a>
         <a href="#about" class="hx-ghost">¿Qué es ISO?</a>
       </div>
 
-      <div class="hx-clock" data-clock hidden>
+      <div class="hx-clock only-reveal" data-clock hidden>
         <p class="hx-clock-label" data-clock-label>La preventa abre en</p>
         <div class="hx-clock-digits" role="timer" aria-live="off">
           <span><b data-d>00</b><i>días</i></span>
@@ -91,18 +93,20 @@ const SHOW_PIECE = false;
   </div>
 
   <div class="hx-ticker" aria-hidden="true">
-    <div class="hx-track">
-      {[0, 1].map(() => (
-        <div class="hx-run">
-          {ticker.map((t) => (
-            <>
-              <span>{t}</span>
-              <svg class="hx-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-            </>
-          ))}
-        </div>
-      ))}
-    </div>
+    {[[ticker, "only-reveal"], [teaserTicker, "only-teaser"]].map(([items, cls]) => (
+      <div class={`hx-track ${cls}`}>
+        {[0, 1].map(() => (
+          <div class="hx-run">
+            {(items as string[]).map((t) => (
+              <>
+                <span>{t}</span>
+                <svg class="hx-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+              </>
+            ))}
+          </div>
+        ))}
+      </div>
+    ))}
   </div>
 
   <a href="#perchero" class="hx-scroll" aria-label="Bajar"><span></span></a>

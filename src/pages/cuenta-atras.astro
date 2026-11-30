@@ -7,8 +7,8 @@ import { PRESALE } from '../data/isolation-drop';
 ---
 
 <Layout
-  title="ISO - Drop 001 - Isolation"
-  description="Unidades limitadas. 14 de diciembre. Envío gratis en Santander."
+  title="ISO"
+  description="Call for an ISO. Envío gratis en Santander."
 >
   <script is:inline define:vars={{ open: PRESALE.open }}>
     // Si ya ha abierto, directo a la preventa (antes de pintar nada)
@@ -39,7 +39,12 @@ import { PRESALE } from '../data/isolation-drop';
 
     <a href="/" class="ca-logo" aria-label="ISO"><img src="/logo-white-nav.png" alt="ISO" width="150" height="36" /></a>
 
-    <section class="ca-center">
+    <section class="ca-center only-teaser">
+      <p class="ca-kicker"><span class="ca-dot"></span>Próximamente</p>
+      <p class="ca-date">Algo se acerca</p>
+    </section>
+
+    <section class="ca-center only-reveal">
       <p class="ca-kicker"><span class="ca-dot"></span>Drop 001 · Isolation</p>
 
       <div class="ca-clock" role="timer" aria-live="off">

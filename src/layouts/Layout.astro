@@ -6,6 +6,8 @@ interface Props {
   noindex?: boolean;
 }
 
+import { PRESALE } from "../data/isolation-drop";
+
 const {
   title = "ISO",
   description = "Para los que llevan la pista a la calle.",
@@ -54,6 +56,12 @@ const ogImageURL = new URL(image, Astro.site);
     <title>{title}</title>
     <!-- Animaciones de scroll (src/lib/scrollFx.ts): se activan antes de pintar para que no haya parpadeo.
          Si el script no llega a arrancar en 4 s, se quitan y todo se ve normal. -->
+    <!-- Modo incógnita hasta el anuncio del drop (PRESALE.reveal): .only-reveal se esconde y .only-teaser aparece.
+         ?teaser fuerza el modo incógnita; ?reveal enseña la web destapada. -->
+    <script is:inline define:vars={{ reveal: PRESALE.reveal }}>
+      var q = location.search;
+      if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
+    </script>
     <script is:inline>
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("fx");
@@ -180,6 +188,10 @@ const ogImageURL = new URL(image, Astro.site);
   }
   html.fx [data-reveal].is-in { opacity: 1; transform: none; }
   html.fx [data-reveal="line"].is-in > * { transform: none; }
+
+  /* Modo incógnita (ver el script del head) */
+  html.teaser .only-reveal { display: none !important; }
+  html:not(.teaser) .only-teaser { display: none !important; }
 
   /* Utility */
   .sr-only {

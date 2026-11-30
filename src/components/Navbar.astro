@@ -6,22 +6,26 @@ import CartDrawerReact from './CartDrawerReact.tsx';
 interface Props { bar?: "always" | "scroll" }
 const { bar } = Astro.props;
 const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
+// Modo incógnita (hasta PRESALE.reveal): sin fecha ni nombre del drop
+const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos a @isowear_", "Envío gratis en Santander"];
 ---
 
 {bar && (
-  <a href="/preventa" class={`topbar${bar === "always" ? " is-on" : ""}`} data-topbar={bar} aria-label="Drop 001 · Isolation: ver la preventa">
-    <span class="tb-track" aria-hidden="true">
-      {[0, 1].map(() => (
-        <span class="tb-run">
-          {barItems.map((t) => (
-            <>
-              <span>{t}</span>
-              <svg class="tb-ball" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-            </>
-          ))}
-        </span>
-      ))}
-    </span>
+  <a href="/preventa" class={`topbar${bar === "always" ? " is-on" : ""}`} data-topbar={bar} aria-label="Novedades de ISO">
+    {[[barItems, "only-reveal"], [teaserItems, "only-teaser"]].map(([items, cls]) => (
+      <span class={`tb-track ${cls}`} aria-hidden="true">
+        {[0, 1].map(() => (
+          <span class="tb-run">
+            {(items as string[]).map((t) => (
+              <>
+                <span>{t}</span>
+                <svg class="tb-ball" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+              </>
+            ))}
+          </span>
+        ))}
+      </span>
+    ))}
   </a>
 )}
 
@@ -31,7 +35,7 @@ const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself",
   </a>
 
   <div class="nav-right">
-    <a href="/preventa" class="nav-link"><span class="nav-dot" aria-hidden="true"></span>Preventa</a>
+    <a href="/preventa" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span class="only-reveal">Preventa</span><span class="only-teaser">Próximamente</span></a>
     <a href="/collection" class="btn-nav"><span class="hide-sm">Ver </span>colección<span class="hide-sm"> →</span></a>
 
     <button type="button" class="cart-btn" data-cart-open aria-label="Abrir carrito">

@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import { ISOLATION_DROP, PRESALE } from '../data/isolation-drop';
 import { existsSync } from 'node:fs';
 import PresaleReact from '../components/PresaleReact.tsx';
+import NotifyForm from '../components/NotifyForm.tsx';
 
 const hasPhoto = (url: string) => existsSync(`public${url}`);
 
@@ -32,12 +33,15 @@ const items = [...ISOLATION_DROP]
 const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you miss her', 'Drop 001', 'Clear the side'];
 ---
 
+<!-- Título y descripción neutros: en modo incógnita no se puede ver el nombre del drop ni la fecha.
+     Al destapar, el título de la pestaña se pone solo (script de abajo). -->
 <Layout
-  title="ISO - Preventa Drop 001 - Isolation"
-  description="Unidades limitadas. 14 de diciembre. Envío gratis en Santander."
+  title="ISO"
+  description="Call for an ISO. Envío gratis en Santander."
 >
+  <script is:inline>if (!document.documentElement.classList.contains("teaser")) document.title = "ISO - Preventa Drop 001 - Isolation";</script>
   <Navbar bar="always" />
-  <main class="pv" data-open={PRESALE.open} data-close={PRESALE.close}>
+  <main class="pv only-reveal" data-open={PRESALE.open} data-close={PRESALE.close}>
     <!-- ============ HERO ============ -->
     <section class="pv-hero" data-progress>
       <!-- Media pista: capa tenue + capa iluminada por el cursor (como en la home) -->
@@ -191,6 +195,39 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       </span>
       <p class="pv-end-sub">Unidades limitadas · Diseñado en Santander</p>
       <a href="/" class="pv-back">← Volver a ISO</a>
+    </section>
+  </main>
+
+  <!-- ============ MODO INCÓGNITA (hasta PRESALE.reveal) ============ -->
+  <main class="pv pv-soon only-teaser">
+    <section class="pv-hero">
+      <div class="pv-court" aria-hidden="true">
+        <svg class="pvc pvc-base" viewBox="0 0 1500 1410" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke-width="2">
+            <path pathLength="1" d="M0 1400 H1500" />
+            <path pathLength="1" d="M570 1400 V820 H930 V1400" />
+            <path pathLength="1" d="M630 1400 V820 M870 1400 V820" />
+            <path pathLength="1" d="M570 820 A180 180 0 0 1 930 820" />
+            <path class="dash" d="M570 820 A180 180 0 0 0 930 820" stroke-dasharray="14 14" />
+            <path pathLength="1" d="M90 1400 V1120 A660 660 0 0 1 1410 1120 V1400" />
+            <path pathLength="1" d="M0 0 H1500" />
+            <path pathLength="1" d="M570 0 A180 180 0 0 0 930 0" />
+          </g>
+        </svg>
+      </div>
+      <div class="pv-grain" aria-hidden="true"></div>
+
+      <div class="pv-hero-inner">
+        <p class="pv-eyebrow"><span class="pv-dot" aria-hidden="true"></span>Próximamente</p>
+        <h1 class="pv-title pv-soon-title">
+          <span class="pv-outline">Algo se</span><span class="pv-fill">acerca.</span>
+        </h1>
+        <p class="pv-def">Todavía no podemos contar nada. Apúntate y serás de los <strong>primeros en saberlo</strong>.</p>
+        <div class="pv-soon-form">
+          <NotifyForm client:load source="preventa-isolation" title="Avísame antes que a nadie" okText="Estás dentro. Te avisamos antes que a nadie." />
+        </div>
+        <p class="pv-soon-ig">Atentos a <a href="https://instagram.com/isowear_" target="_blank" rel="noopener">@isowear_</a></p>
+      </div>
     </section>
   </main>
   <Footer />
@@ -891,4 +928,11 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
   @media (prefers-reduced-motion: reduce) {
     }
+
+  /* Modo incógnita */
+  .pv-soon .pv-hero { min-height: calc(100svh - var(--nav-h) - var(--bar, 0px)); }
+  .pv-soon-title { flex-direction: column; font-size: clamp(3rem, 13vw, 9rem); }
+  .pv-soon-form { margin-top: 1.75rem; max-width: 30rem; animation: pv-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both; }
+  .pv-soon-ig { margin-top: 1.25rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light); }
+  .pv-soon-ig a { color: var(--accent); }
 </style>

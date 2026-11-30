@@ -23,6 +23,7 @@ export async function vipLink(email) {
 }
 
 // Mantener igual que PRESALE en src/data/isolation-drop.ts
+export const PRESALE_REVEAL = process.env.PRESALE_REVEAL || '2026-12-07T00:00:00+01:00'; // hasta aquí, sin fecha ni nombre del drop
 export const PRESALE_OPEN = process.env.PRESALE_OPEN || '2026-12-14T00:00:00+01:00';
 export const PRESALE_CLOSE = process.env.PRESALE_CLOSE || '2026-12-20T23:59:59+01:00';
 

@@ -1,7 +1,7 @@
 // Correo de bienvenida al apuntarse (aviso de la preventa o lista prioritaria).
 
 import { SITE, layout, sendEmail, p, b, button, dropImage, esc } from './email.js';
-import { PRESALE_OPEN, PRESALE_CLOSE } from './presale-mail.js';
+import { PRESALE_REVEAL, PRESALE_OPEN, PRESALE_CLOSE } from './presale-mail.js';
 
 const fmt = (iso) =>
   new Intl.DateTimeFormat('es-ES', {
@@ -35,6 +35,17 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
       p(b('Call for an ISO.'), 'margin-top:24px;');
     text = `Apuntado.\nEn cuanto la ${productName} vuelva a estar disponible, te escribimos.\n\n${back}\n\nCall for an ISO.`;
     unsub = null;
+  } else if (now < Date.parse(PRESALE_REVEAL)) {
+    // Modo incógnita (antes del anuncio): ni fecha, ni nombre del drop, ni modelos
+    subject = 'Estás dentro 🏀';
+    kicker = 'Próximamente';
+    title = 'Estás dentro.';
+    body =
+      p(`${hi ? `${hi}algo` : 'Algo'} se acerca. Todavía no podemos contar nada, pero vas a ser de los ${b('primeros en saberlo')}.`) +
+      p('Te escribimos antes que a nadie.') +
+      button('Ver la web', SITE) +
+      p(b('Call for an ISO.'), 'margin-top:24px;');
+    text = `Estás dentro.\nAlgo se acerca. Todavía no podemos contar nada, pero vas a ser de los primeros en saberlo.\n\n${SITE}\n\nCall for an ISO.`;
   } else if (source.startsWith('preventa') && productName && presaleSoon) {
     // Ha pedido una prenda concreta del drop
     subject = `La ${productName} tiene tu nombre 🏀`;

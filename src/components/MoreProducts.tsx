@@ -25,6 +25,8 @@ const drop: MoreItem[] = ISOLATION_DROP.map((p) => ({
   veiled: true,
 }));
 // El drop se ve difuminado hasta que abre la preventa
+// Modo incógnita (hasta PRESALE.reveal): en la colección no se enseña el drop
+const teaserNow = () => typeof document !== "undefined" && document.documentElement.classList.contains("teaser");
 const dropHidden = () => Date.now() < Date.parse(PRESALE.open) && !/[?&]demo/.test(typeof location === "undefined" ? "" : location.search);
 
 export default function MoreProducts({
@@ -39,7 +41,7 @@ export default function MoreProducts({
   const local = here === "collection" ? classics : drop;
   const other = here === "collection" ? drop : classics;
   const mine = local.filter((p) => p.id !== currentId).map((p) => ({ ...p, href: null as string | null }));
-  const theirs = other.map((p) => ({ ...p, href: `/${here === "collection" ? "preventa" : "collection"}?p=${p.id}` }));
+  const theirs = (here === "collection" && teaserNow() ? [] : other).map((p) => ({ ...p, href: `/${here === "collection" ? "preventa" : "collection"}?p=${p.id}` }));
   // Con los clásicos fuera de venta: en la colección el drop va primero y en la preventa no se enseñan los clásicos
   const list = CLASSICS_ON_SALE ? [...mine, ...theirs] : here === "collection" ? [...theirs, ...mine] : mine;
   return (
