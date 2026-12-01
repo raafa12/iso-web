@@ -47,9 +47,10 @@ const THUMB_H = 440;
     </div>
   </div>
 
-  <!-- Tira de fotos: se mueve sola, se para al tocarla y se puede arrastrar. Al pinchar, se abre en grande -->
+  <!-- Tira de fotos: se mueve sola (con CSS, sin tocar el scroll: en iPhone eso frenaba la página). Al pinchar, se abre en grande -->
   <div class="rg" data-reveal data-delay="450">
     <div class="rg-rail" data-rg-rail>
+      <div class="rg-track" data-rg-track>
       {[0, 1].map((copy) => (
         <div class="rg-set" aria-hidden={copy ? "true" : undefined}>
           {photos.map((p, i) => (
@@ -59,6 +60,7 @@ const THUMB_H = 440;
           ))}
         </div>
       ))}
+      </div>
     </div>
     <a class="rg-credit" href="https://instagram.com/lcgactionshots" target="_blank" rel="noopener noreferrer">Fotos: @lcgactionshots</a>
   </div>
@@ -81,37 +83,17 @@ const THUMB_H = 440;
     if (!rail || !box) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // ---- Movimiento automático (bucle infinito: hay dos copias seguidas) ----
-    let pos = 0, last = 0, raf = 0, paused = false, visible = false, resumeT = 0;
+    // ---- Movimiento automático: animación CSS de .rg-track (dos copias seguidas → bucle sin saltos) ----
+    // Aquí solo se ajusta la velocidad al ancho real y se para mientras está abierta la foto en grande.
     const SPEED = 28; // px por segundo
-    const half = () => rail.scrollWidth / 2;
-    const step = (t) => {
-      raf = 0;
-      if (paused || !visible || box.open) { last = 0; return; }
-      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
-      last = t;
-      pos += SPEED * dt;
-      if (pos >= half()) pos -= half();
-      rail.scrollLeft = pos;
-      raf = requestAnimationFrame(step);
+    const track = rail.querySelector("[data-rg-track]");
+    const setDur = () => {
+      const w = track ? track.scrollWidth / 2 : 0;
+      if (w) rail.style.setProperty("--rg-dur", `${Math.round(w / SPEED)}s`);
     };
-    const play = () => { if (!reduce && !raf) raf = requestAnimationFrame(step); };
-    const pause = () => { paused = true; clearTimeout(resumeT); };
-    const resumeSoon = (ms = 2200) => {
-      clearTimeout(resumeT);
-      resumeT = setTimeout(() => { paused = false; pos = rail.scrollLeft; if (pos >= half()) pos -= half(); last = 0; play(); }, ms);
-    };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) play(); }).observe(rail);
-    rail.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pause(); });
-    rail.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") resumeSoon(400); });
-    rail.addEventListener("touchstart", pause, { passive: true });
-    rail.addEventListener("touchend", () => resumeSoon(), { passive: true });
-    rail.addEventListener("wheel", () => { pause(); resumeSoon(); }, { passive: true });
-    // si se arrastra hasta el final de la segunda copia, vuelve a la primera sin que se note
-    rail.addEventListener("scroll", () => {
-      if (!paused) return;
-      if (rail.scrollLeft >= half()) rail.scrollLeft -= half();
-    }, { passive: true });
+    setDur();
+    addEventListener("resize", setDur, { passive: true });
+    addEventListener("load", setDur);
 
     // ---- Foto en grande ----
     const img = box.querySelector("[data-rg-img]");
@@ -134,9 +116,10 @@ const THUMB_H = 440;
       if (!b) return;
       show(Number(b.dataset.rgOpen));
       box.showModal();
+      rail.classList.add("is-paused");
       document.documentElement.style.overflow = "hidden";
     });
-    box.addEventListener("close", () => { document.documentElement.style.overflow = ""; play(); });
+    box.addEventListener("close", () => { document.documentElement.style.overflow = ""; rail.classList.remove("is-paused"); });
     box.querySelector("[data-rg-close]").addEventListener("click", () => box.close());
     box.querySelector("[data-rg-prev]").addEventListener("click", () => show(cur - 1));
     box.querySelector("[data-rg-next]").addEventListener("click", () => show(cur + 1));
@@ -305,13 +288,23 @@ const THUMB_H = 440;
   }
   .rg-rail {
     display: flex;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+    overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
   .rg-rail::-webkit-scrollbar { display: none; }
+  .rg-track {
+    display: flex;
+    width: max-content;
+    animation: rg-marquee var(--rg-dur, 55s) linear infinite;
+  }
+  .rg-rail:hover .rg-track,
+  .rg-rail.is-paused .rg-track { animation-play-state: paused; }
+  @keyframes rg-marquee { to { transform: translate3d(-50%, 0, 0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .rg-track { animation: none; }
+    .rg-rail { overflow-x: auto; }
+  }
   .rg-set { display: flex; gap: 8px; padding-right: 8px; flex: none; }
   .rg-item {
     flex: none;
