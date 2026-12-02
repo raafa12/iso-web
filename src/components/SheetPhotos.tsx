@@ -60,7 +60,7 @@ export function Gallery({
           <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
           {it.model && (
             <figcaption className="ps-g-model">
-              Lleva una <b>{it.model.size}</b> · Mide <b>{it.model.height} m</b>
+              {it.model.she ? "La modelo" : "El modelo"} lleva una {it.model.size} y mide {it.model.height} m
             </figcaption>
           )}
         </figure>

@@ -7,14 +7,14 @@ export interface Foto {
   wide?: boolean; // foto horizontal: se ve entera sobre fondo oscuro
   pos?: string; // object-position si el recorte vertical corta mal
   hover?: boolean; // la que sale al pasar el ratón por la tarjeta (si no, la primera)
-  model?: { size: string; height: string }; // talla que lleva el modelo y lo que mide (se ve sobre la foto)
+  model?: { size: string; height: string; she?: boolean }; // talla que lleva el modelo y lo que mide (se ve sobre la foto)
 }
 
 const f = (name: string, o: Partial<Foto> = {}): Foto => ({ src: `/fotos/${name}.webp`, thumb: `/fotos/${name}-t.webp`, ...o });
 
 // Modelos: talla que llevan y altura
-const chicaBlanca = { size: "S", height: "1,70" };
-const chicaNegra = { size: "S", height: "1,73" };
+const chicaBlanca = { size: "S", height: "1,70", she: true };
+const chicaNegra = { size: "S", height: "1,73", she: true };
 const sudadera = { size: "XL", height: "1,84" };
 const notLike = { size: "M", height: "1,84" };
 const missHer = { size: "M", height: "1,90" };
