@@ -13,7 +13,6 @@ const f = (name: string, o: Partial<Foto> = {}): Foto => ({ src: `/fotos/${name}
 export const FOTOS: Record<string, Foto[]> = {
   "iso-classic-tee-black": [f("classic-tee-black-1"), f("classic-tee-black-2")],
   "iso-classic-tee-white": [f("classic-tee-white-1"), f("classic-tee-white-2")],
-  "iso-classic-tee-grey": [f("classic-tee-grey-1", { wide: true })],
   "iso-classic-hoodie-black": [f("classic-hoodie-black-1"), f("classic-hoodie-black-2"), f("classic-hoodie-black-3")],
   "isolation-isolate-yourself": [f("isolate-yourself-1"), f("isolate-yourself-2")],
   "isolation-not-like-them": [f("not-like-them-1"), f("not-like-them-2"), f("not-like-them-3", { wide: true })],
