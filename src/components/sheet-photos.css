@@ -13,17 +13,23 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 4px;
   background: #0d0d0d;
 }
 .ps-g {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ps-g-img {
   aspect-ratio: 4 / 5;
   background: #f4f4f2;
   overflow: hidden;
 }
-.cl-gallery .ps-g { background: #e7e6e2; }
+.cl-gallery .ps-g-img { background: #e7e6e2; }
 .ps-g img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -35,12 +41,22 @@
 }
 .ps-gallery .ps-badge { z-index: 2; }
 
+/* Talla y altura del modelo: debajo de la foto, discreto */
+.ps-g-model {
+  padding: 0.45rem 0.2rem 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: rgba(242, 237, 229, 0.5);
+}
+
 /* Móvil: tira que se desliza con el dedo, la siguiente foto asomando */
 @media (max-width: 760px) {
   .ps-sheet.has-gallery { grid-template-columns: 1fr; }
   .ps-sheet.has-gallery .ps-info { position: static; }
   .ps-gallery {
     display: flex;
+    align-items: flex-start;
     gap: 3px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -53,6 +69,7 @@
     scroll-snap-align: start;
     order: var(--m, 0);
   }
+  .ps-g-model { padding-left: 0.9rem; }
 }
 
 /* Tarjeta: la foto puesta ocupa toda la tarjeta (ya viene sin fondo) */
@@ -63,18 +80,3 @@
   object-position: 50% 100%;
   filter: none;
 }
-
-/* Talla y altura del modelo, discreto sobre cada foto */
-.ps-g { position: relative; }
-.ps-g-model {
-  position: absolute;
-  left: 0.9rem;
-  top: 0.8rem;
-  font-family: var(--font-body);
-  font-size: 0.7rem;
-  line-height: 1.3;
-  color: rgba(13, 13, 13, 0.55);
-  pointer-events: none;
-}
-/* hueco arriba para el texto del modelo, sin tocar cabezas */
-.ps-g-photo img { padding-top: 2rem; object-position: 50% 100%; }

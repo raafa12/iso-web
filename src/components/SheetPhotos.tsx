@@ -57,7 +57,9 @@ export function Gallery({
       {items.map((it, i) => (
         // En el móvil (tira) se intercalan: delante, foto, detrás, resto de fotos → la foto se ve al deslizar una vez
         <figure key={it.src} className={`ps-g ps-g-${it.kind}`} style={{ ["--m" as string]: mobileOrder(i, shots.length) }}>
-          <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
+          <div className="ps-g-img">
+            <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
+          </div>
           {it.model && (
             <figcaption className="ps-g-model">
               {it.model.she ? "La modelo" : "El modelo"} lleva una {it.model.size} y mide {it.model.height} m
