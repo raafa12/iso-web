@@ -5,7 +5,7 @@ import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
-import { useSheetPhotos, usePreview, PhotoLayer, PhotoThumbs } from "./SheetPhotos";
+import { usePreview, usePhotos, useCardPhoto, Gallery } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice } from "../lib/vip";
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
@@ -188,9 +188,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   }, [items]);
 
   const item = current != null ? items[current] : null;
-  const photos = useSheetPhotos(item?.id);
-  const photo = photos.idx != null ? photos.list[photos.idx] : null;
   const preview = usePreview();
+  const photos = usePhotos(item?.id);
 
   // Enlace compartido (/p/<id> → /preventa?p=<id>): abre esa prenda directamente
   useEffect(() => {
@@ -250,7 +249,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   function preorder() {
     if (!item || !size || phase !== "open" || soldOut) return;
     window.ISOCart?.add(
-      { id: item.id, name: `${item.name} · Preventa`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" },
+      { id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" },
       qty,
     );
     setAdded(true);
@@ -268,11 +267,10 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   function onUp(e: React.PointerEvent) {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || !item || (e.target as HTMLElement).closest("button")) return;
+    if (!s || !item) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && photo) photos.next();
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && item.front && item.back) setSide((v) => (v === "front" ? "back" : "front"));
   }
 
@@ -283,7 +281,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     if (!item) return "";
     if (soldOut) return "Agotado";
     if (phase === "soon") return "Abre el 14 dic · 00:00";
-    if (phase === "closed") return "Preventa cerrada";
+    if (phase === "closed") return "Drop cerrado";
     if (!size) return "Elige tu talla";
     if (added) return "Añadido ✓";
     return `Añadir al carrito · ${eur(priceOf(item) * qty)}`;
@@ -295,7 +293,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   return (
     <>
       {phase === "soon" && <NotifyForm featured label="Apuntarme" />}
-      {demo && <p className="ps-demo">Vista de prueba: preventa abierta y 5 unidades por prenda. Los pedidos del carrito no se guardan.</p>}
+      {demo && <p className="ps-demo">Vista de prueba: drop abierto y 5 unidades por prenda. Los pedidos del carrito no se guardan.</p>}
       <ul className="ps-grid" ref={listRef}>
         {items.map((p, i) => (
           <li key={p.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
@@ -314,14 +312,17 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
             if (e.target === e.currentTarget) closeItem();
           }}
         >
-          <div className="ps-sheet">
+          <div className={`ps-sheet${photos.length ? " has-gallery" : ""}`}>
             <button type="button" className="ps-close" ref={closeBtn} onClick={closeItem} aria-label="Cerrar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
 
-            <div className={`ps-media${veiled ? " is-veiled" : ""}${photo ? " has-photo" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
+            {photos.length > 0 && !veiled ? (
+              <Gallery shots={[item.front, item.back].filter(Boolean) as string[]} photos={photos} name={item.name} />
+            ) : (
+            <div className={`ps-media${veiled ? " is-veiled" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
               {veiled && <Veil />}
               {item.front || item.back ? (
                 <div className={`ps-flip${side === "back" ? " show-back" : ""}`}>
@@ -334,22 +335,21 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                   <span>Foto pronto</span>
                 </div>
               )}
-              {photo && !veiled && <PhotoLayer foto={photo} alt={`${item.name}, foto puesta`} />}
-              {((item.front && item.back) || photos.list.length > 0) && (
-                <div className={`ps-toggle${photos.list.length ? " has-ph" : ""}`} role="group" aria-label="Ver la prenda">
-                  {item.front && <button type="button" aria-pressed={!photo && side === "front"} className={!photo && side === "front" ? "on" : ""} onClick={() => { photos.clear(); setSide("front"); }}>Delante</button>}
-                  {item.back && <button type="button" aria-pressed={!photo && side === "back"} className={!photo && side === "back" ? "on" : ""} onClick={() => { photos.clear(); setSide("back"); }}>Detrás</button>}
-                  <PhotoThumbs list={photos.list} idx={photos.idx} onPick={photos.show} name={item.name} />
+              {item.front && item.back && (
+                <div className="ps-toggle" role="group" aria-label="Ver la prenda">
+                  <button type="button" aria-pressed={side === "front"} className={side === "front" ? "on" : ""} onClick={() => setSide("front")}>Delante</button>
+                  <button type="button" aria-pressed={side === "back"} className={side === "back" ? "on" : ""} onClick={() => setSide("back")}>Detrás</button>
                 </div>
               )}
               <button type="button" className="ps-nav prev" onClick={() => go(-1)} aria-label="Prenda anterior">←</button>
               <button type="button" className="ps-nav next" onClick={() => go(1)} aria-label="Prenda siguiente">→</button>
             </div>
+            )}
 
             <div className="ps-info">
               <p className="ps-kicker">
                 <span className="ps-dot" aria-hidden="true" />
-                Drop 001 · Isolation · Preventa
+                Drop 001 · Isolation
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
@@ -390,7 +390,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
 
               {phase === "open" && size && !soldOut ? (
                 <BuyNow
-                  line={{ id: item.id, name: `${item.name} · Preventa`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" }}
+                  line={{ id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" }}
                   qty={qty}
                   close={closeItem}
                   onAddToCart={preorder}
@@ -465,7 +465,8 @@ function Card({
 }) {
   const first = p.cover === "front" ? p.front ?? p.back : p.back ?? p.front;
   // Antes de abrir solo una foto (difuminada): al pasar el ratón no se ve la otra cara
-  const imgs = (veiled ? [first] : [first, first === p.front ? p.back : p.front]).filter(Boolean) as string[];
+  const photo = useCardPhoto(p.id);
+  const imgs = (veiled ? [first] : [first, photo ?? (first === p.front ? p.back : p.front)]).filter(Boolean) as string[];
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState(false);
   const media = useRef<HTMLSpanElement>(null);
@@ -518,12 +519,12 @@ function Card({
       }}
     >
       <div className="ps-mediawrap">
-      <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled ? `${p.name}. Próximamente` : `${p.name}, ${eur(p.price_cents)}. Ver y precomprar`}>
+      <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled ? `${p.name}. Próximamente` : `${p.name}, ${eur(p.price_cents)}. Ver y comprar`}>
         <span className={`ps-thumb${veiled ? " is-veiled" : ""}`} ref={media}>
           {veiled && <Veil />}
           {imgs.length ? (
             imgs.map((src, k) => (
-              <img key={src} className={`ps-img${k === shown ? " on" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
+              <img key={src} className={`ps-img${k === shown ? " on" : ""}${src === photo ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))
           ) : (
             <span className="ps-soon">Foto pronto</span>

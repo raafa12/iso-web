@@ -14,7 +14,7 @@ export default function NotifyForm({
   title = "Avísame cuando abra",
   hint,
   label = "Avísame",
-  okText = "Hecho. Te avisamos por correo en cuanto abra la preventa.",
+  okText = "Hecho. Te avisamos por correo en cuanto salga el drop.",
 }: {
   compact?: boolean;
   featured?: boolean;

@@ -1,48 +1,65 @@
-/* Fotos reales dentro de la ficha (SheetPhotos.tsx) */
-.ps-photo {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+/* Ficha con fotos (SheetPhotos.tsx): cuadrícula a la izquierda, datos fijos a la derecha */
+.ps-sheet.has-gallery {
+  width: min(1320px, 100%);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+}
+.ps-sheet.has-gallery .ps-info {
+  position: sticky;
+  top: 0;
+}
+
+.ps-gallery {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: #0d0d0d;
+}
+.ps-g {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  background: #f4f4f2;
+  overflow: hidden;
+}
+.cl-gallery .ps-g { background: #e7e6e2; }
+.ps-g img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 28%;
-  background: #0d0d0d;
-  animation: ps-photo-in 0.45s ease;
+  object-fit: contain;
+  user-select: none;
 }
-.ps-photo.wide { object-fit: contain; }
-@keyframes ps-photo-in { from { opacity: 0; transform: scale(1.03); } }
+.ps-g-pack img {
+  padding: 9%;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.16));
+}
+.ps-gallery .ps-badge { z-index: 2; }
 
-.ps-media .ps-toggle,
-.ps-media .ps-nav { z-index: 2; }
-.ps-media.has-photo .ps-nav {
-  color: #f4f4f2;
-  border-color: rgba(244, 244, 242, 0.35);
-  background: rgba(13, 13, 13, 0.35);
+/* Móvil: tira que se desliza con el dedo, la siguiente foto asomando */
+@media (max-width: 760px) {
+  .ps-sheet.has-gallery { grid-template-columns: 1fr; }
+  .ps-sheet.has-gallery .ps-info { position: static; }
+  .ps-gallery {
+    display: flex;
+    gap: 3px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ps-gallery::-webkit-scrollbar { display: none; }
+  .ps-g {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+  .ps-g:last-child { scroll-snap-align: end; }
 }
 
-.ps-toggle.has-ph { align-items: center; }
-.ps-toggle.has-ph > button:not(.ps-tog-ph) { padding: 0.45rem 0.75rem; }
-.ps-toggle .ps-tog-ph {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  flex: none;
-  overflow: hidden;
-  border-radius: 50%;
-  border: 1px solid rgba(242, 237, 229, 0.3);
-}
-.ps-tog-ph img { width: 100%; height: 100%; object-fit: cover; }
-.ps-toggle .ps-tog-ph.on { border: 2px solid var(--accent); }
-
-@media (max-width: 440px) {
-  .ps-toggle.has-ph { gap: 3px; }
-  .ps-toggle.has-ph > button:not(.ps-tog-ph) { padding: 0.45rem 0.5rem; letter-spacing: 0.08em; }
-  .ps-toggle .ps-tog-ph { width: 27px; height: 27px; }
-}
-@media (max-width: 360px) {
-  .ps-toggle .ps-tog-ph { width: 24px; height: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ps-photo { animation: none; }
+/* Tarjeta: la foto puesta ocupa toda la tarjeta (ya viene sin fondo) */
+.ps-img.is-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 100%;
+  filter: none;
 }

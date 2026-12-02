@@ -59,7 +59,7 @@ const ogImageURL = new URL(image, Astro.site);
     <!-- Modo incógnita hasta el anuncio del drop (PRESALE.reveal): .only-reveal se esconde y .only-teaser aparece.
          ?teaser fuerza el modo incógnita; ?reveal enseña la web destapada. -->
     <!-- Modo prueba: ?fotos lo activa en este navegador (se recuerda), ?fotos=off lo quita.
-         Enseña las fotos nuevas en las fichas y la web destapada, solo a quien lo active. -->
+         Solo enseña las fotos nuevas en las fichas; NO destapa el drop (para eso, ?reveal). -->
     <script is:inline define:vars={{ reveal: PRESALE.reveal }}>
       var q = location.search, pv = false;
       try {
@@ -68,7 +68,7 @@ const ogImageURL = new URL(image, Astro.site);
         pv = localStorage.getItem("iso-preview") === "1";
       } catch (e) {}
       if (pv) document.documentElement.classList.add("preview");
-      if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q) && !pv)) document.documentElement.classList.add("teaser");
+      if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
     </script>
     <script is:inline>
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {

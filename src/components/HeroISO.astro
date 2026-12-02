@@ -7,7 +7,7 @@
 const PRESALE_OPEN = "2026-12-14T00:00:00+01:00";
 const PRESALE_CLOSE = "2026-12-20T23:59:59+01:00";
 
-const ticker = ["Isolation drop", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
+const ticker = ["Isolation drop", "Disponible 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
 // Modo incógnita (hasta PRESALE.reveal en src/data/isolation-drop.ts): sin fecha ni nombre del drop
 const teaserTicker = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos a @isowear_", "Envío gratis en Santander"];
 // Prenda del drop flotando a la derecha. Pon a true cuando estén las fotos de la sudadera del logo goteando
@@ -76,12 +76,12 @@ const SHOW_PIECE = false;
 
     <div class="hx-bottom">
       <div class="hx-ctas">
-        <a href="/preventa" class="hx-cta"><span class="only-reveal">Ver preventa</span><span class="only-teaser">Próximamente</span> <span aria-hidden="true">→</span></a>
+        <a href="/preventa" class="hx-cta"><span class="only-reveal">Ver el drop</span><span class="only-teaser">Próximamente</span> <span aria-hidden="true">→</span></a>
         <a href="#about" class="hx-ghost">¿Qué es ISO?</a>
       </div>
 
       <div class="hx-clock only-reveal" data-clock hidden>
-        <p class="hx-clock-label" data-clock-label>La preventa abre en</p>
+        <p class="hx-clock-label" data-clock-label>El drop sale en</p>
         <div class="hx-clock-digits" role="timer" aria-live="off">
           <span><b data-d>00</b><i>días</i></span>
           <span><b data-h>00</b><i>horas</i></span>
@@ -157,9 +157,12 @@ const SHOW_PIECE = false;
       const now = Date.now();
       let target = open;
       if (now >= open && now < close) {
-        target = close;
-        label.textContent = "Preventa abierta · cierra en";
+        // Abierto: sin cuenta atrás, solo el aviso
+        label.textContent = "Ya disponible · unidades limitadas";
         clock.classList.add("is-open");
+        const dg = clock.querySelector<HTMLElement>(".hx-clock-digits"); if (dg) dg.style.display = "none";
+        clock.hidden = false;
+        return;
       } else if (now >= close) {
         clock.hidden = true;
         return;

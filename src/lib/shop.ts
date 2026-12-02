@@ -40,11 +40,11 @@ export const isPresaleId = (id: string) => id.startsWith("isolation-");
 export const isDemo = () => typeof location !== "undefined" && new URLSearchParams(location.search).has("demo");
 
 export const ORDER_ERRORS: Record<string, string> = {
-  not_open: "La preventa todavía no está abierta. Abre el 14 de diciembre a las 00:00.",
-  closed: "La preventa ya ha cerrado.",
+  not_open: "El drop todavía no está disponible. Sale el 14 de diciembre a las 00:00.",
+  closed: "El drop ya ha terminado.",
   stock: "Se han agotado las unidades de una prenda de tu carrito. Baja la cantidad e inténtalo de nuevo.",
   customer: "Revisa tus datos: falta alguno o el email no es válido.",
   size: "Hay una talla que no está disponible para esa prenda.",
   product: "Hay una prenda que ya no está a la venta.",
-  qty: `Máximo ${MAX_PER_ITEM} unidades por prenda de la preventa.`,
+  qty: `Máximo ${MAX_PER_ITEM} unidades por prenda del drop.`,
 };

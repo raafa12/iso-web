@@ -5,7 +5,7 @@ import CartDrawerReact from './CartDrawerReact.tsx';
 //   bar="scroll" → en la home aparece cuando el perchero (#perchero) llega al nav; desaparece si vuelves a subir
 interface Props { bar?: "always" | "scroll" }
 const { bar } = Astro.props;
-const barItems = ["Drop 001 · Isolation", "Preventa 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
+const barItems = ["Drop 001 · Isolation", "Disponible 14.12", "Isolate yourself", "Not like them", "Call for an ISO", "Envío gratis en Santander"];
 // Modo incógnita (hasta PRESALE.reveal): sin fecha ni nombre del drop
 const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos a @isowear_", "Envío gratis en Santander"];
 ---
@@ -35,7 +35,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
   </a>
 
   <div class="nav-right">
-    <a href="/preventa" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span class="only-reveal">Preventa</span><span class="only-teaser">Próximamente</span></a>
+    <a href="/preventa" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span class="only-reveal">Drop 001</span><span class="only-teaser">Próximamente</span></a>
     <a href="/collection" class="btn-nav"><span class="hide-sm">Ver </span>colección<span class="hide-sm"> →</span></a>
 
     <button type="button" class="cart-btn" data-cart-open aria-label="Abrir carrito">

@@ -9,7 +9,7 @@ function itemsTable(order) {
     .map(
       (it) => `<tr>
 <td style="padding:10px 0;border-bottom:1px solid ${C.line};font-family:${F.body};font-size:15px;color:${C.text};">
-  ${esc(it.name)}<br><span style="font-size:13px;color:${C.dim};">Talla ${esc(it.size)} · x${it.qty}${it.presale ? ' · Preventa' : ''}</span></td>
+  ${esc(it.name)}<br><span style="font-size:13px;color:${C.dim};">Talla ${esc(it.size)} · x${it.qty}${it.presale ? ' · Drop 001' : ''}</span></td>
 <td align="right" style="padding:10px 0;border-bottom:1px solid ${C.line};font-family:${F.body};font-size:15px;color:${C.text};white-space:nowrap;">${eur(it.price_cents * it.qty)}</td>
 </tr>`
     )
@@ -41,7 +41,7 @@ export function renderCustomer(order) {
   const paid = order.status === 'pagado';
   const subject = `Pedido ${order.code} ${paid ? 'confirmado' : 'recibido'}`;
   const presale = order.has_presale
-    ? p(`Las prendas de ${b('preventa')} se preparan al cerrar la preventa y te avisamos por correo cuando salgan.`)
+    ? p(`Las prendas del ${b('drop')} te llegan antes de Navidad. Te avisamos por correo cuando salgan.`)
     : p('Te avisamos por correo cuando salga tu pedido.');
   const body =
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
@@ -78,7 +78,7 @@ export function renderOwner(order) {
     itemsTable(order) +
     box(`${b(esc(order.name))}<br>${esc(order.email)}${order.phone ? `<br>${esc(order.phone)}` : ''}<br><br>
 ${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}${order.notes ? `<br><br>Notas: ${esc(order.notes)}` : ''}`) +
-    p(`Pago: ${b(PAY[order.payment] || order.payment)} · Estado: ${b(order.status || 'pendiente')}${order.has_presale ? ' · Incluye preventa' : ''}`) +
+    p(`Pago: ${b(PAY[order.payment] || order.payment)} · Estado: ${b(order.status || 'pendiente')}${order.has_presale ? ' · Incluye drop' : ''}`) +
     (wa ? p(`<a href="${wa}" style="color:${C.accent};">Escribirle por WhatsApp</a>`) : '') +
     p(`Para marcarlo como pagado: Supabase → Table Editor → orders → ${esc(order.code)} → status = pagado.`, `font-size:13px;color:${C.dim};`);
   const text = `${subject}\n${order.name} · ${order.email} · ${order.phone || ''}\n${order.address}, ${order.postal_code} ${order.city}\n` +
@@ -108,7 +108,7 @@ const STATUS_MAIL = {
     body:
       p(`${hi(o)}hemos recibido tu pago de ${b(eur(o.total_cents))}. Tu pedido ${b(o.code)} está confirmado.`) +
       p(o.has_presale
-        ? `Las prendas de ${b('preventa')} se preparan al cerrar la preventa. Te escribimos cuando salgan.`
+        ? `Las prendas del ${b('drop')} te llegan antes de Navidad. Te escribimos cuando salgan.`
         : 'Lo preparamos y te escribimos cuando salga.'),
   }),
   enviado: (o) => ({

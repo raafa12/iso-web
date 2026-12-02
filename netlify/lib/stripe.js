@@ -38,7 +38,7 @@ export async function createCheckout(order) {
       price_data: {
         currency: 'eur',
         unit_amount: it.price_cents,
-        product_data: { name: `${it.name} · Talla ${it.size}${it.presale ? ' · Preventa' : ''}` },
+        product_data: { name: `${it.name} · Talla ${it.size}${it.presale ? ' · Drop 001' : ''}` },
       },
     };
   });

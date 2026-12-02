@@ -48,7 +48,7 @@ export default async (req) => {
   if (req.method === 'GET') {
     return page({
       title: '¿Te vas?',
-      msg: `Dejaremos de mandar avisos de drops y preventas a <b style="color:#f2ede5">${esc(email)}</b>.`,
+      msg: `Dejaremos de mandar avisos de drops y eventos a <b style="color:#f2ede5">${esc(email)}</b>.`,
       actions: `<form method="post" action="${action}"><button class="btn" type="submit">Darme de baja</button></form>
 <a class="link" href="/">No, me quedo</a>`,
     });

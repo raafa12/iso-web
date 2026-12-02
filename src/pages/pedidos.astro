@@ -347,7 +347,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   const garments = (o: Order) => o.items.map((i) =>
-    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(i.name))}${i.presale ? ' <em>· preventa</em>' : ''}</span></li>`).join('');
+    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(i.name))}${i.presale ? ' <em>· drop</em>' : ''}</span></li>`).join('');
 
   function viewCobrar() {
     const list = orders.filter((o) => kind(o) === 'charge').reverse(); // los más antiguos primero
@@ -498,7 +498,7 @@ import Layout from '../layouts/Layout.astro';
         <td class="tot">${tot}</td><td>${r.paid}</td><td>${s ? s.stock : '—'}</td></tr>`;
     }).join('');
     const all = SIZES.reduce((a, z) => a + (totals[z] || 0), 0);
-    const tally = rows.size ? `<div class="pd-block"><h3>Preventa · unidades por talla</h3><div class="wrap"><table>
+    const tally = rows.size ? `<div class="pd-block"><h3>Drop 001 · unidades por talla</h3><div class="wrap"><table>
       <thead><tr><th>Modelo</th>${SIZES.map((z) => `<th>${z}</th>`).join('')}<th>Total</th><th>Pagadas</th><th>Quedan</th></tr></thead>
       <tbody>${body}<tr><td><b>Total</b></td>${SIZES.map((z) => `<td>${totals[z] || 0}</td>`).join('')}<td class="tot">${all}</td><td></td><td></td></tr></tbody>
     </table></div></div>` : '';
@@ -511,7 +511,7 @@ import Layout from '../layouts/Layout.astro';
       <li><i class="dot cancel"></i><span><b>Cancelado</b> · el stock vuelve solo. Si estaba cobrado con tarjeta, devuélvelo en Stripe.</span></li>
     </ul></div>`;
     const reset = `<div class="pd-block pd-danger"><h3>Empezar de cero</h3>
-      <p>Borra <b>todos</b> los pedidos (por ejemplo, los de prueba) y deja el stock de la preventa como al principio. No se puede deshacer.</p>
+      <p>Borra <b>todos</b> los pedidos (por ejemplo, los de prueba) y deja el stock del drop como al principio. No se puede deshacer.</p>
       <button type="button" class="pd-btn danger" data-wipe>Vaciar pedidos</button></div>`;
     // Avisos por prenda: interesados del drop y gente esperando stock de los clásicos
     const groups = new Map<string, { name: string; kind: string; waiting: number; done: number }>();

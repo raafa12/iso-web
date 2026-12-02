@@ -73,14 +73,14 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
     kicker = 'Acceso prioritario';
     title = 'Estás dentro.';
     const drop = presaleSoon
-      ? p(`El primero es ${b('Isolation')}: la preventa abre el ${b(open)} y te avisamos en cuanto abra.`)
+      ? p(`El primero es ${b('Isolation')}: sale el ${b(open)} y te avisamos en cuanto esté disponible.`)
       : presaleOpen
-        ? p(`Y no tienes que esperar: la preventa de ${b('Isolation')} ya está abierta, con unidades limitadas.`)
+        ? p(`Y no tienes que esperar: ${b('Isolation')} ya está disponible, con unidades limitadas.`)
         : '';
     body =
-      p(`${hi ? `${hi}gracias` : 'Gracias'} por apuntarte. Te escribimos ${b('antes que a nadie')} cada vez que saquemos algo nuevo: drops, preventas y eventos.`) +
+      p(`${hi ? `${hi}gracias` : 'Gracias'} por apuntarte. Te escribimos ${b('antes que a nadie')} cada vez que saquemos algo nuevo: drops y eventos.`) +
       drop +
-      (presaleOpen ? dropImage(link) + button('Ir a la preventa', link) : presaleSoon ? button('Ver la cuenta atrás', countdown) : button('Ver la web', SITE));
+      (presaleOpen ? dropImage(link) + button('Ver el drop', link) : presaleSoon ? button('Ver la cuenta atrás', countdown) : button('Ver la web', SITE));
     text = `Estás dentro.\nTe escribimos antes que a nadie cuando saquemos algo nuevo.\n\n${link}`;
   }
 

@@ -27,7 +27,7 @@ export const PRESALE_REVEAL = process.env.PRESALE_REVEAL || '2026-12-07T00:00:00
 export const PRESALE_OPEN = process.env.PRESALE_OPEN || '2026-12-14T00:00:00+01:00';
 export const PRESALE_CLOSE = process.env.PRESALE_CLOSE || '2026-12-20T23:59:59+01:00';
 
-const SUBJECT = 'La preventa de Isolation está abierta';
+const SUBJECT = 'Isolation ya está disponible';
 
 const fmtClose = () =>
   new Intl.DateTimeFormat('es-ES', {
@@ -39,8 +39,8 @@ export function renderEmail(email, vip = null) {
   const close = fmtClose();
   const html = layout({
     subject: SUBJECT,
-    preheader: `4 modelos · unidades limitadas · hasta el ${close}`,
-    kicker: 'Drop 001 · Preventa abierta',
+    preheader: '4 modelos · unidades limitadas',
+    kicker: 'Drop 001 · Ya disponible',
     title: 'Isolation.',
     unsub: email,
     footer: 'Envío gratis en Santander · Diseñado en Santander',
@@ -49,15 +49,15 @@ export function renderEmail(email, vip = null) {
         ? p(`Eres de la lista. Con este enlace tienes ${b('precio de lista')} hasta mañana a las 00:00:`) +
           p(`Camisetas <s style="color:#7a766f;">24,99 €</s> ${b('19,99 €')} · Sudadera <s style="color:#7a766f;">39,99 €</s> ${b('34,99 €')}`) +
           p(`El enlace es tuyo. No lo compartas.`, 'font-size:13px;')
-        : p(`Ya puedes reservar el primer drop de ISO: ${b('4 modelos')}, ${b('unidades limitadas')}. La preventa cierra el ${b(close)} o cuando se acaben.`)) +
+        : p(`Ya puedes comprar el primer drop de ISO: ${b('4 modelos')}, ${b('unidades limitadas')}. Cuando se acaben, no vuelven.`)) +
       dropImage(link) +
-      button(vip ? 'Entrar con mi precio' : 'Ir a la preventa', link),
+      button(vip ? 'Entrar con mi precio' : 'Ver el drop', link),
   });
   const text = `ISOLATION. — Drop 001 de ISO
-La preventa está abierta: 4 modelos, unidades limitadas.
-${vip ? 'Eres de la lista: con tu enlace, camisetas a 19,99 € (24,99 €) y sudadera a 34,99 € (39,99 €) hasta mañana a las 00:00.\n' : ''}Cierra el ${close} o cuando se acaben.
+Ya disponible: 4 modelos, unidades limitadas.
+${vip ? 'Eres de la lista: con tu enlace, camisetas a 19,99 € (24,99 €) y sudadera a 34,99 € (39,99 €) hasta mañana a las 00:00.\n' : ''}Cuando se acaben, no vuelven.
 
-Ir a la preventa: ${link}
+Ver el drop: ${link}
 
 Envío gratis en Santander.`;
   return { subject: SUBJECT, html, text };

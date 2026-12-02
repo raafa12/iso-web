@@ -7,7 +7,7 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import DropFirst from "./DropFirst";
 import NotifyForm from "./NotifyForm";
-import { useSheetPhotos, PhotoLayer, PhotoThumbs } from "./SheetPhotos";
+import { usePhotos, useCardPhoto, Gallery } from "./SheetPhotos";
 import "./presale.css";
 import "./collection.css";
 
@@ -134,8 +134,7 @@ export default function CollectionReact({
   }, []);
 
   const item = current != null ? items[current] : null;
-  const photos = useSheetPhotos(item?.id);
-  const photo = photos.idx != null ? photos.list[photos.idx] : null;
+  const photos = usePhotos(item?.id);
 
   // El perchero de la home pide abrir una prenda con esta misma ficha
   useEffect(() => {
@@ -257,11 +256,10 @@ export default function CollectionReact({
   function onUp(e: React.PointerEvent) {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || !item || (e.target as HTMLElement).closest("button")) return;
+    if (!s || !item) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && photo) photos.next();
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && item.back) setSide((v) => (v === "front" ? "back" : "front"));
   }
 
@@ -290,30 +288,32 @@ export default function CollectionReact({
             if (e.target === e.currentTarget) closeItem();
           }}
         >
-          <div className="ps-sheet">
+          <div className={`ps-sheet${photos.length ? " has-gallery" : ""}`}>
             <button type="button" className="ps-close" ref={closeBtn} onClick={closeItem} aria-label="Cerrar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
 
-            <div className={`ps-media cl-ps-media${photo ? " has-photo" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
+            {photos.length > 0 ? (
+              <Gallery className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "No disponible" : null} />
+            ) : (
+            <div className="ps-media cl-ps-media" onPointerDown={onDown} onPointerUp={onUp}>
               {!canBuy(item.id) && <span className="ps-badge big">No disponible</span>}
               <div className={`ps-flip${side === "back" ? " show-back" : ""}`}>
                 <img className="ps-face" src={frontOf(item)} alt={`${item.model.name} ${item.color}, delante`} draggable={false} />
                 {item.back && <img className="ps-face back" src={item.back} alt={`${item.model.name} ${item.color}, detrás`} draggable={false} />}
               </div>
-              {photo && <PhotoLayer foto={photo} alt={`${item.model.name} ${item.color}, foto puesta`} />}
-              {(item.back || photos.list.length > 0) && (
-                <div className={`ps-toggle${photos.list.length ? " has-ph" : ""}`} role="group" aria-label="Ver la prenda">
-                  <button type="button" aria-pressed={!photo && side === "front"} className={!photo && side === "front" ? "on" : ""} onClick={() => { photos.clear(); setSide("front"); }}>Delante</button>
-                  {item.back && <button type="button" aria-pressed={!photo && side === "back"} className={!photo && side === "back" ? "on" : ""} onClick={() => { photos.clear(); setSide("back"); }}>Detrás</button>}
-                  <PhotoThumbs list={photos.list} idx={photos.idx} onPick={photos.show} name={item.model.name} />
+              {item.back && (
+                <div className="ps-toggle" role="group" aria-label="Ver la prenda">
+                  <button type="button" aria-pressed={side === "front"} className={side === "front" ? "on" : ""} onClick={() => setSide("front")}>Delante</button>
+                  <button type="button" aria-pressed={side === "back"} className={side === "back" ? "on" : ""} onClick={() => setSide("back")}>Detrás</button>
                 </div>
               )}
               <button type="button" className="ps-nav prev" onClick={() => go(-1)} aria-label="Prenda anterior">←</button>
               <button type="button" className="ps-nav next" onClick={() => go(1)} aria-label="Prenda siguiente">→</button>
             </div>
+            )}
 
             <div className="ps-info">
               <p className="ps-kicker">
@@ -459,7 +459,8 @@ function Card({
   flipped: boolean;
   onOpen: (e: React.MouseEvent<HTMLElement>, size: string | null) => void;
 }) {
-  const imgs = [front, it.back].filter(Boolean) as string[];
+  const photo = useCardPhoto(it.id);
+  const imgs = [front, photo ?? it.back].filter(Boolean) as string[];
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState(false);
 
@@ -516,7 +517,7 @@ function Card({
           <span className="ps-thumb">
             {!canBuy(it.id) && <span className="ps-badge">No disponible</span>}
             {imgs.map((src, k) => (
-              <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
+              <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}${src === photo ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))}
             {imgs.length > 1 && (
               <span className="ps-dots" aria-hidden="true">

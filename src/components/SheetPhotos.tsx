@@ -1,67 +1,62 @@
-// Fotos reales de la prenda dentro de la ficha (colección, perchero y preventa).
+// Fotos reales de las prendas (colección, perchero y drop):
+//  - tarjeta: al pasar el ratón sale la foto puesta en vez de la espalda
+//  - ficha: cuadrícula tipo tienda (delante y detrás arriba, las fotos debajo); en el móvil, tira deslizable
 // Modo prueba: solo aparecen si el navegador ha abierto la web con ?fotos (ver Layout.astro).
+// Para publicarlas para todos: que usePreview() devuelva siempre true (o quitar la condición).
 import { useEffect, useState } from "react";
 import { FOTOS, type Foto } from "../data/fotos";
 import "./sheet-photos.css";
 
 const KEY = "iso-preview";
-export function previewOn(): boolean {
+function previewOn(): boolean {
   try {
     return localStorage.getItem(KEY) === "1";
   } catch {
     return false;
   }
 }
+// Se lee después de montar para que el HTML del servidor y el del navegador coincidan
 export function usePreview() {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(previewOn()), []);
   return on;
 }
 
-// idx = foto que se está viendo (null = la prenda delante/detrás). Al cambiar de prenda vuelve a la prenda.
-export function useSheetPhotos(id: string | undefined) {
+export function usePhotos(id: string | undefined): Foto[] {
   const on = usePreview();
-  const list: Foto[] = on && id ? FOTOS[id] ?? [] : [];
-  const [sel, setSel] = useState<{ id: string; i: number } | null>(null);
-  const idx = sel && sel.id === id && sel.i < list.length ? sel.i : null;
-  return {
-    list,
-    idx,
-    show: (i: number) => id && setSel({ id, i }),
-    clear: () => setSel(null),
-    // tocar la foto: pasa a la siguiente; después de la última, vuelve a la prenda
-    next: () => id && idx != null && setSel(idx + 1 < list.length ? { id, i: idx + 1 } : null),
-  };
+  return on && id ? FOTOS[id] ?? [] : [];
 }
 
-export function PhotoLayer({ foto, alt }: { foto: Foto; alt: string }) {
-  return (
-    <img
-      key={foto.src}
-      className={`ps-photo${foto.wide ? " wide" : ""}`}
-      src={foto.src}
-      alt={alt}
-      style={foto.pos ? { objectPosition: foto.pos } : undefined}
-      draggable={false}
-    />
-  );
+export function useCardPhoto(id: string): string | null {
+  const list = usePhotos(id);
+  return list[0]?.src ?? null;
 }
 
-export function PhotoThumbs({ list, idx, onPick, name }: { list: Foto[]; idx: number | null; onPick: (i: number) => void; name: string }) {
+export function Gallery({
+  shots,
+  photos,
+  name,
+  badge = null,
+  className = "",
+}: {
+  shots: string[]; // fotos de producto (delante, detrás)
+  photos: Foto[];
+  name: string;
+  badge?: string | null;
+  className?: string;
+}) {
+  const items = [
+    ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${i ? "detrás" : "delante"}` })),
+    ...photos.map((p, i) => ({ src: p.src, kind: "photo", alt: `${name}, foto ${i + 1}` })),
+  ];
   return (
-    <>
-      {list.map((p, i) => (
-        <button
-          key={p.src}
-          type="button"
-          className={`ps-tog-ph${idx === i ? " on" : ""}`}
-          aria-pressed={idx === i}
-          aria-label={`${name}, foto ${i + 1}`}
-          onClick={() => onPick(i)}
-        >
-          <img src={p.thumb} alt="" draggable={false} />
-        </button>
+    <div className={`ps-gallery ${className}`}>
+      {badge && <span className="ps-badge big">{badge}</span>}
+      {items.map((it, i) => (
+        <figure key={it.src} className={`ps-g ps-g-${it.kind}`}>
+          <img src={it.src} alt={it.alt} loading={i < 2 ? "eager" : "lazy"} draggable={false} />
+        </figure>
       ))}
-    </>
+    </div>
   );
 }

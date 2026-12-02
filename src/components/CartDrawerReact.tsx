@@ -345,7 +345,7 @@ export default function CartDrawerReact() {
                       <p className="cart-item-name">{item.name}</p>
                       <p className="cart-item-meta">
                         Talla: {item.size}
-                        {isPresaleId(item.id) && <span className="cart-tag">Preventa</span>}
+                        {isPresaleId(item.id) && <span className="cart-tag">Drop 001</span>}
                       </p>
                       <div className="cart-item-row">
                         <div className="cart-qty">
@@ -371,7 +371,7 @@ export default function CartDrawerReact() {
               </div>
               <p className="cart-shipping-note">
                 Envío gratis en Santander.
-                {hasPresale && " Las prendas de preventa se envían al cerrar la preventa."}
+                {hasPresale && " Las prendas del drop te llegan antes de Navidad."}
               </p>
               {cart.length > 0 && (
                 <div className="cart-paybtns">
@@ -471,7 +471,7 @@ export default function CartDrawerReact() {
               )}
               {order.payment === "contrarreembolso" && <p>Pagas <b>{eur(order.total)}</b> en efectivo cuando te llegue el pedido.</p>}
               {order.payment !== "contrarreembolso" && <p>Tu pedido queda reservado 24 horas mientras se completa el pago.</p>}
-              {order.presale && <p>Las prendas de preventa se envían al cerrar la preventa.</p>}
+              {order.presale && <p>Las prendas del drop te llegan antes de Navidad.</p>}
             </div>
             <a className="cart-checkout-btn cart-wa" href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText(order))}`} target="_blank" rel="noopener noreferrer">
               Avisar por WhatsApp

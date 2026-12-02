@@ -39,7 +39,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   title="ISO"
   description="Call for an ISO. Envío gratis en Santander."
 >
-  <script is:inline>if (!document.documentElement.classList.contains("teaser")) document.title = "ISO - Preventa Drop 001 - Isolation";</script>
+  <script is:inline>if (!document.documentElement.classList.contains("teaser")) document.title = "ISO - Drop 001 - Isolation";</script>
   <Navbar bar="always" />
   <main class="pv only-reveal" data-open={PRESALE.open} data-close={PRESALE.close}>
     <!-- ============ HERO ============ -->
@@ -65,7 +65,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       <div class="pv-grain" aria-hidden="true"></div>
 
       <div class="pv-hero-inner">
-        <p class="pv-eyebrow"><span class="pv-dot" aria-hidden="true"></span>Drop 001 · Preventa</p>
+        <p class="pv-eyebrow"><span class="pv-dot" aria-hidden="true"></span>Drop 001 · Unidades limitadas</p>
         <h1 class="pv-title">
           <span class="pv-outline">Iso</span><span class="pv-fill">lation.</span>
         </h1>
@@ -75,7 +75,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         </p>
 
         <div class="pv-clock" data-clock>
-          <p class="pv-clock-label" data-clock-label>La preventa abre en</p>
+          <p class="pv-clock-label" data-clock-label>El drop sale en</p>
           <div class="pv-clock-nums">
             <span><b data-d>--</b>días</span>
             <i class="pv-colon" aria-hidden="true">:</i>
@@ -236,7 +236,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
 <script>
   const root = document.querySelector<HTMLElement>('.pv');
   if (root) {
-    // ?demo → se ve como si la preventa estuviera abierta (una semana desde ahora)
+    // ?demo → se ve como si el drop estuviera abierto (una semana desde ahora)
     const demo = new URLSearchParams(location.search).has('demo');
     const open = demo ? Date.now() - 1000 : Date.parse(root.dataset.open || '');
     const close = demo ? open + 7 * 86400000 : Date.parse(root.dataset.close || '');
@@ -250,11 +250,13 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       const now = Date.now();
       let target = open;
       if (now >= open && now < close) {
-        target = close;
-        label.textContent = 'Preventa abierta · cierra en';
+        // Abierto: sin cuenta atrás, solo el aviso
+        label.textContent = 'Ya disponible · unidades limitadas';
         clock.classList.add('is-open');
+        clock.querySelector('.pv-clock-nums')?.remove();
+        return;
       } else if (now >= close) {
-        label.textContent = 'La preventa ha terminado';
+        label.textContent = 'El drop ha terminado';
         clock.querySelector('.pv-clock-nums')?.remove();
         return;
       }

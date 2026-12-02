@@ -9,7 +9,7 @@ export default function DropFirst() {
         No disponible
       </button>
       <a className="buy-cart drop-first-cta" href="/preventa">
-        <span className="only-reveal">Ver la preventa →</span>
+        <span className="only-reveal">Ver el drop →</span>
         <span className="only-teaser">Muy pronto →</span>
       </a>
     </div>

@@ -52,7 +52,7 @@ export default function MoreProducts({
           <li key={p.id}>
             {p.href ? (
               <a href={p.href} className="more-card">
-                <Card p={p} tag={here === "collection" ? "Preventa" : null} />
+                <Card p={p} tag={here === "collection" ? "Drop 001" : null} />
               </a>
             ) : (
               <button type="button" className="more-card" onClick={() => onPick(p.id)}>

@@ -52,7 +52,7 @@ export function ShippingReturns({ presale = false }: { presale?: boolean }) {
         <div className="pd-text">
           <p>Preparamos tu pedido en <b>24-48 h</b> y llega en <b>5-7 días hábiles</b> en España.</p>
           <p><b>Envío gratis en Santander.</b></p>
-          {presale && <p>Las prendas de la preventa se preparan cuando cierra la preventa, para que te lleguen <b>antes de Navidad</b>.</p>}
+          {presale && <p>Las prendas del drop salen para que te lleguen <b>antes de Navidad</b>.</p>}
         </div>
       </details>
       <details className="sg-acc pd-acc pd-acc-next">
