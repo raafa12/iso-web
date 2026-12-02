@@ -32,6 +32,8 @@ export function useCardPhoto(id: string): string | null {
   return list[0]?.src ?? null;
 }
 
+const mobileOrder = (i: number, packs: number) => (i === 0 ? 0 : i === packs ? 1 : i < packs ? 2 : i + 1);
+
 export function Gallery({
   shots,
   photos,
@@ -53,8 +55,9 @@ export function Gallery({
     <div className={`ps-gallery ${className}`}>
       {badge && <span className="ps-badge big">{badge}</span>}
       {items.map((it, i) => (
-        <figure key={it.src} className={`ps-g ps-g-${it.kind}`}>
-          <img src={it.src} alt={it.alt} loading={i < 2 ? "eager" : "lazy"} draggable={false} />
+        // En el móvil (tira) se intercalan: delante, foto, detrás, resto de fotos → la foto se ve al deslizar una vez
+        <figure key={it.src} className={`ps-g ps-g-${it.kind}`} style={{ ["--m" as string]: mobileOrder(i, shots.length) }}>
+          <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
         </figure>
       ))}
     </div>

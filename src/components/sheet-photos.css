@@ -51,8 +51,8 @@
   .ps-g {
     flex: 0 0 84%;
     scroll-snap-align: start;
+    order: var(--m, 0);
   }
-  .ps-g:last-child { scroll-snap-align: end; }
 }
 
 /* Tarjeta: la foto puesta ocupa toda la tarjeta (ya viene sin fondo) */
