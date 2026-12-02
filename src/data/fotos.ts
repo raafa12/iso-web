@@ -1,6 +1,6 @@
 // Fotos de la sesión de diciembre (máx. 3 por prenda), por id de prenda.
-// De momento solo se ven en modo prueba: abre la web con ?fotos (se recuerda en ese navegador; ?fotos=off lo quita).
-// Cuando estén aprobadas: quitar la condición de usePreview() en src/components/SheetPhotos.tsx.
+// Básicos: visibles para todos. Drop: se ven cuando abre el drop (antes la prenda va velada);
+// en modo prueba (?fotos, o isowear.es/prueba) se ven ya.
 export interface Foto {
   src: string;
   thumb: string;

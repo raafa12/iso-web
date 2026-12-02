@@ -22,9 +22,10 @@ export function usePreview() {
   return on;
 }
 
+// Públicas para todos. Las del drop no se ven mientras la prenda esté velada (hasta que abra el drop),
+// salvo en modo prueba (?fotos), que quita el velo.
 export function usePhotos(id: string | undefined): Foto[] {
-  const on = usePreview();
-  return on && id ? FOTOS[id] ?? [] : [];
+  return id ? FOTOS[id] ?? [] : [];
 }
 
 export function useCardPhoto(id: string): string | null {
