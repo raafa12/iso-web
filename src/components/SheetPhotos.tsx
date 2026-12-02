@@ -51,6 +51,9 @@ export function Gallery({
     ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${i ? "detrás" : "delante"}`, model: undefined as Foto["model"] })),
     ...photos.map((p, i) => ({ src: p.src, kind: "photo", alt: `${name}, foto ${i + 1}`, model: p.model })),
   ];
+  // La talla y altura del modelo solo debajo de la primera foto en la que sale
+  const firstModel = items.findIndex((it) => it.model);
+  items.forEach((it, i) => { if (i !== firstModel) it.model = undefined; });
   return (
     <div className={`ps-gallery ${className}`}>
       {badge && <span className="ps-badge big">{badge}</span>}
