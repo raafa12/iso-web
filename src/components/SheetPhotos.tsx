@@ -29,7 +29,7 @@ export function usePhotos(id: string | undefined): Foto[] {
 
 export function useCardPhoto(id: string): string | null {
   const list = usePhotos(id);
-  return list[0]?.src ?? null;
+  return (list.find((p) => p.hover) ?? list[0])?.src ?? null;
 }
 
 const mobileOrder = (i: number, packs: number) => (i === 0 ? 0 : i === packs ? 1 : i < packs ? 2 : i + 1);
