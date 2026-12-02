@@ -25,6 +25,6 @@ export const FOTOS: Record<string, Foto[]> = {
   "iso-classic-tee-white": [f("classic-tee-white-1", { model: chicaBlanca }), f("classic-tee-white-2", { model: chicaBlanca })],
   "iso-classic-hoodie-black": [f("classic-hoodie-black-1", { hover: true, model: sudadera }), f("classic-hoodie-black-2", { model: sudadera }), f("classic-hoodie-black-3", { model: sudadera })],
   "isolation-isolate-yourself": [f("isolate-yourself-1", { model: isolate }), f("isolate-yourself-2", { model: isolate })],
-  "isolation-not-like-them": [f("not-like-them-1", { model: notLike }), f("not-like-them-2", { hover: true, model: notLike }), f("not-like-them-3", { wide: true, model: notLike })],
+  "isolation-not-like-them": [f("not-like-them-1", { model: notLike }), f("not-like-them-2", { hover: true, model: notLike })],
   "isolation-if-you-miss-her": [f("if-you-miss-her-1", { model: missHer })],
 };
