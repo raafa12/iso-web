@@ -48,8 +48,8 @@ export function Gallery({
   className?: string;
 }) {
   const items = [
-    ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${i ? "detrás" : "delante"}` })),
-    ...photos.map((p, i) => ({ src: p.src, kind: "photo", alt: `${name}, foto ${i + 1}` })),
+    ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${i ? "detrás" : "delante"}`, model: undefined as Foto["model"] })),
+    ...photos.map((p, i) => ({ src: p.src, kind: "photo", alt: `${name}, foto ${i + 1}`, model: p.model })),
   ];
   return (
     <div className={`ps-gallery ${className}`}>
@@ -58,6 +58,11 @@ export function Gallery({
         // En el móvil (tira) se intercalan: delante, foto, detrás, resto de fotos → la foto se ve al deslizar una vez
         <figure key={it.src} className={`ps-g ps-g-${it.kind}`} style={{ ["--m" as string]: mobileOrder(i, shots.length) }}>
           <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
+          {it.model && (
+            <figcaption className="ps-g-model">
+              Lleva una <b>{it.model.size}</b> · Mide <b>{it.model.height} m</b>
+            </figcaption>
+          )}
         </figure>
       ))}
     </div>
