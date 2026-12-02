@@ -7,6 +7,7 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import DropFirst from "./DropFirst";
 import NotifyForm from "./NotifyForm";
+import { useSheetPhotos, PhotoLayer, PhotoThumbs } from "./SheetPhotos";
 import "./presale.css";
 import "./collection.css";
 
@@ -133,6 +134,8 @@ export default function CollectionReact({
   }, []);
 
   const item = current != null ? items[current] : null;
+  const photos = useSheetPhotos(item?.id);
+  const photo = photos.idx != null ? photos.list[photos.idx] : null;
 
   // El perchero de la home pide abrir una prenda con esta misma ficha
   useEffect(() => {
@@ -254,10 +257,11 @@ export default function CollectionReact({
   function onUp(e: React.PointerEvent) {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || !item) return;
+    if (!s || !item || (e.target as HTMLElement).closest("button")) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && photo) photos.next();
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && item.back) setSide((v) => (v === "front" ? "back" : "front"));
   }
 
@@ -293,16 +297,18 @@ export default function CollectionReact({
               </svg>
             </button>
 
-            <div className="ps-media cl-ps-media" onPointerDown={onDown} onPointerUp={onUp}>
+            <div className={`ps-media cl-ps-media${photo ? " has-photo" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
               {!canBuy(item.id) && <span className="ps-badge big">No disponible</span>}
               <div className={`ps-flip${side === "back" ? " show-back" : ""}`}>
                 <img className="ps-face" src={frontOf(item)} alt={`${item.model.name} ${item.color}, delante`} draggable={false} />
                 {item.back && <img className="ps-face back" src={item.back} alt={`${item.model.name} ${item.color}, detrás`} draggable={false} />}
               </div>
-              {item.back && (
-                <div className="ps-toggle" role="group" aria-label="Ver la prenda">
-                  <button type="button" aria-pressed={side === "front"} className={side === "front" ? "on" : ""} onClick={() => setSide("front")}>Delante</button>
-                  <button type="button" aria-pressed={side === "back"} className={side === "back" ? "on" : ""} onClick={() => setSide("back")}>Detrás</button>
+              {photo && <PhotoLayer foto={photo} alt={`${item.model.name} ${item.color}, foto puesta`} />}
+              {(item.back || photos.list.length > 0) && (
+                <div className={`ps-toggle${photos.list.length ? " has-ph" : ""}`} role="group" aria-label="Ver la prenda">
+                  <button type="button" aria-pressed={!photo && side === "front"} className={!photo && side === "front" ? "on" : ""} onClick={() => { photos.clear(); setSide("front"); }}>Delante</button>
+                  {item.back && <button type="button" aria-pressed={!photo && side === "back"} className={!photo && side === "back" ? "on" : ""} onClick={() => { photos.clear(); setSide("back"); }}>Detrás</button>}
+                  <PhotoThumbs list={photos.list} idx={photos.idx} onPick={photos.show} name={item.model.name} />
                 </div>
               )}
               <button type="button" className="ps-nav prev" onClick={() => go(-1)} aria-label="Prenda anterior">←</button>

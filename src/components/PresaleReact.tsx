@@ -5,6 +5,7 @@ import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
+import { useSheetPhotos, usePreview, PhotoLayer, PhotoThumbs } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice } from "../lib/vip";
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
@@ -187,6 +188,9 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   }, [items]);
 
   const item = current != null ? items[current] : null;
+  const photos = useSheetPhotos(item?.id);
+  const photo = photos.idx != null ? photos.list[photos.idx] : null;
+  const preview = usePreview();
 
   // Enlace compartido (/p/<id> → /preventa?p=<id>): abre esa prenda directamente
   useEffect(() => {
@@ -264,10 +268,11 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   function onUp(e: React.PointerEvent) {
     const s = swipe.current;
     swipe.current = null;
-    if (!s || !item) return;
+    if (!s || !item || (e.target as HTMLElement).closest("button")) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && photo) photos.next();
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && item.front && item.back) setSide((v) => (v === "front" ? "back" : "front"));
   }
 
@@ -285,7 +290,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   })();
 
   // Antes de que abra, los diseños se ven difuminados
-  const veiled = phase === "soon" && !demo;
+  const veiled = phase === "soon" && !demo && !preview;
 
   return (
     <>
@@ -316,7 +321,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </svg>
             </button>
 
-            <div className={`ps-media${veiled ? " is-veiled" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
+            <div className={`ps-media${veiled ? " is-veiled" : ""}${photo ? " has-photo" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
               {veiled && <Veil />}
               {item.front || item.back ? (
                 <div className={`ps-flip${side === "back" ? " show-back" : ""}`}>
@@ -329,10 +334,12 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                   <span>Foto pronto</span>
                 </div>
               )}
-              {item.front && item.back && (
-                <div className="ps-toggle" role="group" aria-label="Ver la prenda">
-                  <button type="button" aria-pressed={side === "front"} className={side === "front" ? "on" : ""} onClick={() => setSide("front")}>Delante</button>
-                  <button type="button" aria-pressed={side === "back"} className={side === "back" ? "on" : ""} onClick={() => setSide("back")}>Detrás</button>
+              {photo && !veiled && <PhotoLayer foto={photo} alt={`${item.name}, foto puesta`} />}
+              {((item.front && item.back) || photos.list.length > 0) && (
+                <div className={`ps-toggle${photos.list.length ? " has-ph" : ""}`} role="group" aria-label="Ver la prenda">
+                  {item.front && <button type="button" aria-pressed={!photo && side === "front"} className={!photo && side === "front" ? "on" : ""} onClick={() => { photos.clear(); setSide("front"); }}>Delante</button>}
+                  {item.back && <button type="button" aria-pressed={!photo && side === "back"} className={!photo && side === "back" ? "on" : ""} onClick={() => { photos.clear(); setSide("back"); }}>Detrás</button>}
+                  <PhotoThumbs list={photos.list} idx={photos.idx} onPick={photos.show} name={item.name} />
                 </div>
               )}
               <button type="button" className="ps-nav prev" onClick={() => go(-1)} aria-label="Prenda anterior">←</button>

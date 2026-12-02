@@ -1,0 +1,48 @@
+/* Fotos reales dentro de la ficha (SheetPhotos.tsx) */
+.ps-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  background: #0d0d0d;
+  animation: ps-photo-in 0.45s ease;
+}
+.ps-photo.wide { object-fit: contain; }
+@keyframes ps-photo-in { from { opacity: 0; transform: scale(1.03); } }
+
+.ps-media .ps-toggle,
+.ps-media .ps-nav { z-index: 2; }
+.ps-media.has-photo .ps-nav {
+  color: #f4f4f2;
+  border-color: rgba(244, 244, 242, 0.35);
+  background: rgba(13, 13, 13, 0.35);
+}
+
+.ps-toggle.has-ph { align-items: center; }
+.ps-toggle.has-ph > button:not(.ps-tog-ph) { padding: 0.45rem 0.75rem; }
+.ps-toggle .ps-tog-ph {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 237, 229, 0.3);
+}
+.ps-tog-ph img { width: 100%; height: 100%; object-fit: cover; }
+.ps-toggle .ps-tog-ph.on { border: 2px solid var(--accent); }
+
+@media (max-width: 440px) {
+  .ps-toggle.has-ph { gap: 3px; }
+  .ps-toggle.has-ph > button:not(.ps-tog-ph) { padding: 0.45rem 0.5rem; letter-spacing: 0.08em; }
+  .ps-toggle .ps-tog-ph { width: 27px; height: 27px; }
+}
+@media (max-width: 360px) {
+  .ps-toggle .ps-tog-ph { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-photo { animation: none; }
+}

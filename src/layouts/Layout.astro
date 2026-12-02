@@ -58,9 +58,17 @@ const ogImageURL = new URL(image, Astro.site);
          Si el script no llega a arrancar en 4 s, se quitan y todo se ve normal. -->
     <!-- Modo incógnita hasta el anuncio del drop (PRESALE.reveal): .only-reveal se esconde y .only-teaser aparece.
          ?teaser fuerza el modo incógnita; ?reveal enseña la web destapada. -->
+    <!-- Modo prueba: ?fotos lo activa en este navegador (se recuerda), ?fotos=off lo quita.
+         Enseña las fotos nuevas en las fichas y la web destapada, solo a quien lo active. -->
     <script is:inline define:vars={{ reveal: PRESALE.reveal }}>
-      var q = location.search;
-      if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
+      var q = location.search, pv = false;
+      try {
+        if (/[?&]fotos=off\b/.test(q)) localStorage.removeItem("iso-preview");
+        else if (/[?&]fotos\b/.test(q)) localStorage.setItem("iso-preview", "1");
+        pv = localStorage.getItem("iso-preview") === "1";
+      } catch (e) {}
+      if (pv) document.documentElement.classList.add("preview");
+      if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q) && !pv)) document.documentElement.classList.add("teaser");
     </script>
     <script is:inline>
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -83,6 +91,7 @@ const ogImageURL = new URL(image, Astro.site);
   </head>
   <body>
     <slot />
+    <a class="pv-badge" href="?fotos=off" title="Salir del modo prueba">Modo prueba · salir</a>
   </body>
 </html>
 
@@ -192,6 +201,25 @@ const ogImageURL = new URL(image, Astro.site);
   /* Modo incógnita (ver el script del head) */
   html.teaser .only-reveal { display: none !important; }
   html:not(.teaser) .only-teaser { display: none !important; }
+
+  /* Aviso del modo prueba (?fotos) */
+  .pv-badge { display: none; }
+  html.preview .pv-badge {
+    display: inline-flex;
+    position: fixed;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 400;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-dark);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
 
   /* Utility */
   .sr-only {
