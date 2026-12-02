@@ -6,6 +6,14 @@
 [functions]
   node_bundler = "esbuild"
 
+# Enlace corto para enseñar la web destapada con las fotos nuevas (socios, pruebas).
+# Los chats a veces cortan el ?reveal&fotos; así no hay nada que cortar.
+[[redirects]]
+  from = "/prueba"
+  to = "/preventa?reveal&fotos"
+  status = 302
+  force = true
+
 [[redirects]]
   from = "/api/validar"
   to = "/.netlify/functions/validar"
