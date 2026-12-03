@@ -89,7 +89,9 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     const qs = new URLSearchParams(location.search);
     const isDemo = qs.has("demo");
     setDemo(isDemo);
-    if (isDemo) setStock(Object.fromEntries(items.map((p) => [p.id, 5]))); // simulación: quedan 5 de cada
+    // simulación: ?demo → quedan 5 de cada; ?demo=8 → quedan 8 (para ver los avisos de unidades)
+    const n = parseInt(qs.get("demo") ?? "", 10);
+    if (isDemo) setStock(Object.fromEntries(items.map((p) => [p.id, Number.isFinite(n) ? Math.max(0, n) : 5])));
     const force = isDemo || qs.has("abierta");
     const update = () => setPhase(force ? "open" : phaseAt(Date.now(), open, close));
     update();
