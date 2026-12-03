@@ -6,13 +6,8 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
-import { captureVip, vipActive, listPrice, VIP_DISCOUNT_CENTS, VIP_HOURS } from "../lib/vip";
-import { PRESALE } from "../data/isolation-drop";
+import { captureVip, vipActive, listPrice, VIP_DISCOUNT_CENTS } from "../lib/vip";
 
-// Fin del precio de la lista prioritaria: "martes 15 a las 20:00"
-const vipUntil = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })
-  .format(new Date(Date.parse(PRESALE.open) + VIP_HOURS * 3600e3))
-  .replace(",", " a las");
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
 
@@ -91,7 +86,18 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   }, []);
   const priceOf = (it: PresaleItem) => (vip ? listPrice(it.id, it.price_cents) : it.price_cents);
   // el mayor descuento del drop, para el aviso de arriba ("Hasta −20%")
-  const maxPct = `−${Math.max(...items.map((it) => Math.floor((Math.min(VIP_DISCOUNT_CENTS, it.price_cents) / it.price_cents) * 100)))}%`;
+  // Descuento de la lista en % por prenda (redondeado hacia abajo: no se anuncia más de lo que es)
+  const pctOf = (cents: number) => Math.floor((Math.min(VIP_DISCOUNT_CENTS, cents) / cents) * 100);
+  const pcts = [...new Set(items.map((it) => pctOf(it.price_cents)))];
+  // Si todas tienen el mismo %: "−20% en todo el drop"; si no, se dice cuál lleva cada uno
+  const vipHead =
+    pcts.length === 1
+      ? `−${pcts[0]}% en todo el drop.`
+      : (() => {
+          const tees = items.filter((it) => it.category.startsWith("Camiseta")).map((it) => pctOf(it.price_cents));
+          const hood = items.filter((it) => !it.category.startsWith("Camiseta")).map((it) => pctOf(it.price_cents));
+          return `−${Math.max(...tees)}% en las camisetas y −${Math.max(...hood)}% en la sudadera.`;
+        })();
 
   useEffect(() => {
     const qs = new URLSearchParams(location.search);
@@ -317,7 +323,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
       {vip && phase === "open" && (
         <div className="ps-vip-bar">
           <span className="ps-vip-kick">Lista prioritaria</span>
-          <p><b>Hasta {maxPct} en todo el drop.</b> Solo para ti, hasta el {vipUntil}.</p>
+          <p><b>{vipHead}</b> Solo para ti. Durante 24 h.</p>
         </div>
       )}
       <ul className="ps-grid" ref={listRef}>
@@ -385,7 +391,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">Lista prioritaria</small></> : eur(item.price_cents)}</p>
+                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
                 <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
