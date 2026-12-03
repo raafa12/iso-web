@@ -16,7 +16,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
       <span class={`tb-track ${cls}`} aria-hidden="true">
         {[0, 1].map(() => (
           <span class="tb-run">
-            {(items as string[]).map((t) => (
+            {[...(items as string[]), ...(items as string[]), ...(items as string[])].map((t) => (
               <>
                 <span>{t}</span>
                 <svg class="tb-ball" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
@@ -120,7 +120,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
   .tb-track {
     display: flex;
     width: max-content;
-    animation: tb-marquee 38s linear infinite;
+    animation: tb-marquee 114s linear infinite; /* cada mitad lleva el texto 3 veces: siempre más ancha que la pantalla */
   }
   .topbar:hover .tb-track { animation-play-state: paused; }
   .tb-run {
@@ -141,7 +141,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
   @keyframes tb-spin { to { transform: rotate(360deg); } }
   /* Con "reducir animaciones" la cinta sigue moviéndose (es el aviso principal), solo más despacio; el balón no gira */
   @media (prefers-reduced-motion: reduce) {
-    .tb-track { animation-duration: 60s; }
+    .tb-track { animation-duration: 180s; }
     .tb-ball { animation: none; }
   }
 
