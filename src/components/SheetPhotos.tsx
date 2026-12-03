@@ -28,6 +28,11 @@ export function usePhotos(id: string | undefined): Foto[] {
   return id ? FOTOS[id] ?? [] : [];
 }
 
+// Foto de modelo como portada de la tarjeta (si la prenda tiene una marcada)
+export function useCoverPhoto(id: string): string | null {
+  return usePhotos(id).find((p) => p.cover)?.src ?? null;
+}
+
 export function useCardPhoto(id: string): string | null {
   const list = usePhotos(id);
   return (list.find((p) => p.hover) ?? list[0])?.src ?? null;

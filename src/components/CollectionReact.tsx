@@ -7,7 +7,7 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import DropFirst from "./DropFirst";
 import NotifyForm from "./NotifyForm";
-import { usePhotos, useCardPhoto, Gallery } from "./SheetPhotos";
+import { usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import "./presale.css";
 import "./collection.css";
 
@@ -471,7 +471,9 @@ function Card({
   onLogo: (mono: boolean) => void;
 }) {
   const photo = useCardPhoto(it.id);
-  const imgs = [front, photo ?? it.back].filter(Boolean) as string[];
+  const cover = useCoverPhoto(it.id);
+  // con portada: la foto con modelo primero y, al pasar el ratón, la prenda de delante
+  const imgs = (cover ? [cover, front] : [front, photo ?? it.back]).filter(Boolean) as string[];
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState(false);
 
@@ -528,7 +530,7 @@ function Card({
           <span className="ps-thumb">
             {!canBuy(it.id) && <span className="ps-badge">No disponible</span>}
             {imgs.map((src, k) => (
-              <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}${src === photo ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
+              <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))}
             {imgs.length > 1 && (
               <span className="ps-dots" aria-hidden="true">
