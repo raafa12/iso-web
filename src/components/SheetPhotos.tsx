@@ -3,7 +3,7 @@
 //  - ficha: cuadrícula tipo tienda (delante y detrás arriba, las fotos debajo); en el móvil, tira deslizable
 // Modo prueba: solo aparecen si el navegador ha abierto la web con ?fotos (ver Layout.astro).
 // Para publicarlas para todos: que usePreview() devuelva siempre true (o quitar la condición).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FOTOS, type Foto } from "../data/fotos";
 import "./sheet-photos.css";
 
@@ -55,22 +55,75 @@ export function Gallery({
   // La talla y altura del modelo solo debajo de la primera foto en la que sale
   const firstModel = items.findIndex((it) => it.model);
   items.forEach((it, i) => { if (i !== firstModel) it.model = undefined; });
+  // Móvil: carrusel (foto grande que se desliza) + miniaturas debajo, en el orden del carrusel
+  const order = items.map((_, i) => i).sort((x, y) => mobileOrder(x, shots.length) - mobileOrder(y, shots.length));
+  const strip = useRef<HTMLDivElement>(null);
+  const figs = useRef<(HTMLElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const key = items.map((it) => it.src).join("|");
+  useEffect(() => {
+    setActive(0);
+    strip.current?.scrollTo({ left: 0 });
+  }, [key]);
+  function onScroll() {
+    const el = strip.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0, bestD = Infinity;
+    order.forEach((i, v) => {
+      const f = figs.current[i];
+      if (!f) return;
+      const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid);
+      if (d < bestD) { bestD = d; best = v; }
+    });
+    if (best !== active) setActive(best);
+  }
+  function go(v: number) {
+    const f = figs.current[order[v]], el = strip.current;
+    if (!f || !el) return;
+    el.scrollTo({ left: f.offsetLeft - (el.clientWidth - f.offsetWidth) / 2, behavior: "smooth" });
+    setActive(v);
+  }
   return (
-    <div className={`ps-gallery ${className}`}>
-      {badge && <span className="ps-badge big">{badge}</span>}
-      {items.map((it, i) => (
-        // En el móvil (tira) se intercalan: delante, foto, detrás, resto de fotos → la foto se ve al deslizar una vez
-        <figure key={it.src} className={`ps-g ps-g-${it.kind}`} style={{ ["--m" as string]: mobileOrder(i, shots.length) }}>
-          <div className="ps-g-img">
-            <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
-          </div>
-          {it.model && (
-            <figcaption className="ps-g-model">
-              {it.model.she ? "La modelo" : "El modelo"} lleva una {it.model.size} y mide {it.model.height} m
-            </figcaption>
-          )}
-        </figure>
-      ))}
+    <div className={`ps-gallery-wrap ${className}`}>
+      <div className="ps-gallery" ref={strip} onScroll={onScroll}>
+        {badge && <span className="ps-badge big">{badge}</span>}
+        {items.map((it, i) => (
+          // En el móvil se intercalan: delante, foto, detrás, resto de fotos
+          <figure
+            key={it.src}
+            ref={(el) => { figs.current[i] = el; }}
+            className={`ps-g ps-g-${it.kind}`}
+            style={{ ["--m" as string]: mobileOrder(i, shots.length) }}
+          >
+            <div className="ps-g-img">
+              <img src={it.src} alt={it.alt} loading={i <= shots.length ? "eager" : "lazy"} draggable={false} />
+            </div>
+            {it.model && (
+              <figcaption className="ps-g-model">
+                {it.model.she ? "La modelo" : "El modelo"} lleva una {it.model.size} y mide {it.model.height} m
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+      {items.length > 1 && (
+        <div className="ps-thumbs" role="tablist" aria-label={`Fotos de ${name}`}>
+          {order.map((i, v) => (
+            <button
+              key={items[i].src}
+              type="button"
+              role="tab"
+              aria-selected={v === active}
+              aria-label={items[i].alt}
+              className={`ps-thumb-btn ps-g-${items[i].kind}${v === active ? " on" : ""}`}
+              onClick={() => go(v)}
+            >
+              <img src={items[i].src} alt="" loading="lazy" draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

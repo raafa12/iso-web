@@ -312,14 +312,14 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
             if (e.target === e.currentTarget) closeItem();
           }}
         >
-          <div className={`ps-sheet${photos.length && !veiled ? " has-gallery" : ""}`}>
+          <div className={`ps-sheet${!veiled && (photos.length || (item.front && item.back)) ? " has-gallery" : ""}`}>
             <button type="button" className="ps-close" ref={closeBtn} onClick={closeItem} aria-label="Cerrar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
 
-            {photos.length > 0 && !veiled ? (
+            {!veiled && (photos.length > 0 || (item.front && item.back)) ? (
               <Gallery shots={[item.front, item.back].filter(Boolean) as string[]} photos={photos} name={item.name} />
             ) : (
             <div className={`ps-media${veiled ? " is-veiled" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>

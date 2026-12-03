@@ -295,14 +295,14 @@ export default function CollectionReact({
             if (e.target === e.currentTarget) closeItem();
           }}
         >
-          <div className={`ps-sheet${photos.length ? " has-gallery" : ""}`}>
+          <div className={`ps-sheet${photos.length || item.back ? " has-gallery" : ""}`}>
             <button type="button" className="ps-close" ref={closeBtn} onClick={closeItem} aria-label="Cerrar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
 
-            {photos.length > 0 ? (
+            {photos.length > 0 || item.back ? (
               <Gallery className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "No disponible" : null} />
             ) : (
             <div className="ps-media cl-ps-media" onPointerDown={onDown} onPointerUp={onUp}>
