@@ -168,3 +168,25 @@
 @media (max-width: 760px) {
   .ps-grid.cl-ps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Elegir el logo desde la tarjeta */
+.cl-card-logos { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 0.55rem; }
+.cl-card-logos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.28rem 0.55rem;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white-dim);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.cl-card-logos button:hover { border-color: var(--white); color: var(--white); }
+.cl-card-logos button.on { background: var(--white); border-color: var(--white); color: #0d0d0d; }
+.cl-card-logos .cl-dot { width: 10px; height: 10px; }
+.cl-dot-classic { background: linear-gradient(90deg, #111 50%, #7ec8e3 50%); }

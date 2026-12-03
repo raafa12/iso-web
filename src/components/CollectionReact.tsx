@@ -272,7 +272,14 @@ export default function CollectionReact({
       <ul className="ps-grid cl-ps-grid" ref={listRef}>
         {items.map((it, i) => (
           <li key={it.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
-            <Card item={it} front={frontOf(it)} flipped={fingerOn === it.id} onOpen={(e, sz) => openItem(i, e, sz)} />
+            <Card
+              item={it}
+              front={frontOf(it)}
+              flipped={fingerOn === it.id}
+              onOpen={(e, sz) => openItem(i, e, sz)}
+              mono={Boolean(monoIds[it.id] && it.frontMono)}
+              onLogo={(m) => setMonoIds((prev) => ({ ...prev, [it.id]: m }))}
+            />
           </li>
         ))}
       </ul>
@@ -453,11 +460,15 @@ function Card({
   front,
   flipped,
   onOpen,
+  mono,
+  onLogo,
 }: {
   item: Item;
   front: string;
   flipped: boolean;
   onOpen: (e: React.MouseEvent<HTMLElement>, size: string | null) => void;
+  mono: boolean;
+  onLogo: (mono: boolean) => void;
 }) {
   const photo = useCardPhoto(it.id);
   const imgs = [front, photo ?? it.back].filter(Boolean) as string[];
@@ -545,6 +556,17 @@ function Card({
           {it.model.category} · {it.color}
         </span>
       </button>
+      {/* Logo: clásico (balón azul) o de un color, directamente en la tarjeta */}
+      {it.frontMono && (
+        <div className="cl-card-logos" role="radiogroup" aria-label={`Logo de ${it.model.name} ${it.color}`}>
+          <button type="button" role="radio" aria-checked={!mono} className={!mono ? "on" : ""} onClick={() => onLogo(false)}>
+            <span className="cl-dot cl-dot-classic" /> Clásico
+          </button>
+          <button type="button" role="radio" aria-checked={mono} className={mono ? "on" : ""} onClick={() => onLogo(true)}>
+            <span className="cl-dot" style={{ background: monoName(it) === "Blanco" ? "#f2f1ec" : "#111" }} /> {monoName(it)} entero
+          </button>
+        </div>
+      )}
     </div>
   );
 }
