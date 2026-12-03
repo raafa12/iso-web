@@ -421,10 +421,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               {phase === "soon" && <NotifyForm key={item.id} compact source="preventa-isolation" productId={item.id} productName={item.name} label="La quiero" hint="Esta no la va a tener cualquiera." okText="Apuntado. 14.12 · 20:00. No llegues tarde." />}
 
               <ul className="ps-notes">
-                <li><b>{unitsPerItem} unidades</b> disponibles</li>
                 <li>Recíbelo <b>antes de Navidad</b></li>
                 <li><b>Envío gratis</b> en Santander</li>
-                <li><b>Devoluciones</b> en 14 días</li>
               </ul>
               <ShareWhatsApp id={item.id} name={item.name} price={eur(item.price_cents)} />
               <ProductDetails key={item.id} id={item.id} veiled={veiled} />
