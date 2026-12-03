@@ -67,7 +67,7 @@ export default function NotifyForm({
     return featured ? (
       <div className="ps-notify featured ok">
         <p className="ps-pri-kicker">● Estás dentro</p>
-        <p className="ps-pri-sub">Estás dentro. <b>14.12 · 00:00</b>. No llegues tarde.</p>
+        <p className="ps-pri-sub">Estás dentro. <b>14.12 · 20:00</b>. No llegues tarde.</p>
       </div>
     ) : (
       <p className={`ps-notify ok${compact ? " compact" : ""}`}>{okText}</p>

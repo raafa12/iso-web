@@ -114,7 +114,7 @@ export const PRESALE = {
   // Hasta esta hora la web va en "modo incógnita": sin fecha, sin nombre del drop y sin modelos.
   // Pruebas: ?teaser en la URL fuerza el modo incógnita; ?reveal enseña la web ya destapada.
   reveal: "2026-12-07T00:00:00+01:00",
-  open: "2026-12-14T00:00:00+01:00",
+  open: "2026-12-14T20:00:00+01:00",
   close: "2026-12-20T23:59:59+01:00",
   shipping: "Envío gratis en Santander",
   // ⬇︎ Único dato que falta: el teléfono del Bizum (9 cifras, con o sin espacios). Vacío = "te lo enviamos por WhatsApp".

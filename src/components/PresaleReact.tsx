@@ -290,7 +290,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const ctaText = (() => {
     if (!item) return "";
     if (soldOut) return "Agotado";
-    if (phase === "soon") return "Abre el 14 dic · 00:00";
+    if (phase === "soon") return "Abre el 14 dic · 20:00";
     if (phase === "closed") return "Drop cerrado";
     if (!size) return "Elige tu talla";
     if (added) return "Añadido ✓";
@@ -418,7 +418,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 </button>
               )}
 
-              {phase === "soon" && <NotifyForm key={item.id} compact source="preventa-isolation" productId={item.id} productName={item.name} label="La quiero" hint="Esta no la va a tener cualquiera." okText="Apuntado. 14.12 · 00:00. No llegues tarde." />}
+              {phase === "soon" && <NotifyForm key={item.id} compact source="preventa-isolation" productId={item.id} productName={item.name} label="La quiero" hint="Esta no la va a tener cualquiera." okText="Apuntado. 14.12 · 20:00. No llegues tarde." />}
 
               <ul className="ps-notes">
                 <li><b>{unitsPerItem} unidades</b> disponibles</li>
