@@ -9,8 +9,6 @@ import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./S
 import { captureVip, vipActive, listPrice, VIP_DISCOUNT_CENTS, VIP_HOURS } from "../lib/vip";
 import { PRESALE } from "../data/isolation-drop";
 
-// "−20%" (redondeado hacia abajo para no prometer más de lo que es)
-const pct = (was: number, now: number) => `−${Math.floor(((was - now) / was) * 100)}%`;
 // Fin del precio de la lista prioritaria: "martes 15 a las 20:00"
 const vipUntil = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })
   .format(new Date(Date.parse(PRESALE.open) + VIP_HOURS * 3600e3))
@@ -387,7 +385,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">Lista prioritaria · {pct(item.price_cents, priceOf(item))}</small></> : eur(item.price_cents)}</p>
+                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">Lista prioritaria</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
                 <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
