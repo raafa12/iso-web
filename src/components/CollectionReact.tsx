@@ -547,26 +547,41 @@ function Card({
         </div>
       </div>
 
-      <button type="button" className="ps-meta-btn" onClick={(e) => onOpen(e, null)} tabIndex={-1} aria-hidden="true">
+      <div className="ps-meta-btn" onClick={(e) => onOpen(e, null)}>
         <span className="ps-meta">
-          <span className="ps-name">{it.model.name}</span>
+          <span className="ps-name-wrap">
+            <span className="ps-name">{it.model.name}</span>
+            {/* Logo: clásico (balón azul) o de un color, directamente en la tarjeta */}
+            {it.frontMono && (
+              <span className="cl-card-logos" role="radiogroup" aria-label={`Logo de ${it.model.name} ${it.color}`}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!mono}
+                  aria-label="Logo clásico"
+                  title="Logo clásico"
+                  className={`cl-card-dot cl-dot-classic${!mono ? " on" : ""}`}
+                  onClick={(e) => { e.stopPropagation(); onLogo(false); }}
+                />
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={mono}
+                  aria-label={`Logo ${monoName(it).toLowerCase()} entero`}
+                  title={`Logo ${monoName(it).toLowerCase()} entero`}
+                  className={`cl-card-dot${mono ? " on" : ""}`}
+                  style={{ background: monoName(it) === "Blanco" ? "#f2f1ec" : "#111" }}
+                  onClick={(e) => { e.stopPropagation(); onLogo(true); }}
+                />
+              </span>
+            )}
+          </span>
           <span className="ps-price">{eur(it.model.price_cents)}</span>
         </span>
         <span className="ps-cat">
           {it.model.category} · {it.color}
         </span>
-      </button>
-      {/* Logo: clásico (balón azul) o de un color, directamente en la tarjeta */}
-      {it.frontMono && (
-        <div className="cl-card-logos" role="radiogroup" aria-label={`Logo de ${it.model.name} ${it.color}`}>
-          <button type="button" role="radio" aria-checked={!mono} className={!mono ? "on" : ""} onClick={() => onLogo(false)}>
-            <span className="cl-dot cl-dot-classic" /> Clásico
-          </button>
-          <button type="button" role="radio" aria-checked={mono} className={mono ? "on" : ""} onClick={() => onLogo(true)}>
-            <span className="cl-dot" style={{ background: monoName(it) === "Blanco" ? "#f2f1ec" : "#111" }} /> {monoName(it)} entero
-          </button>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
