@@ -483,8 +483,13 @@ function Card({
   const cover = useCoverPhoto(it.id);
   // con portada: la foto con modelo primero y, al pasar el ratón, la prenda de delante
   const imgs = (cover ? [cover, front] : [front, photo ?? it.back]).filter(Boolean) as string[];
+  const frontIdx = cover ? 1 : 0;
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState(false);
+  // al elegir el logo se enseña la prenda de delante (sin modelo) con ese logo
+  const [picked, setPicked] = useState(false); // ya ha elegido logo: la portada pasa a ser la prenda
+  const [lockFront, setLockFront] = useState(false); // justo después de elegir, aunque el ratón siga encima
+  const baseIdx = picked ? frontIdx : 0;
 
   // Táctil: un toque corto abre la ficha; si el dedo se ha movido (scroll) no se abre
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -501,7 +506,7 @@ function Card({
   function onTouchEnd() {
     touch.current = null;
   }
-  const shownIdx = flipped && imgs.length > 1 ? 1 : idx;
+  const shownIdx = lockFront ? frontIdx : flipped && imgs.length > 1 ? (baseIdx === 1 ? 0 : 1) : idx;
   function onOpenClick(e: React.MouseEvent<HTMLElement>) {
     if (swiped.current) {
       swiped.current = false;
@@ -517,12 +522,13 @@ function Card({
       onPointerEnter={(e) => {
         if (e.pointerType !== "mouse") return;
         setHover(true);
-        if (imgs.length > 1) setIdx(1);
+        if (imgs.length > 1) setIdx(baseIdx === 1 ? 0 : 1);
       }}
       onPointerLeave={(e) => {
         if (e.pointerType !== "mouse") return;
         setHover(false);
-        setIdx(0);
+        setLockFront(false);
+        setIdx(baseIdx);
       }}
     >
       <div className="ps-mediawrap">
@@ -577,7 +583,7 @@ function Card({
               title="Logo clásico"
               className={`cl-card-dot${!mono ? " on" : ""}`}
               style={{ background: "#7ec8e3" }}
-              onClick={(e) => { e.stopPropagation(); onLogo(false); }}
+              onClick={(e) => { e.stopPropagation(); onLogo(false); setPicked(true); setLockFront(true); setIdx(frontIdx); }}
             />
             <button
               type="button"
@@ -587,7 +593,7 @@ function Card({
               title={`Logo ${monoName(it).toLowerCase()} entero`}
               className={`cl-card-dot${mono ? " on" : ""}`}
               style={{ background: monoName(it) === "Blanco" ? "#f2f1ec" : "#111" }}
-              onClick={(e) => { e.stopPropagation(); onLogo(true); }}
+              onClick={(e) => { e.stopPropagation(); onLogo(true); setPicked(true); setLockFront(true); setIdx(frontIdx); }}
             />
           </span>
         )}
