@@ -1,12 +1,14 @@
-// Comprar desde la ficha de la prenda, sin pasar por el carrito:
+// Comprar desde la ficha de la prenda, sin pasar por el carrito. Orden de los pagos:
+//   - "Añadir al carrito" arriba, para quien quiera llevarse varias cosas
 //   - Apple Pay / Google Pay (Stripe): abre el monedero directamente
-//   - Bizum: lo mete en el carrito y abre el formulario con Bizum ya elegido
-//   - debajo, "Añadir al carrito" para quien quiera llevarse varias cosas
+//   - Bizum: abre la hoja de Bizum
+//   - Contrarreembolso y tarjeta: lo meten en el carrito y abren el formulario con ese pago ya elegido
 import { useState } from "react";
 import ExpressPay from "./ExpressPay";
 import BizumSheet from "./BizumSheet";
 import "./buy-now.css";
-import { STRIPE_ENABLED, eur } from "../lib/shop";
+import PayButtons, { ApplePayPreview, type PickMethod } from "./PayButtons";
+import { STRIPE_ENABLED, eur, isDemo } from "../lib/shop";
 
 export type BuyLine = { id: string; name: string; size: string; price: number; image: string };
 
@@ -25,7 +27,9 @@ export default function BuyNow({
 }) {
   const total = eur(line.price * qty);
   const [bizum, setBizum] = useState(false);
-  const checkout = (pay: "bizum" | "tarjeta") => {
+  const demo = isDemo(); // vista de prueba (?demo): se ven todos los pagos aunque Stripe no esté activado
+  const card = STRIPE_ENABLED || demo;
+  const checkout = (pay: PickMethod) => {
     window.ISOCart?.add(line, qty);
     close();
     window.setTimeout(() => window.ISOCart?.checkout?.(pay), 50);
@@ -35,20 +39,20 @@ export default function BuyNow({
       <button type="button" className="buy-cart" onClick={onAddToCart} disabled={added}>
         {added ? "Añadido ✓" : `Añadir al carrito · ${total}`}
       </button>
-      {STRIPE_ENABLED && (
-        <ExpressPay
-          cart={[{ ...line, qty }]}
-          orText={null}
-          onPaid={(code) => (location.href = `/pago?estado=ok&code=${code}`)}
-        />
-      )}
-      <button type="button" className="buy-bizum" onClick={() => setBizum(true)} aria-label="Comprar con Bizum">
-        <span>Comprar con</span> <span className="buy-bizum-logo">bizum</span>
-      </button>
+      <PayButtons
+        card={card}
+        wallet={
+          STRIPE_ENABLED ? (
+            <ExpressPay
+              cart={[{ ...line, qty }]}
+              orText={null}
+              onPaid={(code) => (location.href = `/pago?estado=ok&code=${code}`)}
+            />
+          ) : demo ? <ApplePayPreview /> : null
+        }
+        onPick={(m) => (m === "bizum" ? setBizum(true) : checkout(m))}
+      />
       {bizum && <BizumSheet line={line} qty={qty} onClose={() => setBizum(false)} />}
-      <button type="button" className="buy-more" onClick={() => checkout(STRIPE_ENABLED ? "tarjeta" : "bizum")}>
-        Más opciones de pago
-      </button>
     </div>
   );
 }

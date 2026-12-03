@@ -115,7 +115,7 @@ export const PRESALE = {
   // Pruebas: ?teaser en la URL fuerza el modo incógnita; ?reveal enseña la web ya destapada.
   reveal: "2026-12-07T00:00:00+01:00",
   open: "2026-12-14T20:00:00+01:00",
-  close: "2026-12-20T23:59:59+01:00",
+  close: "2027-12-31T23:59:59+01:00", // sin cierre: se vende hasta que se acaben las unidades
   shipping: "Envío gratis en Santander",
   // ⬇︎ Único dato que falta: el teléfono del Bizum (9 cifras, con o sin espacios). Vacío = "te lo enviamos por WhatsApp".
   bizumPhone: "601105483",

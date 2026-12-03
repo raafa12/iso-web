@@ -25,18 +25,12 @@ export async function vipLink(email) {
 // Mantener igual que PRESALE en src/data/isolation-drop.ts
 export const PRESALE_REVEAL = process.env.PRESALE_REVEAL || '2026-12-07T00:00:00+01:00'; // hasta aquí, sin fecha ni nombre del drop
 export const PRESALE_OPEN = process.env.PRESALE_OPEN || '2026-12-14T20:00:00+01:00';
-export const PRESALE_CLOSE = process.env.PRESALE_CLOSE || '2026-12-20T23:59:59+01:00';
+export const PRESALE_CLOSE = process.env.PRESALE_CLOSE || '2027-12-31T23:59:59+01:00';
 
 const SUBJECT = 'Isolation ya está disponible';
 
-const fmtClose = () =>
-  new Intl.DateTimeFormat('es-ES', {
-    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid',
-  }).format(new Date(PRESALE_CLOSE)).replace(',', ' a las');
-
 export function renderEmail(email, vip = null) {
   const link = vip || `${SITE}/preventa?utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
-  const close = fmtClose();
   const html = layout({
     subject: SUBJECT,
     preheader: '4 modelos · unidades limitadas',

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { vipParam } from "../lib/vip";
 import ExpressPay from "./ExpressPay";
-import PayButtons from "./PayButtons";
+import PayButtons, { ApplePayPreview } from "./PayButtons";
 import "./cart-drawer.css";
 import { PayBadge } from "./PayBadges.tsx";
 import {
@@ -35,6 +35,16 @@ function cartImage(item: { id: string; image: string }) {
 
 const CART_KEY = "iso_cart";
 
+// En el formulario Apple Pay va aparte, pero se cobra igual que la tarjeta (página de pago de Stripe)
+type PayChoice = Payment | "apple";
+// Orden de los pagos: Apple Pay, Bizum, contrarreembolso y tarjeta
+const PAY_OPTIONS: [PayChoice, string][] = [
+  ["apple", "Apple Pay · Google Pay"],
+  ["bizum", "Bizum"],
+  ["contrarreembolso", "Contrarreembolso"],
+  ["tarjeta", "Tarjeta"],
+];
+
 // --- Tipos ---
 // Antes esto vivía solo "en la cabeza" del que leía el código.
 // Ahora TypeScript lo obliga a estar escrito, y avisa si algo no encaja.
@@ -59,7 +69,7 @@ interface ISOCartAPI {
   getAll: () => CartItem[];
   open: () => void;
   // Abre el carrito directamente en el formulario con una forma de pago elegida
-  checkout?: (pay?: Payment) => void;
+  checkout?: (pay?: PayChoice) => void;
 }
 
 // Le decimos a TypeScript que window.ISOCart puede existir,
@@ -93,7 +103,11 @@ export default function CartDrawerReact() {
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState<"cart" | "checkout" | "done">("cart");
   const [customer, setCustomer] = useState({ name: "", email: "", phone: "", address: "", city: "", postal_code: "" });
-  const [payment, setPayment] = useState<Payment>(STRIPE_ENABLED ? "tarjeta" : "bizum");
+  // Vista de prueba (?demo): se ven todos los pagos aunque Stripe no esté activado
+  const demo = typeof location !== "undefined" && isDemo();
+  const cardOn = STRIPE_ENABLED || demo;
+  const [choice, setPayment] = useState<PayChoice>(cardOn ? "apple" : "bizum");
+  const payment: Payment = choice === "apple" ? "tarjeta" : choice;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<{ code: string; total: number; payment: Payment; lines: string; presale: boolean } | null>(null);
@@ -160,7 +174,7 @@ export default function CartDrawerReact() {
       getAll: () => cartRef.current,
       open: openDrawer,
       checkout: (pay?: Payment) => {
-        if (pay && (pay !== "tarjeta" || STRIPE_ENABLED)) setPayment(pay);
+        if (pay && ((pay !== "tarjeta" && pay !== "apple") || STRIPE_ENABLED || isDemo())) setPayment(pay);
         setError(null);
         setView("checkout");
         openDrawer();
@@ -375,24 +389,23 @@ export default function CartDrawerReact() {
               </p>
               {cart.length > 0 && (
                 <div className="cart-paybtns">
-                  {STRIPE_ENABLED && (
-                    <ExpressPay
-                      cart={cart}
-                      orText={null}
-                      onPaid={(code) => {
-                        persist([]);
-                        window.dispatchEvent(new CustomEvent("iso-order-placed"));
-                        location.href = `/pago?estado=ok&code=${code}`;
-                      }}
-                    />
-                  )}
                   <PayButtons
-                    card={STRIPE_ENABLED}
+                    card={cardOn}
+                    wallet={
+                      STRIPE_ENABLED ? (
+                        <ExpressPay
+                          cart={cart}
+                          orText={null}
+                          onPaid={(code) => {
+                            persist([]);
+                            window.dispatchEvent(new CustomEvent("iso-order-placed"));
+                            location.href = `/pago?estado=ok&code=${code}`;
+                          }}
+                        />
+                      ) : demo ? <ApplePayPreview /> : null
+                    }
                     onPick={(m) => { setPayment(m); setError(null); setView("checkout"); }}
                   />
-                  <button type="button" className="pb-other" onClick={() => { setPayment("contrarreembolso"); setError(null); setView("checkout"); }}>
-                    Pagar en efectivo al recibirlo
-                  </button>
                 </div>
               )}
             </div>
@@ -412,15 +425,9 @@ export default function CartDrawerReact() {
 
             <fieldset className="cart-pay">
               <legend>Forma de pago</legend>
-              {(
-                [
-                  ["tarjeta", "Tarjeta · Apple Pay · Google Pay"],
-                  ["bizum", "Bizum"],
-                  ["contrarreembolso", "Contrarreembolso"],
-                ] as [Payment, string][]
-              ).filter(([k]) => k !== "tarjeta" || STRIPE_ENABLED).map(([k, title]) => (
-                <label key={k} className={payment === k ? "on" : ""}>
-                  <input type="radio" name="pay" checked={payment === k} onChange={() => setPayment(k)} />
+              {PAY_OPTIONS.filter(([k]) => (k !== "tarjeta" && k !== "apple") || cardOn).map(([k, title]) => (
+                <label key={k} className={choice === k ? "on" : ""}>
+                  <input type="radio" name="pay" checked={choice === k} onChange={() => setPayment(k)} />
                   <b>{title}</b>
                   <PayBadge method={k} />
                 </label>

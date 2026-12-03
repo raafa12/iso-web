@@ -20,6 +20,14 @@
 .pb-paypal-word span:first-child { color: #003087; }
 .pb-paypal-word span:last-child { color: #009cde; }
 
+/* Apple Pay (vista de prueba; el de verdad lo pinta Stripe igual: negro con el logo) */
+.pb-apple { background: #000; color: #fff; border: 1px solid #3a3a3a; font-size: 1.35rem; font-weight: 600; gap: 0.1rem; letter-spacing: -0.01em; }
+.pb-apple-ico { width: 20px; height: 20px; margin-top: -0.18em; }
+
+/* Contrarreembolso: claro, para que no se confunda con la tarjeta */
+.pb-cod { background: #f2ede5; color: #141414; font-size: 1.02rem; font-weight: 600; }
+.pb-sub { font-weight: 400; font-size: 0.82rem; opacity: 0.6; }
+
 /* Tarjeta: oscuro con Visa y Mastercard */
 .pb-card { background: #1c1c1c; color: #fff; border: 1px solid #3a3a3a; font-size: 1.02rem; font-weight: 600; }
 .pb-card-ico { width: 22px; height: 22px; }

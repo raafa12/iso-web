@@ -343,6 +343,8 @@
   border-radius: 4px;
 }
 .pay-ico { height: 15px; width: auto; display: block; }
+.pay-apple { display: inline-flex; align-items: center; gap: 1px; color: #000; font: 600 0.82rem/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+.pay-apple svg { width: 12px; height: 12px; margin-top: -2px; }
 .pay-bizum { font-family: var(--font-body); font-weight: 800; font-size: 0.8rem; letter-spacing: -0.02em; color: #05c3dd; }
 .cart-secure { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.72rem; color: var(--muted-light); }
 
