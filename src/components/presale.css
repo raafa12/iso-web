@@ -589,11 +589,11 @@
 
 /* ---- Básicos sin venta: aviso en el marco de la foto ---- */
 .ps-badge {
-  position: absolute; top: 0.75rem; right: 0.75rem; z-index: 4; pointer-events: none;
-  background: #0a0a0a; color: var(--accent); padding: 0.3rem 0.55rem;
-  font: 800 0.6rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase;
+  position: absolute; top: 0.55rem; right: 0.55rem; z-index: 4; pointer-events: none;
+  background: #0a0a0a; color: var(--accent); padding: 0.22rem 0.4rem;
+  font: 800 0.52rem/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase;
 }
-.ps-badge.big { top: 1.1rem; right: auto; left: 1.1rem; font-size: 0.68rem; padding: 0.4rem 0.65rem; }
+.ps-badge.big { top: 0.8rem; right: auto; left: 0.8rem; font-size: 0.58rem; padding: 0.28rem 0.48rem; }
 .ps-qq { letter-spacing: 0.08em; opacity: 0.55; }
 .ps-sizes button.ps-qq-size:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
 .ps-quick[hidden] { display: none; }

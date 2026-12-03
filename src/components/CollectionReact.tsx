@@ -312,10 +312,10 @@ export default function CollectionReact({
             </button>
 
             {photos.length > 0 || item.back ? (
-              <Gallery className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "No disponible" : null} />
+              <Gallery className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "Agotado" : null} />
             ) : (
             <div className="ps-media cl-ps-media" onPointerDown={onDown} onPointerUp={onUp}>
-              {!canBuy(item.id) && <span className="ps-badge big">No disponible</span>}
+              {!canBuy(item.id) && <span className="ps-badge big">Agotado</span>}
               <div className={`ps-flip${side === "back" ? " show-back" : ""}`}>
                 <img className="ps-face" src={frontOf(item)} alt={`${item.model.name} ${item.color}, delante`} draggable={false} />
                 {item.back && <img className="ps-face back" src={item.back} alt={`${item.model.name} ${item.color}, detrás`} draggable={false} />}
@@ -537,7 +537,7 @@ function Card({
           aria-label={`${it.model.name} ${it.color}, ${eur(it.model.price_cents)}. Ver y comprar`}
         >
           <span className="ps-thumb">
-            {!canBuy(it.id) && <span className="ps-badge">No disponible</span>}
+            {!canBuy(it.id) && <span className="ps-badge">Agotado</span>}
             {imgs.map((src, k) => (
               <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))}
