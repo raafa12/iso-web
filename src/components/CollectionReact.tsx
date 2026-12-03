@@ -36,6 +36,10 @@ interface Item extends Variant {
 }
 
 const ALL_SIZES = ["XS", "S", "M", "L", "XL"];
+// Orden de la cuadrícula: estas primero
+const FIRST = ["iso-classic-tee-white", "iso-classic-hoodie-black"];
+const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
+
 // en prendas oscuras el logo de un color es blanco; en claras, negro
 const monoName = (v: Variant) => (v.swatch === "#111111" ? "Blanco" : "Negro");
 
@@ -50,7 +54,12 @@ export default function CollectionReact({
   shippingCents?: number;
   modalOnly?: boolean;
 }) {
-  const items: Item[] = models.flatMap((m) => m.variants.map((v) => ({ ...v, model: m })));
+  const items: Item[] = models
+    .flatMap((m) => m.variants.map((v) => ({ ...v, model: m })))
+    // primero las que tienen foto de portada con modelo; el resto en su orden
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => rank(a.it.id) - rank(b.it.id) || a.i - b.i)
+    .map((x) => x.it);
   const [current, setCurrent] = useState<number | null>(null);
   const [side, setSide] = useState<"front" | "back">("front");
   const [size, setSize] = useState<string | null>(null);
