@@ -105,7 +105,7 @@ const classicHoodie = (color: string, slug: string): DropProduct => ({
 export const ISO_CLASSICS: DropProduct[] = [
   classicTee("Black", "black"),
   classicTee("White", "white"),
-  classicTee("Grey", "grey", ["M", "L"]),
+  classicTee("Grey", "grey"),
   classicHoodie("Black", "black"),
   classicHoodie("Sport Grey", "grey"),
 ];
