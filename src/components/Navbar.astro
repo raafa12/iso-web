@@ -139,8 +139,10 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
   .tb-ball { width: 0.95em; height: 0.95em; flex: none; animation: tb-spin 4s linear infinite; }
   @keyframes tb-marquee { to { transform: translateX(-50%); } }
   @keyframes tb-spin { to { transform: rotate(360deg); } }
+  /* Con "reducir animaciones" la cinta sigue moviéndose (es el aviso principal), solo más despacio; el balón no gira */
   @media (prefers-reduced-motion: reduce) {
-    .tb-track, .tb-ball { animation: none; }
+    .tb-track { animation-duration: 60s; }
+    .tb-ball { animation: none; }
   }
 
   .navbar {
