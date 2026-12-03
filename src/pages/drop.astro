@@ -1,42 +1,8 @@
 ---
 // Enlace para compartir el drop (WhatsApp, Instagram…): isowear.es/drop
-// Los chats leen esta página para la vista previa (foto + texto) y la gente pasa directa al drop.
-// Antes de que abra: drop destapado con las fotos (?reveal&fotos). Cuando abre: la página normal.
-import { PRESALE } from "../data/isolation-drop";
-const site = Astro.site ?? new URL("https://isowear.es");
-const url = new URL("/drop", site).href;
-const image = new URL("/og/drop-001.jpg?v=3", site).href;
-const title = "ISO · Drop 001 · Isolation";
-const description = "Unidades limitadas: cuando se acaben, no vuelven.";
+// Es la misma página que /preventa, pero con vista previa (foto del drop) para los chats
+// y ya destapada y con las fotos, sin tener que poner ?reveal&fotos en el enlace.
+// Así, aunque se comparta desde el navegador, el enlace sigue siendo /drop y sale la foto.
+import DropPage from '../components/DropPage.astro';
 ---
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content="noindex" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={url} />
-    <meta property="og:image" content={image} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ISO · Drop 001 · Isolation" />
-    <meta property="og:locale" content="es_ES" />
-    <meta property="og:site_name" content="ISO" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={image} />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v10.png" />
-    <noscript><meta http-equiv="refresh" content="0; url=/preventa?reveal&fotos" /></noscript>
-    <script is:inline define:vars={{ open: PRESALE.open }}>
-      location.replace(Date.now() < Date.parse(open) ? "/preventa?reveal&fotos" : "/preventa");
-    </script>
-    <style>html,body{margin:0;height:100%;background:#0a0a0a}</style>
-  </head>
-  <body></body>
-</html>
+<DropPage share />

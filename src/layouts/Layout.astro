@@ -4,6 +4,8 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  forceReveal?: boolean; // la página se ve destapada aunque no haya llegado PRESALE.reveal (enlace para compartir)
+  forcePreview?: boolean; // activa el modo prueba (fotos del drop) como ?fotos
 }
 
 import { PRESALE } from "../data/isolation-drop";
@@ -13,6 +15,8 @@ const {
   description = "Para los que llevan la pista a la calle.",
   image = "/og-image.png",
   noindex = false,
+  forceReveal = false,
+  forcePreview = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -34,6 +38,8 @@ const ogImageURL = new URL(image, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="ISO" />
 
@@ -60,14 +66,15 @@ const ogImageURL = new URL(image, Astro.site);
          ?teaser fuerza el modo incógnita; ?reveal enseña la web destapada. -->
     <!-- Modo prueba: ?fotos lo activa en este navegador (se recuerda), ?fotos=off lo quita.
          Solo enseña las fotos nuevas en las fichas; NO destapa el drop (para eso, ?reveal). -->
-    <script is:inline define:vars={{ reveal: PRESALE.reveal }}>
+    <script is:inline define:vars={{ reveal: PRESALE.reveal, forceReveal, forcePreview }}>
       var q = location.search, pv = false;
+      if (forceReveal && !/[?&]teaser\b/.test(q)) q += "&reveal";
       try {
         if (/[?&]fotos=off\b/.test(q)) localStorage.removeItem("iso-preview");
         else if (/[?&]fotos\b/.test(q)) localStorage.setItem("iso-preview", "1");
         pv = localStorage.getItem("iso-preview") === "1";
       } catch (e) {}
-      if (pv) document.documentElement.classList.add("preview");
+      if (pv || forcePreview) document.documentElement.classList.add("preview"); // en el enlace para compartir no se queda guardado
       if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
     </script>
     <script is:inline>
@@ -91,7 +98,7 @@ const ogImageURL = new URL(image, Astro.site);
   </head>
   <body>
     <slot />
-    <a class="pv-badge" href="?fotos=off" title="Salir del modo prueba">Modo prueba · salir</a>
+    {!forcePreview && <a class="pv-badge" href="?fotos=off" title="Salir del modo prueba">Modo prueba · salir</a>}
   </body>
 </html>
 

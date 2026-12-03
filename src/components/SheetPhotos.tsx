@@ -18,7 +18,7 @@ function previewOn(): boolean {
 // Se lee después de montar para que el HTML del servidor y el del navegador coincidan
 export function usePreview() {
   const [on, setOn] = useState(false);
-  useEffect(() => setOn(previewOn()), []);
+  useEffect(() => setOn(previewOn() || document.documentElement.classList.contains("preview")), []);
   return on;
 }
 
