@@ -33,7 +33,7 @@ export function useCardPhoto(id: string): string | null {
   return (list.find((p) => p.hover) ?? list[0])?.src ?? null;
 }
 
-const mobileOrder = (i: number, packs: number) => (i === 0 ? 0 : i === packs ? 1 : i < packs ? 2 : i + 1);
+const mobileOrder = (i: number, _packs: number) => i; // mismo orden que en el ordenador
 
 export function Gallery({
   shots,
@@ -91,7 +91,7 @@ export function Gallery({
       <div className="ps-gallery" ref={strip} onScroll={onScroll}>
         {badge && <span className="ps-badge big">{badge}</span>}
         {items.map((it, i) => (
-          // En el móvil se intercalan: delante, foto, detrás, resto de fotos
+          // Mismo orden en móvil y ordenador: producto primero y luego las fotos
           <figure
             key={it.src}
             ref={(el) => { figs.current[i] = el; }}

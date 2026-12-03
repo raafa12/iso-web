@@ -32,6 +32,8 @@ insert into public.presale_stock (product_id, name, price_cents, initial, stock)
 on conflict (product_id) do nothing;
 -- Not Like Them sustituye a Out Of My Waaay (solo se borra si no se ha vendido ninguna)
 delete from public.presale_stock where product_id = 'isolation-out-of-my-way' and stock = initial;
+-- XS en las camisetas del drop (la sudadera Gildan 18500 no tiene XS)
+update public.presale_stock set sizes = array['XS','S','M','L','XL'] where product_id <> 'isolation-drip-hoodie';
 -- precio actualizado (no toca el stock)
 update public.presale_stock set price_cents = 3999 where product_id = 'isolation-drip-hoodie';
 update public.presale_stock set price_cents = 2499 where product_id <> 'isolation-drip-hoodie';
@@ -45,14 +47,14 @@ create table if not exists public.shop_products (
   active       boolean not null default true
 );
 insert into public.shop_products (product_id, name, price_cents, sizes) values
-  ('iso-classic-tee-black',    'ISO Classic Tee · Black',         1999, array['S','M','L','XL']),
-  ('iso-classic-tee-white',    'ISO Classic Tee · White',         1999, array['S','M','L','XL']),
+  ('iso-classic-tee-black',    'ISO Classic Tee · Black',         1999, array['XS','S','M','L','XL']),
+  ('iso-classic-tee-white',    'ISO Classic Tee · White',         1999, array['XS','S','M','L','XL']),
   ('iso-classic-tee-grey',     'ISO Classic Tee · Grey',          1999, array['M','L']),
   ('iso-classic-hoodie-black', 'ISO Classic Hoodie · Black',      3499, array['S','M','L','XL']),
   ('iso-classic-hoodie-grey',  'ISO Classic Hoodie · Sport Grey', 3499, array['S','M','L','XL']),
   -- misma prenda con el logo de un solo color (sin el balón azul)
-  ('iso-classic-tee-black-mono',    'ISO Classic Tee · Black · Logo blanco',          1999, array['S','M','L','XL']),
-  ('iso-classic-tee-white-mono',    'ISO Classic Tee · White · Logo negro',           1999, array['S','M','L','XL']),
+  ('iso-classic-tee-black-mono',    'ISO Classic Tee · Black · Logo blanco',          1999, array['XS','S','M','L','XL']),
+  ('iso-classic-tee-white-mono',    'ISO Classic Tee · White · Logo negro',           1999, array['XS','S','M','L','XL']),
   ('iso-classic-tee-grey-mono',     'ISO Classic Tee · Grey · Logo negro',            1999, array['M','L']),
   ('iso-classic-hoodie-black-mono', 'ISO Classic Hoodie · Black · Logo blanco',       3499, array['S','M','L','XL']),
   ('iso-classic-hoodie-grey-mono',  'ISO Classic Hoodie · Sport Grey · Logo negro',   3499, array['S','M','L','XL'])

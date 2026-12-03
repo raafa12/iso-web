@@ -35,7 +35,7 @@ interface Item extends Variant {
   model: Model;
 }
 
-const ALL_SIZES = ["S", "M", "L", "XL"];
+const ALL_SIZES = ["XS", "S", "M", "L", "XL"];
 // en prendas oscuras el logo de un color es blanco; en claras, negro
 const monoName = (v: Variant) => (v.swatch === "#111111" ? "Blanco" : "Negro");
 

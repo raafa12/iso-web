@@ -15,10 +15,11 @@ export interface DropProduct {
   color?: string | null;
 }
 
-const SIZES = ["S", "M", "L", "XL"];
+const SIZES = ["S", "M", "L", "XL"]; // sudaderas: la Gildan 18500 de adulto no tiene XS
+const TEE_SIZES = ["XS", "S", "M", "L", "XL"];
 
 // Versión de las fotos del drop: súbela al cambiar una imagen para que nadie vea la antigua guardada
-const VD = "?v=2";
+const VD = "?v=3";
 
 export const ISOLATION_DROP: DropProduct[] = [
   {
@@ -39,7 +40,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     category: "Camiseta · Isolation drop",
     price_cents: 2499,
     tag: "Drop 001",
-    sizes: SIZES,
+    sizes: TEE_SIZES,
     description: "Isolate Yourself y el jugador esperando su aislado, en la espalda. 100% algodón 200gsm. Fit: Oversize.",
     image_url: `/drop/isolate-yourself-front.webp${VD}`,
     image_back_url: `/drop/isolate-yourself-back.webp${VD}`,
@@ -51,7 +52,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     category: "Camiseta · Isolation drop",
     price_cents: 2499,
     tag: "Drop 001",
-    sizes: SIZES,
+    sizes: TEE_SIZES,
     description: "Not like them delante y el rebaño con la oveja negra en la espalda. 100% algodón 200gsm. Fit: Oversize.",
     image_url: `/drop/not-like-them-front.webp${VD}`,
     image_back_url: `/drop/not-like-them-back.webp${VD}`,
@@ -63,7 +64,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     category: "Camiseta · Isolation drop",
     price_cents: 2499,
     tag: "Drop 001",
-    sizes: SIZES,
+    sizes: TEE_SIZES,
     description: "If you miss her, call... for an ISO. Estampado delantero. 100% algodón 200gsm. Fit: Oversize.",
     image_url: `/drop/if-you-miss-her-front.webp${VD}`,
     image_back_url: `/drop/if-you-miss-her-back.webp${VD}`,
@@ -72,9 +73,9 @@ export const ISOLATION_DROP: DropProduct[] = [
 ];
 
 // Versión de las fotos de los básicos: súbela al cambiar una imagen para que nadie vea la antigua guardada
-const V = "?v=8";
+const V = "?v=9";
 // Siempre a la venta (perchero de la home y /collection). Precios y tallas tienen que coincidir con supabase/tienda.sql
-const classicTee = (color: string, slug: string, sizes: string[] = SIZES): DropProduct => ({
+const classicTee = (color: string, slug: string, sizes: string[] = TEE_SIZES): DropProduct => ({
   id: `iso-classic-tee-${slug}`,
   name: "ISO Classic Tee",
   category: "Camiseta · Siempre disponible",

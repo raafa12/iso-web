@@ -414,6 +414,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 <li><b>{unitsPerItem} unidades</b> disponibles</li>
                 <li>Recíbelo <b>antes de Navidad</b></li>
                 <li><b>Envío gratis</b> en Santander</li>
+                <li><b>Devoluciones</b> en 14 días</li>
               </ul>
               <ShareWhatsApp id={item.id} name={item.name} price={eur(item.price_cents)} />
               <ProductDetails key={item.id} id={item.id} veiled={veiled} />
