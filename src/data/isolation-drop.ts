@@ -68,6 +68,8 @@ export const ISOLATION_DROP: DropProduct[] = [
   },
 ];
 
+// Versión de las fotos de los básicos: súbela al cambiar una imagen para que nadie vea la antigua guardada
+const V = "?v=3";
 // Siempre a la venta (perchero de la home y /collection). Precios y tallas tienen que coincidir con supabase/tienda.sql
 const classicTee = (color: string, slug: string, sizes: string[] = SIZES): DropProduct => ({
   id: `iso-classic-tee-${slug}`,
@@ -76,10 +78,10 @@ const classicTee = (color: string, slug: string, sizes: string[] = SIZES): DropP
   price_cents: 1999,
   sizes,
   description: "Basic, con el logo de ISO en el pecho, para la calle o la pista. 100% algodón 200gsm. Fit: Oversize.",
-  image_url: `/rack/classic-tee-${slug}-front.webp`,
-  image_mono_url: `/rack/classic-tee-${slug}-front-mono.webp`,
-  image_side_url: `/rack/classic-tee-${slug}-side.webp`,
-  image_back_url: `/rack/classic-tee-${slug}-back.webp`,
+  image_url: `/rack/classic-tee-${slug}-front.webp${V}`,
+  image_mono_url: `/rack/classic-tee-${slug}-front-mono.webp${V}`,
+  image_side_url: `/rack/classic-tee-${slug}-side.webp${V}`,
+  image_back_url: `/rack/classic-tee-${slug}-back.webp${V}`,
   color,
 });
 const classicHoodie = (color: string, slug: string): DropProduct => ({
@@ -89,10 +91,10 @@ const classicHoodie = (color: string, slug: string): DropProduct => ({
   price_cents: 3499,
   sizes: SIZES,
   description: "Corte hoodie, fit regular. Básico imprescindible de ISO.",
-  image_url: `/rack/classic-hoodie-${slug}-front.webp`,
-  image_mono_url: `/rack/classic-hoodie-${slug}-front-mono.webp`,
-  image_side_url: `/rack/classic-hoodie-${slug}-side.webp`,
-  image_back_url: `/rack/classic-hoodie-${slug}-back.webp`,
+  image_url: `/rack/classic-hoodie-${slug}-front.webp${V}`,
+  image_mono_url: `/rack/classic-hoodie-${slug}-front-mono.webp${V}`,
+  image_side_url: `/rack/classic-hoodie-${slug}-side.webp${V}`,
+  image_back_url: `/rack/classic-hoodie-${slug}-back.webp${V}`,
   color,
 });
 
