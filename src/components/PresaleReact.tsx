@@ -35,7 +35,7 @@ interface Props {
 
 type Phase = "soon" | "open" | "closed";
 const LOW_STOCK = 10; // a partir de aquí se avisa de que quedan pocas (en rojo)
-const LAST_STOCK = 3; // "Últimas N" con un punto que parpadea
+const LAST_STOCK = 5; // "Últimas N" con un punto que parpadea
 // Texto y clase del aviso de unidades (tarjeta y ficha)
 function stockLabel(left: number | null, veiled = false): { text: string; cls: string } {
   if (left === 0) return { text: "Agotado", cls: " out" };
