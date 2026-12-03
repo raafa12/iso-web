@@ -67,11 +67,11 @@
   }
   .ps-gallery::-webkit-scrollbar { display: none; }
   .ps-g {
-    flex: 0 0 94%;
-    scroll-snap-align: center;
+    flex: 0 0 92%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     order: var(--m, 0);
   }
-  .ps-g:first-of-type { scroll-snap-align: start; }
   .ps-g-model { padding-left: 0.9rem; }
   .ps-thumbs {
     display: flex;

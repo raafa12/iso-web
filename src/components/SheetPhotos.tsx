@@ -63,32 +63,41 @@ export function Gallery({
   const figs = useRef<(HTMLElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const key = items.map((it) => it.src).join("|");
+  // Al abrir siempre en la primera foto. En iPhone el carrusel a veces se recoloca al cargar las fotos,
+  // así que se vuelve a poner al principio un par de veces mientras no lo hayas tocado.
+  const touched = useRef(false);
   useEffect(() => {
+    touched.current = false;
     setActive(0);
-    strip.current?.scrollTo({ left: 0 });
+    const reset = () => { if (!touched.current) strip.current?.scrollTo({ left: 0 }); };
+    reset();
+    const t1 = setTimeout(reset, 120), t2 = setTimeout(reset, 450);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [key]);
   function onScroll() {
     const el = strip.current;
     if (!el) return;
-    const mid = el.scrollLeft + el.clientWidth / 2;
-    let best = 0, bestD = Infinity;
-    order.forEach((i, v) => {
+    // la foto activa es la que está pegada a la izquierda (la última, si ya no se puede deslizar más)
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    let best = atEnd ? order.length - 1 : 0, bestD = Infinity;
+    if (!atEnd) order.forEach((i, v) => {
       const f = figs.current[i];
       if (!f) return;
-      const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid);
+      const d = Math.abs(f.offsetLeft - el.scrollLeft);
       if (d < bestD) { bestD = d; best = v; }
     });
     if (best !== active) setActive(best);
   }
   function go(v: number) {
+    touched.current = true;
     const f = figs.current[order[v]], el = strip.current;
     if (!f || !el) return;
-    el.scrollTo({ left: f.offsetLeft - (el.clientWidth - f.offsetWidth) / 2, behavior: "smooth" });
+    el.scrollTo({ left: f.offsetLeft, behavior: "smooth" });
     setActive(v);
   }
   return (
     <div className={`ps-gallery-wrap ${className}`}>
-      <div className="ps-gallery" ref={strip} onScroll={onScroll}>
+      <div className="ps-gallery" ref={strip} onScroll={onScroll} onTouchStart={() => { touched.current = true; }} onPointerDown={() => { touched.current = true; }}>
         {badge && <span className="ps-badge big">{badge}</span>}
         {items.map((it, i) => (
           // Mismo orden en móvil y ordenador: producto primero y luego las fotos
