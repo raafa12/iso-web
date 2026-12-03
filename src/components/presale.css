@@ -626,3 +626,29 @@
 /* Precio de lista: el normal tachado al lado */
 .ps-was { color: var(--muted-light, #8a857d); font-weight: 500; text-decoration-thickness: 1.5px; margin-right: 0.45em; font-size: 0.8em; }
 .ps-list-tag { display: block; margin-top: 0.3rem; font: 800 0.62rem var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); text-align: right; }
+
+/* Lista prioritaria: aviso arriba, etiqueta en la foto y en la ficha */
+.ps-vip-bar {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 1.4rem; padding: 0.9rem 1.1rem;
+  background: linear-gradient(90deg, rgba(126, 200, 227, 0.16), rgba(126, 200, 227, 0.04));
+  border: 1px solid rgba(126, 200, 227, 0.45);
+}
+.ps-vip-kick {
+  background: var(--accent); color: #071820; padding: 0.3rem 0.6rem;
+  font: 900 italic 0.85rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.ps-vip-bar p { margin: 0; color: var(--white-dim); font-size: 0.95rem; }
+.ps-vip-bar b { color: var(--white); }
+.ps-vip-tag {
+  position: absolute; z-index: 3; top: 0.7rem; left: 0.7rem;
+  background: var(--accent); color: #071820; padding: 0.3rem 0.55rem 0.25rem;
+  font: 900 italic 1rem/1 var(--font-display); letter-spacing: 0.04em;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.ps-thumb .ps-vip-tag { pointer-events: none; }
+@media (max-width: 760px) {
+  .ps-vip-tag { top: 0.45rem; left: 0.45rem; font-size: 0.78rem; padding: 0.22rem 0.42rem 0.18rem; }
+  .ps-vip-bar { gap: 0.6rem; padding: 0.8rem 0.9rem; }
+  .ps-vip-bar p { font-size: 0.9rem; }
+}

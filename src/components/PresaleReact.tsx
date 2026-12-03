@@ -6,7 +6,15 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
-import { captureVip, vipActive, listPrice } from "../lib/vip";
+import { captureVip, vipActive, listPrice, VIP_DISCOUNT_CENTS, VIP_HOURS } from "../lib/vip";
+import { PRESALE } from "../data/isolation-drop";
+
+// "−5 €"
+const off = (cents: number) => `−${(cents / 100).toLocaleString("es-ES", { maximumFractionDigits: 2 })} €`;
+// Fin del precio de la lista prioritaria: "martes 15 a las 20:00"
+const vipUntil = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })
+  .format(new Date(Date.parse(PRESALE.open) + VIP_HOURS * 3600e3))
+  .replace(",", " a las");
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
 
@@ -91,7 +99,9 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     setDemo(isDemo);
     // simulación: ?demo → quedan 5 de cada; ?demo=8 → quedan 8 (para ver los avisos de unidades)
     const n = parseInt(qs.get("demo") ?? "", 10);
-    if (isDemo) setStock(Object.fromEntries(items.map((p) => [p.id, Number.isFinite(n) ? Math.max(0, n) : 5])));
+    // con ?lista (los de la lista prioritaria entran los primeros) están todas las unidades
+    const sim = Number.isFinite(n) ? Math.max(0, n) : qs.has("lista") ? unitsPerItem : 5;
+    if (isDemo) setStock(Object.fromEntries(items.map((p) => [p.id, sim])));
     const force = isDemo || qs.has("abierta");
     const update = () => setPhase(force ? "open" : phaseAt(Date.now(), open, close));
     update();
@@ -304,6 +314,12 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     <>
       {phase === "soon" && <NotifyForm featured label="Apuntarme" />}
       {demo && <p className="ps-demo">Vista de prueba: drop abierto y unidades simuladas{vip ? ", con los precios de la lista prioritaria" : ""}. Los pedidos del carrito no se guardan.</p>}
+      {vip && phase === "open" && (
+        <div className="ps-vip-bar">
+          <span className="ps-vip-kick">Lista prioritaria</span>
+          <p><b>{off(VIP_DISCOUNT_CENTS)} en todo el drop</b> hasta el {vipUntil}. Este precio es solo para ti.</p>
+        </div>
+      )}
       <ul className="ps-grid" ref={listRef}>
         {items.map((p, i) => (
           <li key={p.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
@@ -369,7 +385,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s>{eur(priceOf(item))}<small className="ps-list-tag">Precio de lista</small></> : eur(item.price_cents)}</p>
+                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s>{eur(priceOf(item))}<small className="ps-list-tag">Lista prioritaria · {off(item.price_cents - priceOf(item))}</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
                 <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
@@ -539,6 +555,7 @@ function Card({
       <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled ? `${p.name}. Próximamente` : `${p.name}, ${eur(p.price_cents)}. Ver y comprar`}>
         <span className={`ps-thumb${veiled ? " is-veiled" : ""}`} ref={media}>
           {veiled && <Veil />}
+          {!veiled && price != null && price < p.price_cents && <span className="ps-vip-tag">{off(p.price_cents - price)}</span>}
           {imgs.length ? (
             imgs.map((src, k) => (
               <img key={src} className={`ps-img${k === shown ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
