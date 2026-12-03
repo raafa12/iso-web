@@ -69,7 +69,7 @@ export const ISOLATION_DROP: DropProduct[] = [
 ];
 
 // Versión de las fotos de los básicos: súbela al cambiar una imagen para que nadie vea la antigua guardada
-const V = "?v=4";
+const V = "?v=5";
 // Siempre a la venta (perchero de la home y /collection). Precios y tallas tienen que coincidir con supabase/tienda.sql
 const classicTee = (color: string, slug: string, sizes: string[] = SIZES): DropProduct => ({
   id: `iso-classic-tee-${slug}`,
