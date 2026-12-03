@@ -441,8 +441,16 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-.ps-stock.low, .ps-left.low { color: var(--accent); }
+.ps-stock.low, .ps-left.low { color: #e0614f; }
 .ps-stock.out, .ps-left.out { color: #e0614f; }
+/* Últimas unidades: punto rojo que parpadea */
+.ps-stock.last, .ps-left.last { display: inline-flex; align-items: center; gap: 0.4em; }
+.ps-stock.last::before, .ps-left.last::before {
+  content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor;
+  animation: ps-last 1.1s ease-in-out infinite;
+}
+@keyframes ps-last { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .ps-stock.last::before, .ps-left.last::before { animation: none; } }
 .ps-left { margin-left: 0.9rem; vertical-align: middle; font-style: normal; }
 .ps-card.is-out .ps-img.on { opacity: 0.45; filter: grayscale(1); }
 .ps-card.is-out .ps-quick { display: none; }

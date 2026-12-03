@@ -34,7 +34,15 @@ interface Props {
 }
 
 type Phase = "soon" | "open" | "closed";
-const LOW_STOCK = 10; // a partir de aquí se avisa de que quedan pocas
+const LOW_STOCK = 10; // a partir de aquí se avisa de que quedan pocas (en rojo)
+const LAST_STOCK = 3; // "Últimas N" con un punto que parpadea
+// Texto y clase del aviso de unidades (tarjeta y ficha)
+function stockLabel(left: number | null, veiled = false): { text: string; cls: string } {
+  if (left === 0) return { text: "Agotado", cls: " out" };
+  if (veiled || left == null || left > LOW_STOCK) return { text: "Unidades limitadas", cls: "" };
+  if (left <= LAST_STOCK) return { text: `Últimas ${left}`, cls: " low last" };
+  return { text: `Quedan ${left}`, cls: " low" };
+}
 
 
 function firstSide(p: PresaleItem): "front" | "back" {
@@ -362,8 +370,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s>{eur(priceOf(item))}<small className="ps-list-tag">Precio de lista</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
-                <span className={`ps-left${soldOut ? " out" : itemLeft != null && itemLeft <= LOW_STOCK ? " low" : ""}`}>
-                  {soldOut ? "Agotado" : !veiled && itemLeft != null && itemLeft <= LOW_STOCK ? `Quedan ${itemLeft}` : "Unidades limitadas"}
+                <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
+                  {stockLabel(soldOut ? 0 : itemLeft, veiled).text}
                 </span>
               </p>
               {/* Antes de abrir: solo el nombre; lo demás, con interrogaciones */}
@@ -561,9 +569,7 @@ function Card({
         <span className="ps-cat">
           {p.category} · Isolation
           {left != null && (
-            <span className={`ps-stock${left === 0 ? " out" : ""}`}>
-              {left === 0 ? "Agotado" : "Unidades limitadas"}
-            </span>
+            <span className={`ps-stock${stockLabel(left, veiled).cls}`}>{stockLabel(left, veiled).text}</span>
           )}
         </span>
       </button>
