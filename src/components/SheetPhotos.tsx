@@ -41,15 +41,17 @@ export function Gallery({
   name,
   badge = null,
   className = "",
+  labels = ["delante", "detrás"],
 }: {
   shots: string[]; // fotos de producto (delante, detrás)
+  labels?: string[];
   photos: Foto[];
   name: string;
   badge?: string | null;
   className?: string;
 }) {
   const items = [
-    ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${i ? "detrás" : "delante"}`, model: undefined as Foto["model"] })),
+    ...shots.map((src, i) => ({ src, kind: "pack", alt: `${name}, ${labels[i] ?? ""}`, model: undefined as Foto["model"] })),
     ...photos.map((p, i) => ({ src: p.src, kind: "photo", alt: `${name}, foto ${i + 1}`, model: p.model })),
   ];
   // La talla y altura del modelo solo debajo de la primera foto en la que sale

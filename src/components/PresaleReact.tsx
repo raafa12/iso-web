@@ -320,7 +320,13 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
             </button>
 
             {!veiled && (photos.length > 0 || (item.front && item.back)) ? (
-              <Gallery shots={[item.front, item.back].filter(Boolean) as string[]} photos={photos} name={item.name} />
+              <Gallery
+                {...(item.cover === "front"
+                  ? { shots: [item.front, item.back].filter(Boolean) as string[], labels: ["delante", "detrás"] }
+                  : { shots: [item.back, item.front].filter(Boolean) as string[], labels: ["detrás", "delante"] })}
+                photos={photos}
+                name={item.name}
+              />
             ) : (
             <div className={`ps-media${veiled ? " is-veiled" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>
               {veiled && <Veil />}
