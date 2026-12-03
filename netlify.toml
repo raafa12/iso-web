@@ -8,9 +8,10 @@
 
 # Enlace corto para enseñar la web destapada con las fotos nuevas (socios, pruebas).
 # Los chats a veces cortan el ?reveal&fotos; así no hay nada que cortar.
+# Va a /drop, que tiene la vista previa del drop para WhatsApp y redirige a la web destapada.
 [[redirects]]
   from = "/prueba"
-  to = "/preventa?reveal&fotos"
+  to = "/drop"
   status = 302
   force = true
 
