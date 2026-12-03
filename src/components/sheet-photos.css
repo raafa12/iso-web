@@ -122,3 +122,16 @@
   object-position: 50% 100%;
   filter: none;
 }
+
+/* Ordenador: la ficha tiene alto fijo; las fotos se desplazan por su cuenta (rueda encima de las fotos)
+   igual que la columna de la derecha, para poder ver enteras las de abajo */
+@media (min-width: 861px) {
+  .ps-sheet.has-gallery > .ps-gallery-wrap {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(242, 237, 229, 0.25) transparent;
+  }
+}

@@ -19,7 +19,7 @@ const SIZES = ["S", "M", "L", "XL"]; // sudaderas: la Gildan 18500 de adulto no 
 const TEE_SIZES = ["XS", "S", "M", "L", "XL"];
 
 // Versión de las fotos del drop: súbela al cambiar una imagen para que nadie vea la antigua guardada
-const VD = "?v=3";
+const VD = "?v=4";
 
 export const ISOLATION_DROP: DropProduct[] = [
   {

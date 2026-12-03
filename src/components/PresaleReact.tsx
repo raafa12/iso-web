@@ -569,10 +569,7 @@ function Card({
           {!veiled && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s>{eur(price)}</span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
         </span>
         <span className="ps-cat">
-          {p.category} · Isolation
-          {left != null && (
-            <span className={`ps-stock${stockLabel(left, veiled).cls}`}>{stockLabel(left, veiled).text}</span>
-          )}
+          <span className={`ps-stock${stockLabel(left, veiled).cls}`}>{stockLabel(left, veiled).text}</span>
         </span>
       </button>
     </div>
