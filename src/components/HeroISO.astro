@@ -97,7 +97,7 @@ const SHOW_PIECE = false;
       <div class={`hx-track ${cls}`}>
         {[0, 1].map(() => (
           <div class="hx-run">
-            {(items as string[]).map((t) => (
+            {[...(items as string[]), ...(items as string[]), ...(items as string[])].map((t) => (
               <>
                 <span>{t}</span>
                 <svg class="hx-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
@@ -564,7 +564,7 @@ const SHOW_PIECE = false;
   .hx-track {
     display: flex;
     width: max-content;
-    animation: hx-marquee 32s linear infinite;
+    animation: hx-marquee 96s linear infinite; /* cada mitad lleva el texto 3 veces: siempre más ancha que la pantalla */
   }
   .hx-run {
     display: flex;
