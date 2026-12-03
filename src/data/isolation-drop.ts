@@ -17,6 +17,9 @@ export interface DropProduct {
 
 const SIZES = ["S", "M", "L", "XL"];
 
+// Versión de las fotos del drop: súbela al cambiar una imagen para que nadie vea la antigua guardada
+const VD = "?v=2";
+
 export const ISOLATION_DROP: DropProduct[] = [
   {
     id: "isolation-drip-hoodie",
@@ -26,8 +29,8 @@ export const ISOLATION_DROP: DropProduct[] = [
     tag: "Drop 001",
     sizes: SIZES,
     description: "Sudadera con el logo de ISO goteando en la espalda.",
-    image_url: "/drop/drip-hoodie-front.webp",
-    image_back_url: "/drop/drip-hoodie-back.webp",
+    image_url: `/drop/drip-hoodie-front.webp${VD}`,
+    image_back_url: `/drop/drip-hoodie-back.webp${VD}`,
     color: "Black",
   },
   {
@@ -38,8 +41,8 @@ export const ISOLATION_DROP: DropProduct[] = [
     tag: "Drop 001",
     sizes: SIZES,
     description: "Isolate Yourself y el jugador esperando su aislado, en la espalda. 100% algodón 200gsm. Fit: Oversize.",
-    image_url: "/drop/isolate-yourself-front.webp",
-    image_back_url: "/drop/isolate-yourself-back.webp",
+    image_url: `/drop/isolate-yourself-front.webp${VD}`,
+    image_back_url: `/drop/isolate-yourself-back.webp${VD}`,
     color: "Black",
   },
   {
@@ -50,8 +53,8 @@ export const ISOLATION_DROP: DropProduct[] = [
     tag: "Drop 001",
     sizes: SIZES,
     description: "Not like them delante y el rebaño con la oveja negra en la espalda. 100% algodón 200gsm. Fit: Oversize.",
-    image_url: "/drop/not-like-them-front.webp",
-    image_back_url: "/drop/not-like-them-back.webp",
+    image_url: `/drop/not-like-them-front.webp${VD}`,
+    image_back_url: `/drop/not-like-them-back.webp${VD}`,
     color: "Black",
   },
   {
@@ -62,8 +65,8 @@ export const ISOLATION_DROP: DropProduct[] = [
     tag: "Drop 001",
     sizes: SIZES,
     description: "If you miss her, call... for an ISO. Estampado delantero. 100% algodón 200gsm. Fit: Oversize.",
-    image_url: "/drop/if-you-miss-her-front.webp",
-    image_back_url: "/drop/if-you-miss-her-back.webp",
+    image_url: `/drop/if-you-miss-her-front.webp${VD}`,
+    image_back_url: `/drop/if-you-miss-her-back.webp${VD}`,
     color: "Black",
   },
 ];
