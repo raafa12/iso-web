@@ -5,7 +5,7 @@ import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
-import { usePreview, usePhotos, useCardPhoto, Gallery } from "./SheetPhotos";
+import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice } from "../lib/vip";
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
@@ -481,7 +481,9 @@ function Card({
   const first = p.cover === "front" ? p.front ?? p.back : p.back ?? p.front;
   // Antes de abrir solo una foto (difuminada): al pasar el ratón no se ve la otra cara
   const photo = useCardPhoto(p.id);
-  const imgs = (veiled ? [first] : [first, photo ?? (first === p.front ? p.back : p.front)]).filter(Boolean) as string[];
+  const cover = useCoverPhoto(p.id);
+  // con portada: la foto con modelo primero y, al pasar el ratón, la prenda
+  const imgs = (veiled ? [first] : cover ? [cover, first] : [first, photo ?? (first === p.front ? p.back : p.front)]).filter(Boolean) as string[];
   const [idx, setIdx] = useState(0);
   const [hover, setHover] = useState(false);
   const media = useRef<HTMLSpanElement>(null);
@@ -539,7 +541,7 @@ function Card({
           {veiled && <Veil />}
           {imgs.length ? (
             imgs.map((src, k) => (
-              <img key={src} className={`ps-img${k === shown ? " on" : ""}${src === photo ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
+              <img key={src} className={`ps-img${k === shown ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))
           ) : (
             <span className="ps-soon">Foto pronto</span>
