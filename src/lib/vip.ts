@@ -39,7 +39,10 @@ export function vipParam(): Vip | null {
   if (typeof window === "undefined" || !vipWindow()) return null;
   return stored();
 }
-export const vipActive = () => !!vipParam();
+// Vista de prueba: ?demo&lista enseña los precios como los ve quien entra desde la lista prioritaria
+const demoList = () =>
+  typeof location !== "undefined" && /[?&]demo\b/.test(location.search) && /[?&]lista\b/.test(location.search);
+export const vipActive = () => demoList() || !!vipParam();
 
 const isDrop = (id: string) => id.startsWith("isolation-");
 export const listPrice = (id: string, cents: number) => (isDrop(id) && vipActive() ? Math.max(cents - VIP_DISCOUNT_CENTS, 0) : cents);

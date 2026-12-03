@@ -303,7 +303,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   return (
     <>
       {phase === "soon" && <NotifyForm featured label="Apuntarme" />}
-      {demo && <p className="ps-demo">Vista de prueba: drop abierto y unidades simuladas. Los pedidos del carrito no se guardan.</p>}
+      {demo && <p className="ps-demo">Vista de prueba: drop abierto y unidades simuladas{vip ? ", con los precios de la lista prioritaria" : ""}. Los pedidos del carrito no se guardan.</p>}
       <ul className="ps-grid" ref={listRef}>
         {items.map((p, i) => (
           <li key={p.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
