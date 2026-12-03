@@ -385,7 +385,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s>{eur(priceOf(item))}<small className="ps-list-tag">Lista prioritaria · {off(item.price_cents - priceOf(item))}</small></> : eur(item.price_cents)}</p>
+                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">Lista prioritaria · {off(item.price_cents - priceOf(item))}</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
                 <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
@@ -555,7 +555,6 @@ function Card({
       <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled ? `${p.name}. Próximamente` : `${p.name}, ${eur(p.price_cents)}. Ver y comprar`}>
         <span className={`ps-thumb${veiled ? " is-veiled" : ""}`} ref={media}>
           {veiled && <Veil />}
-          {!veiled && price != null && price < p.price_cents && <span className="ps-vip-tag">{off(p.price_cents - price)}</span>}
           {imgs.length ? (
             imgs.map((src, k) => (
               <img key={src} className={`ps-img${k === shown ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
@@ -583,7 +582,7 @@ function Card({
       <button type="button" className="ps-meta-btn" onClick={(e) => onOpen(e, null)} tabIndex={-1} aria-hidden="true">
         <span className="ps-meta">
           <span className="ps-name">{p.name}</span>
-          {!veiled && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s>{eur(price)}</span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
+          {!veiled && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s><span className="ps-now">{eur(price)}</span></span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
         </span>
         <span className="ps-cat">
           <span className={`ps-stock${stockLabel(left, veiled).cls}`}>{stockLabel(left, veiled).text}</span>

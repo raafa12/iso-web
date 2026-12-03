@@ -646,7 +646,7 @@
   font: 900 italic 1rem/1 var(--font-display); letter-spacing: 0.04em;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
-.ps-thumb .ps-vip-tag { pointer-events: none; }
+.ps-now { color: #e0614f; }
 @media (max-width: 760px) {
   .ps-vip-tag { top: 0.45rem; left: 0.45rem; font-size: 0.78rem; padding: 0.22rem 0.42rem 0.18rem; }
   .ps-vip-bar { gap: 0.6rem; padding: 0.8rem 0.9rem; }
