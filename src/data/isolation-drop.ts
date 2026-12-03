@@ -41,7 +41,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     price_cents: 2499,
     tag: "Drop 001",
     sizes: TEE_SIZES,
-    description: "Isolate Yourself y el jugador esperando su aislado, en la espalda. 100% algodón 200gsm. Fit: Oversize.",
+    description: "Isolate Yourself y Kobe con el brazo escayolado, en la espalda. 100% algodón 200gsm. Fit: Oversize.",
     image_url: `/drop/isolate-yourself-front.webp${VD}`,
     image_back_url: `/drop/isolate-yourself-back.webp${VD}`,
     color: "Black",
