@@ -75,7 +75,7 @@ export default function ExpressPay({
           displayItems: items(),
           requestPayerName: true,
           requestPayerEmail: true,
-          requestPayerPhone: false,
+          requestPayerPhone: true,
           requestShipping: true,
           shippingOptions: [option(false)],
         });

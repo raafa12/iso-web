@@ -417,7 +417,7 @@ export default function CartDrawerReact() {
             <div className="cart-form">
               <label className="wide">Nombre y apellidos<input required autoComplete="name" value={customer.name} onChange={set("name")} /></label>
               <label className="wide">Email<input required type="email" autoComplete="email" value={customer.email} onChange={set("email")} /></label>
-              <label className="wide"><span>Teléfono <i>(opcional)</i></span><input type="tel" autoComplete="tel" value={customer.phone} onChange={set("phone")} /></label>
+              <label className="wide">Teléfono<input required type="tel" inputMode="tel" autoComplete="tel" pattern="[+]?[0-9 ]{9,15}" title="Pon tu teléfono (9 cifras)" value={customer.phone} onChange={set("phone")} /></label>
               <label className="wide">Dirección<input required autoComplete="street-address" value={customer.address} onChange={set("address")} /></label>
               <label>Ciudad<input required autoComplete="address-level2" value={customer.city} onChange={set("city")} /></label>
               <label>Código postal<input required inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" value={customer.postal_code} onChange={set("postal_code")} /></label>

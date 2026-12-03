@@ -201,7 +201,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
             <label className="wide">Dirección<input required autoComplete="street-address" value={c.address} onChange={set("address")} /></label>
             <label>Código postal<input required inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" value={c.postal_code} onChange={set("postal_code")} /></label>
             <label>Ciudad<input required autoComplete="address-level2" value={c.city} onChange={set("city")} /></label>
-            <label className="wide"><span>Teléfono <i>(opcional)</i></span><input type="tel" autoComplete="tel" value={c.phone} onChange={set("phone")} /></label>
+            <label className="wide">Teléfono<input required type="tel" inputMode="tel" autoComplete="tel" pattern="[+]?[0-9 ]{9,15}" title="Pon tu teléfono (9 cifras)" value={c.phone} onChange={set("phone")} /></label>
 
             <div className="bz-totals">
               <span>Envío</span>
