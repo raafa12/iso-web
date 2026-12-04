@@ -6,7 +6,7 @@ import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
-import { captureVip, vipActive, listPrice, VIP_DISCOUNT_CENTS } from "../lib/vip";
+import { captureVip, vipActive, listPrice, vipCents } from "../lib/vip";
 
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
@@ -87,7 +87,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const priceOf = (it: PresaleItem) => (vip ? listPrice(it.id, it.price_cents) : it.price_cents);
   // el mayor descuento del drop, para el aviso de arriba ("Hasta −20%")
   // Descuento de la lista en % por prenda (redondeado hacia abajo: no se anuncia más de lo que es)
-  const pctOf = (cents: number) => Math.floor((Math.min(VIP_DISCOUNT_CENTS, cents) / cents) * 100);
+  const pctOf = (cents: number) => Math.round(((cents - vipCents(cents)) / cents) * 100);
   const pcts = [...new Set(items.map((it) => pctOf(it.price_cents)))];
   // Si todas tienen el mismo %: "−20% en todo el drop"; si no, se dice cuál lleva cada uno
   const vipHead =

@@ -458,6 +458,7 @@ export default function CartDrawerReact() {
             <button type="submit" className="cart-checkout-btn" disabled={sending}>
               {sending ? (payment === "tarjeta" ? "Abriendo el pago…" : "Enviando…") : payment === "tarjeta" ? `Pagar · ${eur(total)}` : `Confirmar pedido · ${eur(total)}`}
             </button>
+            <p className="legal-note">Al hacer el pedido aceptas las <a href="/condiciones" target="_blank">condiciones de venta</a> y la <a href="/privacidad" target="_blank">política de privacidad</a>.</p>
           </form>
         )}
 

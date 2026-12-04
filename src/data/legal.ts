@@ -1,0 +1,21 @@
+// Datos del vendedor para las páginas legales (aviso legal, privacidad, condiciones, cookies)
+export const SELLER = {
+  name: "Rafael Basanta González",
+  nif: "72184806L",
+  // Falta la dirección postal completa (calle, número, CP). La LSSI pide el domicilio del titular.
+  address: "Santander (Cantabria), España",
+  email: "rafabasanta@hotmail.com",
+  supportEmail: "hola@isowear.es",
+  whatsapp: "https://wa.me/34690342138",
+  brand: "ISO",
+  web: "isowear.es",
+};
+
+export const LEGAL_UPDATED = "4 de diciembre de 2026";
+
+export const LEGAL_LINKS = [
+  { href: "/aviso-legal", label: "Aviso legal" },
+  { href: "/privacidad", label: "Privacidad" },
+  { href: "/condiciones", label: "Condiciones de venta" },
+  { href: "/cookies", label: "Cookies" },
+];

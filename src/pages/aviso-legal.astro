@@ -1,0 +1,32 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { SELLER as S } from "../data/legal";
+---
+
+<LegalPage title="Aviso legal" intro="Quién está detrás de isowear.es y las condiciones de uso de la web.">
+  <h2>Titular de la web</h2>
+  <p>En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI), estos son los datos del titular de la web:</p>
+  <div class="legal-card">
+    <p><b>Titular:</b> {S.name}</p>
+    <p><b>NIF:</b> {S.nif}</p>
+    <p><b>Domicilio:</b> {S.address}</p>
+    <p><b>Correo electrónico:</b> <a href={`mailto:${S.email}`}>{S.email}</a></p>
+    <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+    <p><b>Web:</b> {S.web}</p>
+    <p><b>Actividad:</b> venta online de ropa bajo la marca {S.brand}.</p>
+  </div>
+
+  <h2>Uso de la web</h2>
+  <p>Al navegar por {S.web} aceptas usarla de buena fe y conforme a la ley. No está permitido usarla para fines ilícitos, dañar su funcionamiento ni intentar acceder a zonas o datos que no sean públicos.</p>
+  <p>Las compras se rigen por las <a href="/condiciones">condiciones de venta</a>. El tratamiento de tus datos se explica en la <a href="/privacidad">política de privacidad</a> y el uso del almacenamiento del navegador en la <a href="/cookies">política de cookies</a>.</p>
+
+  <h2>Propiedad intelectual e industrial</h2>
+  <p>La marca {S.brand}, los logotipos, los diseños de las prendas, las fotografías, los textos y el resto de contenidos de la web pertenecen a su titular o se usan con permiso. No puedes copiarlos, reproducirlos, distribuirlos ni usarlos con fines comerciales sin autorización por escrito.</p>
+
+  <h2>Responsabilidad</h2>
+  <p>Trabajamos para que la información de la web (precios, tallas, disponibilidad) sea correcta y esté actualizada. Si hubiera un error evidente, por ejemplo en un precio, te avisaremos antes de enviar el pedido y podrás cancelarlo sin coste.</p>
+  <p>No respondemos de los contenidos de webs de terceros a las que se enlace (redes sociales, pasarelas de pago, transportistas).</p>
+
+  <h2>Legislación aplicable</h2>
+  <p>Este aviso legal se rige por la ley española. Si eres consumidor, para cualquier conflicto serán competentes los juzgados y tribunales de tu domicilio.</p>
+</LegalPage>

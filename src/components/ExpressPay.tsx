@@ -4,7 +4,9 @@
 // PaymentIntent → se confirma con el método del monedero → el webhook lo marca pagado.
 import { vipParam } from "../lib/vip";
 import { useEffect, useRef, useState } from "react";
-import { loadStripe, type PaymentRequest } from "@stripe/stripe-js";
+// "/pure": Stripe.js solo se descarga cuando hace falta pagar, no en todas las páginas
+import { loadStripe } from "@stripe/stripe-js/pure";
+import type { PaymentRequest } from "@stripe/stripe-js";
 import "./cart-drawer.css";
 import { ORDER_ERRORS, SHIPPING_CENTS, isSantander } from "../lib/shop";
 

@@ -1,10 +1,10 @@
-// Lista prioritaria: quien entra con el enlace personal del correo ve (y paga) el precio de lista
+// Lista prioritaria: quien entra con el enlace personal del correo ve (y paga) un 20% menos
 // durante las primeras horas de la preventa. El precio de verdad lo decide la base de datos
 // (public.place_order comprueba la firma); esto solo es para enseñarlo bien en la web.
 import { PRESALE } from "../data/isolation-drop";
 
 export const VIP_HOURS = 24;
-export const VIP_DISCOUNT_CENTS = 500;
+export const VIP_DISCOUNT_PCT = 20; // −20% en todo el drop (la base de datos usa presale_config.vip_discount_pct)
 const KEY = "iso_vip";
 
 type Vip = { e: string; t: string };
@@ -45,4 +45,6 @@ const demoList = () =>
 export const vipActive = () => demoList() || !!vipParam();
 
 const isDrop = (id: string) => id.startsWith("isolation-");
-export const listPrice = (id: string, cents: number) => (isDrop(id) && vipActive() ? Math.max(cents - VIP_DISCOUNT_CENTS, 0) : cents);
+// Igual que en la base de datos: 24,99 → 19,99 y 39,99 → 31,99
+export const vipCents = (cents: number) => Math.round((cents * (100 - VIP_DISCOUNT_PCT)) / 100);
+export const listPrice = (id: string, cents: number) => (isDrop(id) && vipActive() ? vipCents(cents) : cents);

@@ -21,6 +21,17 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(image, Astro.site);
+// Fuentes servidas desde la propia web (no desde Google: así no se manda la IP de las visitas a terceros)
+import "@fontsource/barlow-condensed/latin-300.css";
+import "@fontsource/barlow-condensed/latin-400.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/barlow-condensed/latin-900.css";
+import "@fontsource/barlow-condensed/latin-700-italic.css";
+import "@fontsource/barlow-condensed/latin-900-italic.css";
+import "@fontsource/barlow/latin-300.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
 ---
 
 <!doctype html>
@@ -54,11 +65,6 @@ const ogImageURL = new URL(image, Astro.site);
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180-v10.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192-v10.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512-v10.png" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,700;0,900;1,700;1,900&family=Barlow:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <title>{title}</title>
     <!-- Animaciones de scroll (src/lib/scrollFx.ts): se activan antes de pintar para que no haya parpadeo.
          Si el script no llega a arrancar en 4 s, se quitan y todo se ve normal. -->
@@ -103,6 +109,11 @@ const ogImageURL = new URL(image, Astro.site);
 </html>
 
 <style is:global>
+  /* Aviso legal pequeño debajo de los botones de pedido y de los formularios de aviso */
+  .legal-note { margin: 0.7rem 0 0; color: var(--muted-light); font-size: 0.72rem; line-height: 1.45; }
+  .legal-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .legal-note a:hover { color: var(--white); }
+
   :root {
     --bg: #070707;
     --surface: #0d0d0d;

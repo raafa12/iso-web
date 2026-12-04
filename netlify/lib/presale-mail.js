@@ -40,8 +40,8 @@ export function renderEmail(email, vip = null) {
     footer: 'Envío gratis en Santander · Diseñado en Santander',
     body:
       (vip
-        ? p(`Eres de la lista. Con este enlace tienes ${b('precio de lista')} hasta mañana a las 20:00:`) +
-          p(`Camisetas <s style="color:#7a766f;">24,99 €</s> ${b('19,99 €')} · Sudadera <s style="color:#7a766f;">39,99 €</s> ${b('34,99 €')}`) +
+        ? p(`Eres de la lista. Con este enlace tienes ${b('−20% en todo el drop')} hasta mañana a las 20:00:`) +
+          p(`Camisetas <s style="color:#7a766f;">24,99 €</s> ${b('19,99 €')} · Sudadera <s style="color:#7a766f;">39,99 €</s> ${b('31,99 €')}`) +
           p(`El enlace es tuyo. No lo compartas.`, 'font-size:13px;')
         : p(`Ya puedes comprar el primer drop de ISO: ${b('4 modelos')}, ${b('unidades limitadas')}. Cuando se acaben, no vuelven.`)) +
       dropImage(link) +
@@ -49,7 +49,7 @@ export function renderEmail(email, vip = null) {
   });
   const text = `ISOLATION. — Drop 001 de ISO
 Ya disponible: 4 modelos, unidades limitadas.
-${vip ? 'Eres de la lista: con tu enlace, camisetas a 19,99 € (24,99 €) y sudadera a 34,99 € (39,99 €) hasta mañana a las 20:00.\n' : ''}Cuando se acaben, no vuelven.
+${vip ? 'Eres de la lista: con tu enlace, camisetas a 19,99 € (24,99 €) y sudadera a 31,99 € (39,99 €), −20% en todo el drop, hasta mañana a las 20:00.\n' : ''}Cuando se acaben, no vuelven.
 
 Ver el drop: ${link}
 

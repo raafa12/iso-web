@@ -105,6 +105,7 @@ export default function NotifyForm({
         <button type="submit" disabled={state === "sending"}>{state === "sending" ? "…" : label}</button>
       </div>
       {state === "error" && <p className="ps-notify-err">{msg}</p>}
+      <p className="legal-note">Te mandaremos los avisos del drop. Te puedes dar de baja cuando quieras. <a href="/privacidad" target="_blank">Privacidad</a>.</p>
     </form>
   );
 }

@@ -1,0 +1,64 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { SELLER as S } from "../data/legal";
+---
+
+<LegalPage title="Política de privacidad" intro="Qué datos recogemos, para qué los usamos, cuánto tiempo los guardamos y cómo puedes ejercer tus derechos.">
+  <h2>Responsable del tratamiento</h2>
+  <div class="legal-card">
+    <p><b>Responsable:</b> {S.name}</p>
+    <p><b>NIF:</b> {S.nif}</p>
+    <p><b>Domicilio:</b> {S.address}</p>
+    <p><b>Contacto:</b> <a href={`mailto:${S.email}`}>{S.email}</a></p>
+  </div>
+
+  <h2>Qué datos recogemos</h2>
+  <ul>
+    <li><b>Al hacer un pedido:</b> nombre y apellidos, correo electrónico, teléfono, dirección de envío y los datos del pedido (prendas, tallas, importe y forma de pago).</li>
+    <li><b>Al apuntarte a un aviso o a la lista prioritaria:</b> tu correo electrónico y, si lo indicas, tu nombre y la prenda que te interesa.</li>
+    <li><b>Al escribirnos</b> por correo o WhatsApp: los datos que nos mandes.</li>
+  </ul>
+  <p>No guardamos los datos de tu tarjeta: los pagos con tarjeta, Apple Pay o Google Pay los gestiona directamente Stripe.</p>
+
+  <h2>Para qué los usamos y con qué base legal</h2>
+  <table>
+    <thead><tr><th>Finalidad</th><th>Base legal</th></tr></thead>
+    <tbody>
+      <tr><td>Gestionar tu pedido: cobro, preparación, envío, avisos sobre el estado del pedido, devoluciones y atención al cliente.</td><td>Ejecución del contrato de compra (art. 6.1.b RGPD).</td></tr>
+      <tr><td>Facturación y obligaciones contables y fiscales.</td><td>Obligación legal (art. 6.1.c RGPD).</td></tr>
+      <tr><td>Avisarte de lanzamientos y drops y mandarte tu enlace de la lista prioritaria, si te has apuntado.</td><td>Tu consentimiento (art. 6.1.a RGPD). Puedes darte de baja cuando quieras desde el enlace de cada correo.</td></tr>
+      <tr><td>Responder a tus mensajes.</td><td>Tu consentimiento al escribirnos y, si es sobre un pedido, el contrato.</td></tr>
+    </tbody>
+  </table>
+  <p>No tomamos decisiones automatizadas ni hacemos perfiles con tus datos, y no los vendemos ni los cedemos a nadie para su publicidad.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <ul>
+    <li><b>Datos de pedidos:</b> mientras dure la relación y después durante los plazos legales (hasta 6 años por obligaciones contables y fiscales).</li>
+    <li><b>Lista de avisos y lista prioritaria:</b> hasta que te des de baja.</li>
+    <li><b>Mensajes:</b> el tiempo necesario para atenderte.</li>
+  </ul>
+
+  <h2>Quién más trata tus datos</h2>
+  <p>Para que la tienda funcione usamos proveedores que tratan datos por nuestra cuenta (encargados del tratamiento), con contrato y solo para prestar su servicio:</p>
+  <ul>
+    <li><b>Netlify</b>: alojamiento de la web.</li>
+    <li><b>Supabase</b>: base de datos de pedidos y de la lista de avisos.</li>
+    <li><b>Brevo</b>: envío de correos (confirmaciones de pedido y avisos).</li>
+    <li><b>Stripe</b>: pagos con tarjeta, Apple Pay y Google Pay.</li>
+    <li><b>La empresa de transporte</b> que entrega tu pedido: nombre, dirección y teléfono.</li>
+  </ul>
+  <p>Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo (por ejemplo, en Estados Unidos). En ese caso lo hacen con las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo aprobadas por la Comisión Europea.</p>
+  <p>También comunicaremos datos a la Administración (por ejemplo, Hacienda) cuando la ley lo exija.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir en cualquier momento <b>acceso</b> a tus datos, su <b>rectificación</b> o <b>supresión</b>, la <b>limitación</b> del tratamiento, <b>oponerte</b> a él y la <b>portabilidad</b> de tus datos, y retirar tu consentimiento cuando quieras (sin que afecte a lo hecho antes).</p>
+  <p>Escríbenos a <a href={`mailto:${S.email}`}>{S.email}</a> indicando qué derecho quieres ejercer. Te responderemos en un plazo máximo de un mes.</p>
+  <p>Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+
+  <h2>Menores</h2>
+  <p>Para comprar o apuntarte a los avisos tienes que tener al menos 14 años. Los pedidos de menores de 18 años deben hacerse con el permiso de sus padres o tutores.</p>
+
+  <h2>Seguridad</h2>
+  <p>Aplicamos medidas técnicas y organizativas para proteger tus datos: conexión cifrada (HTTPS), acceso restringido a la base de datos y proveedores con garantías de seguridad.</p>
+</LegalPage>

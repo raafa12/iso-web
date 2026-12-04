@@ -1,0 +1,91 @@
+---
+// Plantilla de las páginas legales: título, fecha de actualización, índice y el texto
+import Layout from "../layouts/Layout.astro";
+import Navbar from "./Navbar.astro";
+import Footer from "./Footer.astro";
+import { LEGAL_LINKS, LEGAL_UPDATED } from "../data/legal";
+
+const { title, intro } = Astro.props as { title: string; intro?: string };
+const here = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<Layout title={`${title} · ISO`} description={intro ?? title}>
+  <Navbar bar="always" />
+  <main class="legal">
+    <nav class="legal-tabs" aria-label="Textos legales">
+      {LEGAL_LINKS.map((l) => <a href={l.href} aria-current={here === l.href ? "page" : undefined}>{l.label}</a>)}
+    </nav>
+    <h1>{title}</h1>
+    <p class="legal-date">Última actualización: {LEGAL_UPDATED}</p>
+    {intro && <p class="legal-intro">{intro}</p>}
+    <article class="legal-body">
+      <slot />
+    </article>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .legal {
+    width: min(780px, 100%);
+    margin: 0 auto;
+    padding: calc(var(--nav-h) + var(--bar) + 2.5rem) var(--pad) 4.5rem;
+  }
+  .legal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+  }
+  .legal-tabs a {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border-light);
+    color: var(--white-dim);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .legal-tabs a:hover { color: var(--white); border-color: var(--muted-light); }
+  .legal-tabs a[aria-current="page"] { color: var(--accent-dark); background: var(--accent); border-color: var(--accent); }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .legal-date { margin: 0.8rem 0 0; color: var(--muted-light); font-size: 0.85rem; }
+  .legal-intro { margin: 1.4rem 0 0; color: var(--white-dim); font-size: 1.02rem; line-height: 1.6; }
+  .legal-body { margin-top: 2rem; color: var(--white-dim); font-size: 0.97rem; line-height: 1.7; }
+  .legal-body :global(h2) {
+    margin: 2.4rem 0 0.7rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .legal-body :global(h3) { margin: 1.4rem 0 0.4rem; font-size: 1rem; color: var(--white); }
+  .legal-body :global(p) { margin: 0 0 0.9rem; }
+  .legal-body :global(ul),
+  .legal-body :global(ol) { margin: 0 0 1rem; padding-left: 1.2rem; }
+  .legal-body :global(li) { margin-bottom: 0.35rem; }
+  .legal-body :global(b) { color: var(--white); font-weight: 600; }
+  .legal-body :global(a) { color: var(--accent); text-underline-offset: 3px; }
+  .legal-body :global(.legal-card) {
+    margin: 0 0 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border-light);
+  }
+  .legal-body :global(.legal-card p) { margin: 0.15rem 0; }
+  .legal-body :global(table) { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.9rem; }
+  .legal-body :global(th),
+  .legal-body :global(td) { text-align: left; vertical-align: top; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border-light); }
+  .legal-body :global(th) { color: var(--white); font-weight: 600; }
+  .legal-body :global(.legal-form) { white-space: pre-line; font-size: 0.9rem; }
+</style>

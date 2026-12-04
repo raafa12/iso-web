@@ -7,14 +7,16 @@ create extension if not exists pgcrypto with schema extensions;
 
 alter table public.presale_config add column if not exists vip_secret text;
 alter table public.presale_config add column if not exists vip_hours int not null default 24;
-alter table public.presale_config add column if not exists vip_discount_cents int not null default 500;
+alter table public.presale_config add column if not exists vip_discount_cents int not null default 500; -- ya no se usa
+-- Descuento de la lista en %: 20 → camisetas 24,99 → 19,99 y sudadera 39,99 → 31,99
+alter table public.presale_config add column if not exists vip_discount_pct int not null default 20;
 update public.presale_config set vip_secret = encode(extensions.gen_random_bytes(24), 'hex') where id = 1 and vip_secret is null;
 
 -- La web lee presale_config (fechas): que no pueda leer la clave
 revoke select on public.presale_config from anon, authenticated;
-grant select (id, open_at, close_at, vip_hours, vip_discount_cents) on public.presale_config to anon, authenticated;
+grant select (id, open_at, close_at, vip_hours, vip_discount_cents, vip_discount_pct) on public.presale_config to anon, authenticated;
 
--- Sudadera del drop: 39,99 € (la lista la paga a 34,99 €)
+-- Sudadera del drop: 39,99 € (la lista la paga a 31,99 €, −20%)
 update public.presale_stock set price_cents = 3999 where product_id = 'isolation-drip-hoodie';
 
 create or replace function public.vip_ok(p_vip jsonb)
@@ -61,11 +63,11 @@ declare
   presale  boolean := false;
   new_code text;
   vip      boolean := public.vip_ok(p_vip);
-  disc     int := 0;
+  pct      int := 0;
   price    int;
 begin
   select * into cfg from public.presale_config where id = 1;
-  if vip then disc := coalesce(cfg.vip_discount_cents, 0); end if;
+  if vip then pct := coalesce(cfg.vip_discount_pct, 0); end if;
   if p_payment not in ('bizum', 'paypal', 'contrarreembolso', 'tarjeta') then
     return jsonb_build_object('ok', false, 'error', 'payment');
   end if;
@@ -108,7 +110,7 @@ begin
       if not (size_ = any(ps.sizes)) then return jsonb_build_object('ok', false, 'error', 'size'); end if;
       update public.presale_stock set stock = stock - qty where product_id = pid;
       -- Lista prioritaria: precio rebajado durante las primeras horas (sin límite de unidades)
-      price := greatest(ps.price_cents - disc, 0);
+      price := round(ps.price_cents * (100 - pct) / 100.0)::int;
       lines := lines || jsonb_build_object('product_id', pid, 'name', ps.name, 'size', size_, 'qty', qty,
                                            'price_cents', price, 'presale', true, 'lista', vip);
       subtotal := subtotal + price * qty;

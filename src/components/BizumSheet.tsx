@@ -213,6 +213,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
             <button type="submit" className="bz-cta" disabled={sending}>
               {sending ? <span className="bz-spin" /> : <>Continuar · {eur(total)}</>}
             </button>
+            <p className="legal-note">Al hacer el pedido aceptas las <a href="/condiciones" target="_blank">condiciones de venta</a> y la <a href="/privacidad" target="_blank">política de privacidad</a>.</p>
           </form>
         )}
 

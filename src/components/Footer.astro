@@ -1,4 +1,5 @@
 ---
+import { LEGAL_LINKS } from "../data/legal";
 ---
 
 <footer class="footer">
@@ -19,11 +20,28 @@
         @isowear
       </a>
     </div>
+    <nav class="footer-legal" aria-label="Textos legales">
+      {LEGAL_LINKS.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
     <p class="copyright">© 2026 ISO. Todos los derechos reservados.</p>
   </div>
 </footer>
 
 <style>
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.2rem;
+  }
+  .footer-legal a {
+    color: var(--muted-light);
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-legal a:hover { color: var(--white); }
+
   .footer {
     border-top: 1px solid var(--border);
     background: var(--surface);

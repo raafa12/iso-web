@@ -1,0 +1,81 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { SELLER as S } from "../data/legal";
+import { PRESALE } from "../data/isolation-drop";
+
+const ship = (PRESALE.shippingCents / 100).toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+---
+
+<LegalPage title="Condiciones de venta" intro="Cómo funciona una compra en isowear.es: precios, pagos, envíos, devoluciones y garantía.">
+  <h2>Quién te vende</h2>
+  <div class="legal-card">
+    <p><b>Vendedor:</b> {S.name} · NIF {S.nif}</p>
+    <p><b>Domicilio:</b> {S.address}</p>
+    <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href={`mailto:${S.email}`}>{S.email}</a></p>
+  </div>
+  <p>Estas condiciones se aplican a todas las compras hechas en {S.web} por consumidores. Al hacer un pedido confirmas que las has leído y que las aceptas. El idioma del contrato es el español.</p>
+
+  <h2>Productos y unidades</h2>
+  <p>Cada prenda incluye su descripción, composición y guía de tallas. Los colores pueden variar ligeramente según la pantalla.</p>
+  <p>Algunas prendas, como las de un drop, se venden en <b>unidades limitadas</b>. Se venden por orden de pedido hasta que se agotan y no hay reposición garantizada.</p>
+
+  <h2>Precios y descuentos</h2>
+  <p>Los precios están en euros e <b>incluyen el IVA</b>. Los gastos de envío se muestran aparte en el carrito antes de confirmar el pedido.</p>
+  <p>Los descuentos especiales (por ejemplo, el de la lista prioritaria) solo valen en las condiciones y plazos que se indiquen, con el enlace personal correspondiente, y no son acumulables con otras ofertas salvo que se diga lo contrario.</p>
+
+  <h2>Cómo se hace un pedido</h2>
+  <ol>
+    <li>Eliges las prendas, la talla y la cantidad y las añades al carrito (o compras directamente desde la ficha).</li>
+    <li>Rellenas tus datos de envío y eliges la forma de pago.</li>
+    <li>Confirmas el pedido. Te mostramos un número de pedido y te mandamos un resumen por correo.</li>
+  </ol>
+  <p>Antes de confirmar puedes revisar y corregir tus datos y el contenido del carrito. Guardamos el pedido en nuestro sistema y puedes pedirnos una copia cuando quieras.</p>
+
+  <h2>Formas de pago</h2>
+  <ul>
+    <li><b>Apple Pay, Google Pay y tarjeta</b> (cuando estén disponibles en la web): pago seguro a través de Stripe. El cargo se hace al confirmar.</li>
+    <li><b>Bizum</b>: al hacer el pedido te indicamos el número y el concepto. Reservamos el pedido <b>24 horas</b>; si en ese plazo no recibimos el pago, el pedido se cancela y las unidades vuelven a estar disponibles.</li>
+    <li><b>Contrarreembolso</b>: pagas en efectivo al recibir el pedido.</li>
+  </ul>
+
+  <h2>Envíos</h2>
+  <ul>
+    <li>Enviamos a toda España peninsular y Baleares. Para Canarias, Ceuta y Melilla escríbenos antes de comprar.</li>
+    <li><b>Envío gratis en Santander</b> (códigos postales 39001 a 39012). Resto de España: <b>{ship}</b>.</li>
+    <li>Preparamos el pedido en <b>24-48 h</b> desde que se confirma el pago y suele llegar en <b>5-7 días hábiles</b>.</li>
+    <li>En los drops, el plazo de envío que se indique en la página del drop.</li>
+  </ul>
+  <p>Si hay un retraso o algún problema con tu pedido, te avisaremos. Si no lo recibes en un plazo máximo de 30 días desde la compra, puedes cancelarlo y te devolvemos todo lo pagado.</p>
+  <p>Al recibir el paquete, revisa que está en buen estado. Si ves algún daño, indícalo al transportista y escríbenos cuanto antes.</p>
+
+  <h2>Devoluciones (derecho de desistimiento)</h2>
+  <p>Tienes <b>14 días naturales</b> desde que recibes el pedido para devolverlo sin dar explicaciones, como establece el artículo 102 de la Ley General para la Defensa de los Consumidores y Usuarios.</p>
+  <h3>Cómo devolver</h3>
+  <ol>
+    <li>Avísanos dentro de esos 14 días a <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> o por <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> con tu número de pedido. Puedes usar el formulario de abajo, aunque no es obligatorio.</li>
+    <li>Envíanos las prendas en un plazo máximo de 14 días desde que nos avises, <b>sin usar, sin lavar y con sus etiquetas</b>. Te indicaremos la dirección.</li>
+    <li>Los gastos de envío de la devolución corren de tu cuenta, salvo que la prenda sea defectuosa o no sea la que pediste.</li>
+  </ol>
+  <h3>Reembolso</h3>
+  <p>Te devolvemos el importe de las prendas y los gastos del envío original (el estándar) en un plazo máximo de 14 días desde que nos avisas, por el mismo medio de pago que usaste (en pagos por Bizum o contrarreembolso, por Bizum o transferencia). Podemos esperar a recibir las prendas antes de hacer el reembolso.</p>
+  <p>Si las prendas llegan usadas, lavadas o dañadas, podemos descontar del reembolso la pérdida de valor.</p>
+  <p>Si quieres cambiar de talla, haz la devolución y un pedido nuevo, o escríbenos y lo vemos según la disponibilidad.</p>
+
+  <h3>Formulario de desistimiento</h3>
+  <div class="legal-card legal-form">A la atención de {S.name}, {S.address}, {S.supportEmail}:
+Por la presente le comunico que desisto de mi contrato de venta de los siguientes bienes: ______
+Pedido n.º ______, recibido el ______
+Nombre del consumidor: ______
+Dirección del consumidor: ______
+Firma (solo si se envía en papel) y fecha: ______</div>
+
+  <h2>Garantía</h2>
+  <p>Todas las prendas tienen la <b>garantía legal de 3 años</b> por falta de conformidad (defectos de fabricación o que no correspondan con lo que compraste). Si encuentras un defecto, escríbenos con fotos y lo solucionamos: reparación, sustitución o, si no es posible, rebaja o reembolso. Los gastos corren de nuestra cuenta.</p>
+  <p>La garantía no cubre el desgaste normal ni los daños por un uso o lavado inadecuados (sigue las instrucciones de la etiqueta).</p>
+
+  <h2>Reclamaciones</h2>
+  <p>Si tienes cualquier problema, escríbenos primero a <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> y lo resolvemos. También puedes pedirnos una hoja de reclamaciones o acudir a los servicios de consumo de tu comunidad autónoma o ayuntamiento.</p>
+
+  <h2>Ley aplicable</h2>
+  <p>Estas condiciones se rigen por la ley española. Si eres consumidor, en caso de conflicto serán competentes los juzgados de tu domicilio.</p>
+</LegalPage>

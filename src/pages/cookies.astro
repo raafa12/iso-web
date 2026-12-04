@@ -1,0 +1,29 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { SELLER as S } from "../data/legal";
+---
+
+<LegalPage title="Política de cookies" intro="En isowear.es no usamos cookies de publicidad ni de analítica. Solo guardamos en tu navegador lo imprescindible para que la tienda funcione.">
+  <h2>Qué guardamos y para qué</h2>
+  <p>La web usa el almacenamiento local de tu navegador (parecido a una cookie) para lo siguiente:</p>
+  <table>
+    <thead><tr><th>Nombre</th><th>Para qué sirve</th><th>Duración</th></tr></thead>
+    <tbody>
+      <tr><td>iso_cart</td><td>Recordar las prendas de tu carrito.</td><td>Hasta que compres o lo vacíes.</td></tr>
+      <tr><td>iso_customer</td><td>Recordar tus datos de envío para no volver a escribirlos en el siguiente pedido. Solo se guarda en tu dispositivo.</td><td>Hasta que borres los datos del navegador.</td></tr>
+      <tr><td>iso_vip</td><td>Recordar tu enlace personal de la lista prioritaria para enseñarte tu precio.</td><td>Hasta que borres los datos del navegador.</td></tr>
+      <tr><td>iso-preview</td><td>Vista previa interna de la web (solo si entras con un enlace de prueba).</td><td>Hasta que salgas del modo prueba.</td></tr>
+    </tbody>
+  </table>
+  <p>Si pagas con tarjeta, Apple Pay o Google Pay, <b>Stripe</b> puede usar sus propias cookies técnicas para procesar el pago y prevenir el fraude.</p>
+  <p>Todo esto es <b>técnico y necesario</b> para darte el servicio que pides (comprar, mantener tu carrito, pagar), así que, según el artículo 22.2 de la LSSI, no necesita tu consentimiento. Por eso no te mostramos un aviso de cookies.</p>
+
+  <h2>Lo que no usamos</h2>
+  <p>No usamos Google Analytics, píxeles de redes sociales (Meta, TikTok…), cookies de publicidad ni ninguna otra herramienta que siga lo que haces en la web o fuera de ella. Si algún día las añadimos, te pediremos permiso antes con un aviso y actualizaremos esta página.</p>
+
+  <h2>Cómo borrarlo</h2>
+  <p>Puedes borrar todo lo guardado desde la configuración de tu navegador (en "Privacidad" o "Datos de sitios web"). Si lo haces, se vaciará tu carrito.</p>
+
+  <h2>Contacto</h2>
+  <p>Para cualquier duda: <a href={`mailto:${S.email}`}>{S.email}</a>.</p>
+</LegalPage>
