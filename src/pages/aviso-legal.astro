@@ -8,7 +8,7 @@ import { SELLER as S } from "../data/legal";
   <p>En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI), estos son los datos del titular de la web:</p>
   <div class="legal-card">
     <p><b>Titular:</b> {S.name}</p>
-    <p><b>NIF:</b> {S.nif}</p>
+    {S.nif && <p><b>CIF:</b> {S.nif}</p>}
     <p><b>Domicilio:</b> {S.address}</p>
     <p><b>Correo electrónico:</b> <a href={`mailto:${S.email}`}>{S.email}</a></p>
     <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>

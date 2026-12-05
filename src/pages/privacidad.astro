@@ -7,7 +7,7 @@ import { SELLER as S } from "../data/legal";
   <h2>Responsable del tratamiento</h2>
   <div class="legal-card">
     <p><b>Responsable:</b> {S.name}</p>
-    <p><b>NIF:</b> {S.nif}</p>
+    {S.nif && <p><b>CIF:</b> {S.nif}</p>}
     <p><b>Domicilio:</b> {S.address}</p>
     <p><b>Contacto:</b> <a href={`mailto:${S.email}`}>{S.email}</a></p>
   </div>

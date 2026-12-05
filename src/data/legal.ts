@@ -1,7 +1,8 @@
 // Datos del vendedor para las páginas legales (aviso legal, privacidad, condiciones, cookies)
 export const SELLER = {
-  name: "Rafael Basanta González",
-  nif: "72184806L",
+  name: "Isowear S.L.",
+  // CIF de la sociedad (B…). Mientras esté vacío no se muestra. La LSSI pide NIF/CIF y los datos del Registro Mercantil.
+  nif: "",
   // Falta la dirección postal completa (calle, número, CP). La LSSI pide el domicilio del titular.
   address: "Santander (Cantabria), España",
   email: "rafabasanta@hotmail.com",
