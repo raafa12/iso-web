@@ -8,6 +8,8 @@
 //   EMAIL_SECRET  -> (opcional) firma de los enlaces de baja; por defecto SUPABASE_SERVICE_KEY
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+// Títulos y botones en imagen: así se ven con la fuente de la web también en Gmail y Outlook
+import { EMAIL_IMAGES } from './email-images.js';
 
 export const SITE = 'https://isowear.es';
 export const WHATSAPP = '34690342138';
@@ -68,13 +70,33 @@ export const F = {
   display: "'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif",
   body: "Barlow,'Helvetica Neue',Helvetica,Arial,sans-serif",
 };
-const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,900;1,700;1,900&family=Barlow:wght@400;500;600;700&display=swap';
+// Fuentes servidas desde isowear.es (las mismas archivos que usa la web)
+const FONT_FACES = [
+  ['Barlow Condensed', 900, 'italic', 'barlow-condensed-latin-900-italic'],
+  ['Barlow Condensed', 700, 'italic', 'barlow-condensed-latin-700-italic'],
+  ['Barlow Condensed', 900, 'normal', 'barlow-condensed-latin-900-normal'],
+  ['Barlow Condensed', 700, 'normal', 'barlow-condensed-latin-700-normal'],
+  ['Barlow', 400, 'normal', 'barlow-latin-400-normal'],
+  ['Barlow', 500, 'normal', 'barlow-latin-500-normal'],
+  ['Barlow', 600, 'normal', 'barlow-latin-600-normal'],
+  ['Barlow', 700, 'normal', 'barlow-latin-700-normal'],
+].map(([fam, w, st, file]) => `@font-face{font-family:'${fam}';font-weight:${w};font-style:${st};src:url('${SITE}/fonts/${file}.woff2') format('woff2');}`).join('');
+
+const imgTag = (m, alt, extra = '') =>
+  `<img src="${SITE}${m.src}" width="${m.w}" height="${m.h}" alt="${esc(alt)}" style="display:block;border:0;width:${m.w}px;max-width:100%;height:auto;${extra}">`;
 
 export const p = (html, extra = '') =>
   `<p style="margin:0 0 16px;font-family:${F.body};font-size:16px;line-height:1.55;color:${C.soft};${extra}">${html}</p>`;
 export const b = (html) => `<b style="color:${C.text};">${html}</b>`;
 
 export function button(label, href) {
+  const im = EMAIL_IMAGES.buttons[label];
+  if (im) {
+    // si el correo no carga imágenes se ve el texto del botón sobre el azul
+    return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 8px;"><tr>
+<td style="background:${C.accent};"><a href="${href}" style="display:block;font-family:${F.display};font-size:15px;font-weight:900;font-style:italic;letter-spacing:2px;text-transform:uppercase;color:${C.bg};text-decoration:none;">${imgTag(im, `${label} →`)}</a></td>
+</tr></table>`;
+  }
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 8px;"><tr>
 <td style="background:${C.accent};"><a href="${href}" style="display:inline-block;padding:16px 30px;font-family:${F.display};font-size:15px;font-weight:900;font-style:italic;letter-spacing:2px;text-transform:uppercase;color:${C.bg};text-decoration:none;">${label} &rarr;</a></td>
 </tr></table>`;
@@ -101,8 +123,7 @@ export function layout({ subject, preheader = '', kicker = '', title = '', body 
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
-<link href="${FONTS_URL}" rel="stylesheet">
-<style>@import url('${FONTS_URL}');</style>
+<style>${FONT_FACES}</style>
 <title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:${C.bg};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
@@ -111,7 +132,8 @@ export function layout({ subject, preheader = '', kicker = '', title = '', body 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
   <tr><td style="padding:0 0 32px;"><a href="${SITE}"><img src="${SITE}/email/iso-logo-email.png" width="147" alt="ISO" style="display:block;border:0;width:147px;height:auto;margin-left:-13px;"></a></td></tr>
   ${kicker ? `<tr><td style="font-family:${F.body};font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${C.accent};font-weight:bold;padding:0 0 12px;">&#9679; ${kicker}</td></tr>` : ''}
-  ${title ? `<tr><td style="font-family:${F.display};font-size:56px;line-height:0.9;font-weight:900;font-style:italic;text-transform:uppercase;color:${C.text};letter-spacing:-0.5px;padding:0 0 22px;">${title}</td></tr>` : ''}
+  ${title && EMAIL_IMAGES.titles[title] ? `<tr><td style="padding:0 0 22px;font-family:${F.display};font-size:56px;font-weight:900;font-style:italic;text-transform:uppercase;color:${C.text};">${imgTag(EMAIL_IMAGES.titles[title], title)}</td></tr>` : ''}
+  ${title && !EMAIL_IMAGES.titles[title] ? `<tr><td style="font-family:${F.display};font-size:56px;line-height:0.9;font-weight:900;font-style:italic;text-transform:uppercase;color:${C.text};letter-spacing:-0.5px;padding:0 0 22px;">${title}</td></tr>` : ''}
   <tr><td style="padding:0 0 12px;">${body}</td></tr>
   <tr><td style="border-top:1px solid ${C.line};padding:20px 0 0;font-family:${F.body};font-size:12px;line-height:1.6;color:${C.dim};">
     ${footer || 'ISO · Basketball clothing brand · Diseñado en Santander'}

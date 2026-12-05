@@ -41,7 +41,7 @@ export function renderEmail(email, vip = null) {
     body:
       (vip
         ? p(`Eres de la lista. Con este enlace tienes ${b('−20% en todo el drop')} hasta mañana a las 20:00:`) +
-          p(`Camisetas <s style="color:#7a766f;">24,99 €</s> ${b('19,99 €')} · Sudadera <s style="color:#7a766f;">39,99 €</s> ${b('31,99 €')}`) +
+          p(`Camisetas <s style="color:#7a766f;">24,99&nbsp;€</s> ${b('19,99&nbsp;€')}<br>Sudadera <s style="color:#7a766f;">39,99&nbsp;€</s> ${b('31,99&nbsp;€')}`) +
           p(`El enlace es tuyo. No lo compartas.`, 'font-size:13px;')
         : p(`Ya puedes comprar el primer drop de ISO: ${b('4 modelos')}, ${b('unidades limitadas')}. Cuando se acaben, no vuelven.`)) +
       dropImage(link) +
