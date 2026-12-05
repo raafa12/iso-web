@@ -11,7 +11,7 @@ const ship = (PRESALE.shippingCents / 100).toLocaleString("es-ES", { minimumFrac
   <div class="legal-card">
     <p><b>Vendedor:</b> {S.name}{S.nif && ` · CIF ${S.nif}`}</p>
     <p><b>Domicilio:</b> {S.address}</p>
-    <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href={`mailto:${S.email}`}>{S.email}</a></p>
+    <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
   </div>
   <p>Estas condiciones se aplican a todas las compras hechas en {S.web} por consumidores. Al hacer un pedido confirmas que las has leído y que las aceptas. El idioma del contrato es el español.</p>
 

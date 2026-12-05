@@ -5,7 +5,7 @@ export const SELLER = {
   nif: "",
   // Falta la dirección postal completa (calle, número, CP). La LSSI pide el domicilio del titular.
   address: "Santander (Cantabria), España",
-  email: "rafabasanta@hotmail.com",
+  email: "hola@isowear.es",
   supportEmail: "hola@isowear.es",
   whatsapp: "https://wa.me/34690342138",
   brand: "ISO",

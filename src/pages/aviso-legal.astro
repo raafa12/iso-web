@@ -10,7 +10,6 @@ import { SELLER as S } from "../data/legal";
     <p><b>Titular:</b> {S.name}</p>
     {S.nif && <p><b>CIF:</b> {S.nif}</p>}
     <p><b>Domicilio:</b> {S.address}</p>
-    <p><b>Correo electrónico:</b> <a href={`mailto:${S.email}`}>{S.email}</a></p>
     <p><b>Atención al cliente:</b> <a href={`mailto:${S.supportEmail}`}>{S.supportEmail}</a> · <a href={S.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
     <p><b>Web:</b> {S.web}</p>
     <p><b>Actividad:</b> venta online de ropa bajo la marca {S.brand}.</p>
