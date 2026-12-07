@@ -14,7 +14,7 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
   const open = fmt(PRESALE_OPEN);
   const presaleSoon = now < Date.parse(PRESALE_OPEN);
   const presaleOpen = !presaleSoon && now < Date.parse(PRESALE_CLOSE);
-  const link = `${SITE}/preventa?utm_source=email&utm_medium=bienvenida`;
+  const link = `${SITE}/drop001?utm_source=email&utm_medium=bienvenida`;
   // Antes de abrir, el botón lleva a la cuenta atrás (que el día 14 se convierte en la preventa)
   const countdown = `${SITE}/cuenta-atras?utm_source=email&utm_medium=bienvenida`;
 

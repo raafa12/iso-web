@@ -217,7 +217,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const preview = usePreview();
   const photos = usePhotos(item?.id);
 
-  // Enlace compartido (/p/<id> → /preventa?p=<id>): abre esa prenda directamente
+  // Enlace compartido (/p/<id> → /drop001?p=<id>): abre esa prenda directamente
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("p");
     const i = id ? items.findIndex((it) => it.id === id) : -1;

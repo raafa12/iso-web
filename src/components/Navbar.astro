@@ -11,7 +11,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
 ---
 
 {bar && (
-  <a href="/preventa" class={`topbar${bar === "always" ? " is-on" : ""}`} data-topbar={bar} aria-label="Novedades de ISO">
+  <a href="/drop001" class={`topbar${bar === "always" ? " is-on" : ""}`} data-topbar={bar} aria-label="Novedades de ISO">
     {[[barItems, "only-reveal"], [teaserItems, "only-teaser"]].map(([items, cls]) => (
       <span class={`tb-track ${cls}`} aria-hidden="true">
         {[0, 1].map(() => (
@@ -35,7 +35,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
   </a>
 
   <div class="nav-right">
-    <a href="/preventa" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span class="only-reveal">Drop 001</span><span class="only-teaser">Próximamente</span></a>
+    <a href="/drop001" class="nav-link"><span class="nav-dot" aria-hidden="true"></span><span class="only-reveal">Drop 001</span><span class="only-teaser">Próximamente</span></a>
     <a href="/collection" class="btn-nav"><span class="hide-sm">Ver </span>colección<span class="hide-sm"> →</span></a>
 
     <button type="button" class="cart-btn" data-cart-open aria-label="Abrir carrito">

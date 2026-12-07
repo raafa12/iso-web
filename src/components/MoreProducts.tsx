@@ -41,7 +41,7 @@ export default function MoreProducts({
   const local = here === "collection" ? classics : drop;
   const other = here === "collection" ? drop : classics;
   const mine = local.filter((p) => p.id !== currentId).map((p) => ({ ...p, href: null as string | null }));
-  const theirs = (here === "collection" && teaserNow() ? [] : other).map((p) => ({ ...p, href: `/${here === "collection" ? "preventa" : "collection"}?p=${p.id}` }));
+  const theirs = (here === "collection" && teaserNow() ? [] : other).map((p) => ({ ...p, href: `/${here === "collection" ? "drop001" : "collection"}?p=${p.id}` }));
   // Con los clásicos fuera de venta: en la colección el drop va primero y en la preventa no se enseñan los clásicos
   const list = CLASSICS_ON_SALE ? [...mine, ...theirs] : here === "collection" ? [...theirs, ...mine] : mine;
   return (

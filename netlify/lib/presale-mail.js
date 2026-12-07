@@ -19,7 +19,7 @@ export async function vipLink(email) {
   if (!c.vip_secret) return null;
   const em = email.trim().toLowerCase();
   const t = createHmac('sha256', c.vip_secret).update(em).digest('hex').slice(0, 32);
-  return `${SITE}/preventa?vip=${Buffer.from(em).toString('base64url')}.${t}&utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
+  return `${SITE}/drop001?vip=${Buffer.from(em).toString('base64url')}.${t}&utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
 }
 
 // Mantener igual que PRESALE en src/data/isolation-drop.ts
@@ -30,7 +30,7 @@ export const PRESALE_CLOSE = process.env.PRESALE_CLOSE || '2027-12-31T23:59:59+0
 const SUBJECT = 'Isolation ya está disponible';
 
 export function renderEmail(email, vip = null) {
-  const link = vip || `${SITE}/preventa?utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
+  const link = vip || `${SITE}/drop001?utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
   const html = layout({
     subject: SUBJECT,
     preheader: '4 modelos · unidades limitadas',

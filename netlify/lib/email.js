@@ -107,7 +107,7 @@ export function box(html) {
 <tr><td style="padding:20px 22px;font-family:${F.body};font-size:15px;line-height:1.55;color:${C.soft};">${html}</td></tr></table>`;
 }
 
-export const dropImage = (href = `${SITE}/preventa`) =>
+export const dropImage = (href = `${SITE}/drop001`) =>
   `<a href="${href}"><img src="${SITE}/email/isolation-drop.jpg" width="600" alt="Isolate Yourself, Not Like Them, Drip Hoodie e If You Miss Her" style="display:block;border:0;width:100%;max-width:600px;height:auto;margin:8px 0 28px;"></a>`;
 
 /**

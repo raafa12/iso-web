@@ -1,6 +1,6 @@
 ---
 // Solo la cuenta atrás del Drop 001. Cuando llega la hora de apertura,
-// la página se convierte sola en la preventa (/preventa).
+// la página se convierte sola en la preventa (/drop001).
 // Prueba: /cuenta-atras?t=15  → cuenta atrás de 15 segundos (sin redirigir de verdad con ?t, para ver la animación final)
 import Layout from '../layouts/Layout.astro';
 import { PRESALE } from '../data/isolation-drop';
@@ -12,7 +12,7 @@ import { PRESALE } from '../data/isolation-drop';
 >
   <script is:inline define:vars={{ open: PRESALE.open }}>
     // Si ya ha abierto, directo a la preventa (antes de pintar nada)
-    if (!/[?&]t=/.test(location.search) && Date.now() >= Date.parse(open)) location.replace('/preventa' + location.search);
+    if (!/[?&]t=/.test(location.search) && Date.now() >= Date.parse(open)) location.replace('/drop001' + location.search);
   </script>
 
   <main class="ca" data-open={PRESALE.open}>
@@ -237,7 +237,7 @@ import { PRESALE } from '../data/isolation-drop';
       done = true;
       root.classList.add('go');
       // Hora cero: se convierte en la preventa
-      setTimeout(() => { if (!(test > 0)) location.replace('/preventa'); }, 1100);
+      setTimeout(() => { if (!(test > 0)) location.replace('/drop001'); }, 1100);
     }
   }
   tick(true);

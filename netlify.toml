@@ -6,6 +6,20 @@
 [functions]
   node_bundler = "esbuild"
 
+# La página del drop se llama /drop001. Los enlaces antiguos (/preventa, también los de los correos
+# con ?vip=… de la lista prioritaria) siguen funcionando: redirigen con los mismos parámetros.
+[[redirects]]
+  from = "/preventa"
+  to = "/drop001"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/preventa/"
+  to = "/drop001"
+  status = 301
+  force = true
+
 # Enlace corto para enseñar la web destapada con las fotos nuevas (socios, pruebas).
 # Los chats a veces cortan el ?reveal&fotos; así no hay nada que cortar.
 # Va a /drop, que tiene la vista previa del drop para WhatsApp y redirige a la web destapada.
