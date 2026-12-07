@@ -61,6 +61,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const open = Date.parse(opensAt);
   const close = Date.parse(closesAt);
   const [phase, setPhase] = useState<Phase>("soon");
+  // Desde el desvelado (martes 8, 22:00) las prendas se ven con fotos y precios, aunque no se puedan comprar hasta que abra
+  const [revealed, setRevealed] = useState(false);
   const [current, setCurrent] = useState<number | null>(null);
   const [side, setSide] = useState<"front" | "back">("back");
   const [size, setSize] = useState<string | null>(null);
@@ -103,6 +105,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     const qs = new URLSearchParams(location.search);
     const isDemo = qs.has("demo");
     setDemo(isDemo);
+    setRevealed(!document.documentElement.classList.contains("teaser"));
     // simulación: ?demo → quedan 5 de cada; ?demo=8 → quedan 8 (para ver los avisos de unidades)
     const n = parseInt(qs.get("demo") ?? "", 10);
     // con ?lista (los de la lista prioritaria entran los primeros) están todas las unidades
@@ -314,7 +317,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   })();
 
   // Antes de que abra, los diseños se ven difuminados
-  const veiled = phase === "soon" && !demo && !preview;
+  const veiled = phase === "soon" && !demo && !preview && !revealed;
 
   return (
     <>
