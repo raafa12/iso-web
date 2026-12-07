@@ -15,8 +15,6 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
   const presaleSoon = now < Date.parse(PRESALE_OPEN);
   const presaleOpen = !presaleSoon && now < Date.parse(PRESALE_CLOSE);
   const link = `${SITE}/drop001?utm_source=email&utm_medium=bienvenida`;
-  // Antes de abrir, el botón lleva a la cuenta atrás (que el día 14 se convierte en la preventa)
-  const countdown = `${SITE}/cuenta-atras?utm_source=email&utm_medium=bienvenida`;
 
   let subject, kicker, title, body, text;
   let unsub = email;
@@ -54,9 +52,9 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
     body =
       p(`${hi ? `${hi}te` : 'Te'} guardamos el sitio para la ${b(prod)}.`) +
       p(`El ${b(open)} te llega tu enlace personal con ${b('precio especial')} las primeras 24 h, antes que a nadie. Unidades limitadas: entra pronto.`) +
-      button('Ver la cuenta atrás', countdown) +
+      button('Ver el drop', link) +
       p(b('Call for an ISO.'), 'margin-top:24px;');
-    text = `Tienes buen ojo.\nTe guardamos el sitio para la ${productName}.\nEl ${open} te llega tu enlace personal con precio especial las primeras 24 h, antes que a nadie. Unidades limitadas.\n\n${countdown}\n\nCall for an ISO.`;
+    text = `Tienes buen ojo.\nTe guardamos el sitio para la ${productName}.\nEl ${open} te llega tu enlace personal con precio especial las primeras 24 h, antes que a nadie. Unidades limitadas.\n\n${link}\n\nCall for an ISO.`;
   } else if (source.startsWith('preventa')) {
     // Antes de abrir no se enseñan los diseños (en la web también están tapados)
     subject = 'Estás dentro 🏀';
@@ -65,9 +63,9 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
     body =
       p(`${hi ? `${hi}tienes` : 'Tienes'} ${b('prioridad')}. El ${b(open)} te llega tu enlace personal con ${b('precio especial')} las primeras 24 h, antes que a nadie.`) +
       p(`4 modelos. Unidades limitadas.`) +
-      button('Ver la cuenta atrás', countdown) +
+      button('Ver el drop', link) +
       p(b('Call for an ISO.'), 'margin-top:24px;');
-    text = `Estás dentro.\nTienes prioridad: el ${open} te llega tu enlace personal con precio especial las primeras 24 h, antes que a nadie.\n4 modelos. Unidades limitadas.\n\n${countdown}\n\nCall for an ISO.`;
+    text = `Estás dentro.\nTienes prioridad: el ${open} te llega tu enlace personal con precio especial las primeras 24 h, antes que a nadie.\n4 modelos. Unidades limitadas.\n\n${link}\n\nCall for an ISO.`;
   } else {
     subject = 'Estás dentro · Acceso prioritario ISO';
     kicker = 'Acceso prioritario';
@@ -80,7 +78,7 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
     body =
       p(`${hi ? `${hi}gracias` : 'Gracias'} por apuntarte. Te escribimos ${b('antes que a nadie')} cada vez que saquemos algo nuevo: drops y eventos.`) +
       drop +
-      (presaleOpen ? dropImage(link) + button('Ver el drop', link) : presaleSoon ? button('Ver la cuenta atrás', countdown) : button('Ver la web', SITE));
+      (presaleOpen ? dropImage(link) + button('Ver el drop', link) : presaleSoon ? button('Ver el drop', link) : button('Ver la web', SITE));
     text = `Estás dentro.\nTe escribimos antes que a nadie cuando saquemos algo nuevo.\n\n${link}`;
   }
 
