@@ -18,7 +18,7 @@ const teaserItems = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atentos
           <span class="tb-run">
             {[...(items as string[]), ...(items as string[]), ...(items as string[])].map((t) => (
               <>
-                <span>{t}</span>
+                <span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Disponible 14.12</span><span class="only-open">Ya disponible</span>'} /> : t}</span>
                 <svg class="tb-ball" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
               </>
             ))}

@@ -119,7 +119,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       <div class="pv-ticker-track">
         {[0, 1].map(() => (
           <span class="pv-ticker-set">
-            {ticker.map((t) => (<><span>{t}</span><img src="/hero/iso-ball.webp" alt="" width="632" height="369" /></>))}
+            {ticker.map((t) => (<><span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Disponible 14.12</span><span class="only-open">Ya disponible</span>'} /> : t}</span><img src="/hero/iso-ball.webp" alt="" width="632" height="369" /></>))}
           </span>
         ))}
       </div>
@@ -271,7 +271,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       let target = open;
       if (now >= open && now < close) {
         // Abierto: sin cuenta atrás, solo el aviso
-        label.textContent = 'Ya disponible · unidades limitadas';
+        label.textContent = 'Ya disponible';
         clock.classList.add('is-open');
         root.querySelector('[data-when]')?.remove();
         root.querySelector('[data-hero-form]')?.remove();

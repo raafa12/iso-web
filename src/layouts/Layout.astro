@@ -72,7 +72,7 @@ import "@fontsource/barlow/latin-600.css";
          ?teaser fuerza el modo incógnita; ?reveal enseña la web destapada. -->
     <!-- Modo prueba: ?fotos lo activa en este navegador (se recuerda), ?fotos=off lo quita.
          Solo enseña las fotos nuevas en las fichas; NO destapa el drop (para eso, ?reveal). -->
-    <script is:inline define:vars={{ reveal: PRESALE.reveal, forceReveal, forcePreview }}>
+    <script is:inline define:vars={{ reveal: PRESALE.reveal, openAt: PRESALE.open, forceReveal, forcePreview }}>
       var q = location.search, pv = false;
       if (forceReveal && !/[?&]teaser\b/.test(q)) q += "&reveal";
       try {
@@ -81,6 +81,8 @@ import "@fontsource/barlow/latin-600.css";
         pv = localStorage.getItem("iso-preview") === "1";
       } catch (e) {}
       if (pv || forcePreview) document.documentElement.classList.add("preview"); // en el enlace para compartir no se queda guardado
+      // drop abierto (o ?demo / ?abierta): "Disponible 14.12" pasa a "Ya disponible"
+      if (Date.now() >= Date.parse(openAt) || /[?&](demo|abierta)\b/.test(q)) document.documentElement.classList.add("drop-open");
       if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
     </script>
     <script is:inline>
@@ -219,6 +221,8 @@ import "@fontsource/barlow/latin-600.css";
   /* Modo incógnita (ver el script del head) */
   html.teaser .only-reveal { display: none !important; }
   html:not(.teaser) .only-teaser { display: none !important; }
+  html.drop-open .only-pre { display: none !important; }
+  html:not(.drop-open) .only-open { display: none !important; }
 
   /* Aviso del modo prueba (?fotos) */
   .pv-badge { display: none; }
