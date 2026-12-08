@@ -97,7 +97,11 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
             <i class="pv-colon" aria-hidden="true">:</i>
             <span class="pv-sec"><b data-s>--</b>seg</span>
           </div>
+          <p class="pv-when" data-when>Lunes 14 dic · 20:00</p>
         </div>
+
+        <!-- Lleva al formulario de la lista prioritaria (cuando abre, a las prendas) -->
+        <a class="pv-cta" href="#prendas" data-cta>Apuntarme a la lista prioritaria <span aria-hidden="true">↓</span></a>
 
         <ul class="pv-facts">
           <li><b>Unidades limitadas</b><span>4 modelos</span></li>
@@ -118,7 +122,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     </div>
 
     <!-- ============ LAS PIEZAS ============ -->
-    <section class="pv-list" aria-label="Prendas del drop">
+    <section class="pv-list" id="prendas" aria-label="Prendas del drop">
       <PresaleReact client:load items={items} opensAt={PRESALE.open} closesAt={PRESALE.close} bizumPhone={PRESALE.bizumPhone} shippingCents={PRESALE.shippingCents} unitsPerItem={PRESALE.unitsPerItem} />
     </section>
 
@@ -265,10 +269,14 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         // Abierto: sin cuenta atrás, solo el aviso
         label.textContent = 'Ya disponible · unidades limitadas';
         clock.classList.add('is-open');
+        root.querySelector('[data-when]')?.remove();
+        const cta = root.querySelector<HTMLElement>('[data-cta]');
+        if (cta) cta.firstChild!.textContent = 'Ver las prendas ';
         clock.querySelector('.pv-clock-nums')?.remove();
         return;
       } else if (now >= close) {
         label.textContent = 'El drop ha terminado';
+        root.querySelector('[data-when]')?.remove();
         clock.querySelector('.pv-clock-nums')?.remove();
         return;
       }
@@ -600,6 +608,37 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
   .pv-facts span { font-size: 0.85rem; color: var(--white-dim); }
 
+  /* Fecha bajo la cuenta atrás y botón a la lista */
+  .pv-when {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pv-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.8rem;
+    padding: 1rem 1.5rem 0.95rem;
+    background: var(--accent);
+    color: #071820;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .pv-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(126, 200, 227, 0.25); }
+  .pv-cta span { font-style: normal; }
+  #prendas { scroll-margin-top: calc(var(--nav-h, 72px) + var(--bar, 0px) + 12px); }
+
   .pv-list {
     max-width: var(--max-w);
     margin: 0 auto;
@@ -622,8 +661,10 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
 
   @media (max-width: 760px) {
-    .pv-facts { grid-template-columns: 1fr; }
-    .pv-facts li { padding: 0.9rem 0; border-bottom: 1px solid rgba(242, 237, 229, 0.08); }
+    /* móvil: los dos datos en una fila para que el formulario quede más arriba */
+    .pv-facts { margin-top: 2rem; }
+    .pv-facts li { padding: 0.9rem 0.6rem 0 0; }
+    .pv-cta { display: flex; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pv-dot { animation: none; }
