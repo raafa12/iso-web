@@ -40,7 +40,8 @@ const LAST_STOCK = 5; // "Últimas N" con un punto que parpadea
 // Texto y clase del aviso de unidades (tarjeta y ficha)
 function stockLabel(left: number | null, veiled = false): { text: string; cls: string } {
   if (left === 0) return { text: "Agotado", cls: " out" };
-  if (veiled || left == null || left > LOW_STOCK) return { text: "Unidades limitadas", cls: "" };
+  if (veiled) return { text: "Disponible 14.12", cls: "" };
+  if (left == null || left > LOW_STOCK) return { text: "Unidades limitadas", cls: "" };
   if (left <= LAST_STOCK) return { text: `Últimas ${left}`, cls: " low last" };
   return { text: `Quedan ${left}`, cls: " low" };
 }

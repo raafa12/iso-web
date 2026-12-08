@@ -682,7 +682,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     position: relative;
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: clamp(3rem, 9vh, 6rem) var(--pad) clamp(2.5rem, 6vh, 4rem);
+    padding: clamp(2rem, 5vh, 3.5rem) var(--pad) clamp(2.5rem, 6vh, 4rem);
   }
   .pv-hero { --mx: 50%; --my: 50%; isolation: isolate; }
   .pv-court { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
@@ -897,7 +897,9 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-facts li:nth-child(1) { animation-delay: 1.15s; }
   .pv-facts li:nth-child(2) { animation-delay: 1.28s; }
   /* Al bajar: el contenido del hero se queda atrás y la pista se acerca (--p lo pone scrollFx) */
-  .pv-hero-inner { transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); opacity: calc(1 - max(0, var(--p, 0) - 0.4) * 1.8); } /* se desvanece más tarde: el formulario de la lista está aquí */
+  .pv-hero-inner { transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); }
+  /* se desvanecen título y reloj; el formulario de la lista se queda siempre visible */
+  .pv-hero-inner > .pv-eyebrow, .pv-hero-inner > .pv-title, .pv-hero-inner > .pv-def { opacity: calc(1 - var(--p, 0) * 1.4); }
   .pv-court { transform: scale(calc(1 + var(--p, 0) * 0.15)); transform-origin: 50% 100%; }
   /* Reloj: cada cifra entra desde arriba al cambiar */
   .pv-clock-nums b { display: inline-block; }
@@ -997,4 +999,12 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-soon-form { margin-top: 1.75rem; max-width: 30rem; animation: pv-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both; }
   .pv-soon-ig { margin-top: 1.25rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light); }
   .pv-soon-ig a { color: var(--accent); }
+  /* móvil: cabecera más compacta (formulario en la primera pantalla) y menos hueco tras las prendas */
+  @media (max-width: 760px) {
+    .pv-hero-inner { padding-top: 1.4rem; }
+    .pv-def { margin-top: 1rem; }
+    .pv-clock { margin-top: 1.5rem; }
+    .pv-list { padding-bottom: 1.5rem; }
+    .pv-play { padding-top: 2.5rem; }
+  }
 </style>
