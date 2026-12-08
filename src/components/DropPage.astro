@@ -100,16 +100,17 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
           <p class="pv-when" data-when>Lunes 14 dic · 20:00</p>
         </div>
 
+        <ul class="pv-facts">
+          <li><b>Unidades limitadas</b><span>4 modelos</span></li>
+          <li><b>Envío gratis</b><span>En Santander</span></li>
+        </ul>
+
         <!-- Lista prioritaria aquí mismo (antes de abrir); cuando abre, botón a las prendas -->
         <div class="pv-hero-form" data-hero-form>
           <NotifyForm client:load featured label="Apuntarme" />
         </div>
         <a class="pv-cta" href="#prendas" data-cta hidden>Ver las prendas <span aria-hidden="true">↓</span></a>
 
-        <ul class="pv-facts">
-          <li><b>Unidades limitadas</b><span>4 modelos</span></li>
-          <li><b>Envío gratis</b><span>En Santander</span></li>
-        </ul>
       </div>
     </section>
 
@@ -590,17 +591,22 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-facts {
     list-style: none;
     padding: 0;
-    margin: 2.6rem 0 0;
+    margin: 1.6rem 0 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
     max-width: 640px;
-    border-top: 1px solid rgba(242, 237, 229, 0.12);
   }
   .pv-facts li {
-    padding: 1.1rem 1rem 0 0;
+    padding: 0.85rem 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
+    border: 1px solid rgba(242, 237, 229, 0.16);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    background: rgba(242, 237, 229, 0.04);
+    backdrop-filter: blur(6px);
   }
   .pv-facts b {
     font-family: var(--font-display);
@@ -641,7 +647,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(126, 200, 227, 0.25); }
   .pv-cta span { font-style: normal; }
   .pv-cta[hidden] { display: none !important; }
-  .pv-hero-form { margin-top: 1.8rem; max-width: 640px; }
+  .pv-hero-form { margin-top: 1.2rem; max-width: 640px; }
   .pv-hero-form :global(.ps-notify) { margin: 0; backdrop-filter: blur(6px); }
   #prendas { scroll-margin-top: calc(var(--nav-h, 72px) + var(--bar, 0px) + 12px); }
 
@@ -668,8 +674,9 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
 
   @media (max-width: 760px) {
     /* móvil: los dos datos en una fila para que el formulario quede más arriba */
-    .pv-facts { margin-top: 2rem; }
-    .pv-facts li { padding: 0.9rem 0.6rem 0 0; }
+    .pv-facts { margin-top: 1.3rem; gap: 0.5rem; }
+    .pv-facts li { padding: 0.7rem 0.75rem; }
+    .pv-facts b { font-size: 1.05rem; }
     .pv-cta { display: flex; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {
