@@ -100,8 +100,11 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
           <p class="pv-when" data-when>Lunes 14 dic · 20:00</p>
         </div>
 
-        <!-- Lleva al formulario de la lista prioritaria (cuando abre, a las prendas) -->
-        <a class="pv-cta" href="#prendas" data-cta>Apuntarme a la lista prioritaria <span aria-hidden="true">↓</span></a>
+        <!-- Lista prioritaria aquí mismo (antes de abrir); cuando abre, botón a las prendas -->
+        <div class="pv-hero-form" data-hero-form>
+          <NotifyForm client:load featured label="Apuntarme" />
+        </div>
+        <a class="pv-cta" href="#prendas" data-cta hidden>Ver las prendas <span aria-hidden="true">↓</span></a>
 
         <ul class="pv-facts">
           <li><b>Unidades limitadas</b><span>4 modelos</span></li>
@@ -270,8 +273,8 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         label.textContent = 'Ya disponible · unidades limitadas';
         clock.classList.add('is-open');
         root.querySelector('[data-when]')?.remove();
-        const cta = root.querySelector<HTMLElement>('[data-cta]');
-        if (cta) cta.firstChild!.textContent = 'Ver las prendas ';
+        root.querySelector('[data-hero-form]')?.remove();
+        root.querySelector<HTMLElement>('[data-cta]')?.removeAttribute('hidden');
         clock.querySelector('.pv-clock-nums')?.remove();
         return;
       } else if (now >= close) {
@@ -637,6 +640,9 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   }
   .pv-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(126, 200, 227, 0.25); }
   .pv-cta span { font-style: normal; }
+  .pv-cta[hidden] { display: none !important; }
+  .pv-hero-form { margin-top: 1.8rem; max-width: 640px; }
+  .pv-hero-form :global(.ps-notify) { margin: 0; backdrop-filter: blur(6px); }
   #prendas { scroll-margin-top: calc(var(--nav-h, 72px) + var(--bar, 0px) + 12px); }
 
   .pv-list {
@@ -890,7 +896,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-facts li:nth-child(1) { animation-delay: 1.15s; }
   .pv-facts li:nth-child(2) { animation-delay: 1.28s; }
   /* Al bajar: el contenido del hero se queda atrás y la pista se acerca (--p lo pone scrollFx) */
-  .pv-hero-inner { transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); opacity: calc(1 - var(--p, 0) * 1.25); }
+  .pv-hero-inner { transform: translate3d(0, calc(var(--p, 0) * 16vh), 0); opacity: calc(1 - max(0, var(--p, 0) - 0.4) * 1.8); } /* se desvanece más tarde: el formulario de la lista está aquí */
   .pv-court { transform: scale(calc(1 + var(--p, 0) * 0.15)); transform-origin: 50% 100%; }
   /* Reloj: cada cifra entra desde arriba al cambiar */
   .pv-clock-nums b { display: inline-block; }

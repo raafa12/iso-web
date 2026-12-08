@@ -318,7 +318,6 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
 
   return (
     <>
-      {phase === "soon" && <NotifyForm featured label="Apuntarme" />}
       {demo && <p className="ps-demo">Vista de prueba: drop abierto y unidades simuladas{vip ? ", con los precios de la lista prioritaria" : ""}. Los pedidos del carrito no se guardan.</p>}
       {vip && phase === "open" && (
         <div className="ps-vip-bar">
