@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { PaymentRequest } from "@stripe/stripe-js";
 import "./cart-drawer.css";
-import { ORDER_ERRORS, SHIPPING_CENTS, isSantander } from "../lib/shop";
+import { ORDER_ERRORS, SHIPPING_CENTS, DELIVERY, isSantander } from "../lib/shop";
 
 const PK = import.meta.env.PUBLIC_STRIPE_KEY as string | undefined;
 
@@ -42,18 +42,17 @@ export default function ExpressPay({
   const sub = () => cartRef.current.reduce((s, i) => s + i.price * i.qty, 0);
   const items = () =>
     cartRef.current.map((i) => ({ label: `${i.name} · ${i.size}${i.qty > 1 ? ` x${i.qty}` : ""}`, amount: i.price * i.qty }));
-  const option = (free: boolean) => ({
-    id: free ? "gratis" : "envio",
-    label: free ? "Envío gratis en Santander" : "Envío",
-    detail: free ? "Santander" : "Península",
-    amount: free ? 0 : SHIPPING_CENTS,
-  });
+  // Santander: gratis (en mano). Fuera: a domicilio o punto de recogida InPost
+  const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Te lo llevamos en mano", amount: 0 };
+  const HOME = { id: "domicilio", label: "A domicilio", detail: "Te llega a casa", amount: DELIVERY.domicilio.cents };
+  const POINT = { id: "punto", label: "Punto de recogida InPost", detail: "Lo recoges cerca de tu casa", amount: DELIVERY.punto.cents };
+  const options = (free: boolean) => (free ? [FREE] : [HOME, POINT]);
 
   // Si cambia el carrito (talla, cantidad), se actualiza el importe del monedero
   useEffect(() => {
     if (!prRef.current || subtotal === 0) return;
     try {
-      prRef.current.update({ total: { label: "ISO", amount: subtotal + SHIPPING_CENTS }, displayItems: items(), shippingOptions: [option(false)] });
+      prRef.current.update({ total: { label: "ISO", amount: subtotal + SHIPPING_CENTS }, displayItems: items(), shippingOptions: options(false) });
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subtotal]);
@@ -79,7 +78,7 @@ export default function ExpressPay({
           requestPayerEmail: true,
           requestPayerPhone: true,
           requestShipping: true,
-          shippingOptions: [option(false)],
+          shippingOptions: options(false),
         });
         prRef.current = pr;
 
@@ -88,22 +87,32 @@ export default function ExpressPay({
         if (!can || cancelled || !box.current) return;
 
         let shipping = SHIPPING_CENTS;
+        let delivery = "domicilio";
         pr.on("shippingaddresschange", (ev) => {
           const free = isSantander(ev.shippingAddress.postalCode || "");
           shipping = free ? 0 : SHIPPING_CENTS;
+          delivery = free ? "mano" : "domicilio";
           if (ev.shippingAddress.country && ev.shippingAddress.country !== "ES") {
             ev.updateWith({ status: "invalid_shipping_address" });
             return;
           }
           ev.updateWith({
             status: "success",
-            shippingOptions: [option(free)],
+            shippingOptions: options(free),
             total: { label: "ISO", amount: sub() + shipping },
             displayItems: items(),
           });
         });
+        // Cambio entre domicilio y punto de recogida
+        pr.on("shippingoptionchange", (ev) => {
+          const o = [FREE, HOME, POINT].find((x) => x.id === ev.shippingOption.id) ?? HOME;
+          shipping = o.amount;
+          delivery = o.id;
+          ev.updateWith({ status: "success", total: { label: "ISO", amount: sub() + shipping }, displayItems: items() });
+        });
         pr.on("cancel", () => {
           shipping = SHIPPING_CENTS;
+          delivery = "domicilio";
         });
 
         pr.on("paymentmethod", async (ev) => {
@@ -116,6 +125,7 @@ export default function ExpressPay({
             address: (a?.addressLine || []).filter(Boolean).join(", "),
             city: a?.city || "",
             postal_code: (a?.postalCode || "").replace(/\s/g, ""),
+            delivery: ev.shippingOption?.id ?? delivery,
           };
           const res = await fetch("/api/pago-express", {
             method: "POST",

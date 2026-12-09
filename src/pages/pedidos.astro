@@ -236,6 +236,10 @@ import Layout from '../layouts/Layout.astro';
   const qtyOf = (o: Order) => o.items.reduce((a, i) => a + i.qty, 0);
   const isLate = (o: Order) => kind(o) === 'charge' && Date.now() - Date.parse(o.created_at) > 24 * 36e5;
   const isNew = (o: Order) => Date.parse(o.created_at) > lastSeen;
+  const dlvName = (o: Order) => {
+    const d = (o as any).delivery || (!o.shipping_cents ? 'mano' : o.shipping_cents === 399 ? 'punto' : 'domicilio');
+    return d === 'punto' ? 'Punto InPost' : d === 'domicilio' ? 'A domicilio' : 'En mano';
+  };
   const inSantander = (o: Order) => /^390(0[1-9]|1[0-2])$/.test(String(o.postal_code).trim());
   const wa = (o: Order, text: string) => o.phone
     ? `https://wa.me/${o.phone.replace(/\D/g, '').replace(/^(\d{9})$/, '34$1')}?text=${encodeURIComponent(text)}` : '';
@@ -371,7 +375,7 @@ import Layout from '../layouts/Layout.astro';
       <ul class="pd-garments">${garments(o)}</ul>
       ${o.notes ? `<div class="pd-note">“${esc(o.notes)}”</div>` : ''}
       <div class="pd-addr">
-        <span class="pd-tagline${hand ? ' hand' : ''}">${hand ? 'Santander · envío gratis' : `Envío ${eur(o.shipping_cents)}`}</span><br>
+        <span class="pd-tagline${hand ? ' hand' : ''}">${hand ? 'Santander · envío gratis' : `${dlvName(o)} · ${eur(o.shipping_cents)}`}</span><br>
         <b>${esc(o.name)}</b><br>${esc(o.address)}<br>${esc(o.postal_code)} ${esc(o.city)}${o.phone ? `<br>${esc(o.phone)}` : ''}
         <button type="button" class="pd-copy" data-copy="${esc(addrText(o))}">copiar</button>
       </div>
@@ -431,7 +435,7 @@ import Layout from '../layouts/Layout.astro';
         <span class="pd-row-step"><i class="dot"></i>${LABEL[k]}</span>
       </summary>
       <div class="pd-row-detail">
-        ${esc(o.code)} · ${PAY[o.payment] || esc(o.payment)} · envío ${o.shipping_cents ? eur(o.shipping_cents) : 'gratis'}<br>
+        ${esc(o.code)} · ${PAY[o.payment] || esc(o.payment)} · envío ${o.shipping_cents ? `${dlvName(o).toLowerCase()} ${eur(o.shipping_cents)}` : 'gratis'}<br>
         ${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}<br>
         <a href="mailto:${esc(o.email)}">${esc(o.email)}</a>${o.phone ? ` · <a href="${wa(o, `¡Hola ${first(o.name)}! Soy Rafa de ISO 🏀`)}" target="_blank" rel="noopener">${esc(o.phone)}</a>` : ''}
         ${o.notes ? `<br>Nota: “${esc(o.notes)}”` : ''}

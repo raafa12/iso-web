@@ -3,7 +3,9 @@ import LegalPage from "../components/LegalPage.astro";
 import { SELLER as S } from "../data/legal";
 import { PRESALE } from "../data/isolation-drop";
 
-const ship = (PRESALE.shippingCents / 100).toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+const fmt = (c: number) => (c / 100).toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+const ship = fmt(PRESALE.shippingCents);
+const pickup = fmt(PRESALE.pickupCents);
 ---
 
 <LegalPage title="Condiciones de venta" intro="Cómo funciona una compra en isowear.es: precios, pagos, envíos, devoluciones y garantía.">
@@ -41,7 +43,8 @@ const ship = (PRESALE.shippingCents / 100).toLocaleString("es-ES", { minimumFrac
   <h2>Envíos</h2>
   <ul>
     <li>Enviamos a toda España peninsular y Baleares. Para Canarias, Ceuta y Melilla escríbenos antes de comprar.</li>
-    <li><b>Envío gratis en Santander</b> (códigos postales 39001 a 39012). Resto de España: <b>{ship}</b>.</li>
+    <li><b>Envío gratis en Santander</b> (códigos postales 39001 a 39012), en mano.</li>
+    <li>Resto de España: <b>{pickup}</b> recogiéndolo en un punto InPost (tienda o taquilla) cerca de tu casa, o <b>{ship}</b> a domicilio.</li>
     <li>Preparamos el pedido en <b>24-48 h</b> desde que se confirma el pago y suele llegar en <b>5-7 días hábiles</b>.</li>
     <li>En los drops, el plazo de envío que se indique en la página del drop.</li>
   </ul>

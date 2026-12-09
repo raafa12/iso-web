@@ -51,7 +51,7 @@ export function ShippingReturns({ presale = false }: { presale?: boolean }) {
         <summary><span>Envíos</span>{chevron}</summary>
         <div className="pd-text">
           <p>Preparamos tu pedido en <b>24-48 h</b> y llega en <b>5-7 días hábiles</b> en España.</p>
-          <p><b>Envío gratis en Santander.</b></p>
+          <p><b>Envío gratis en Santander.</b> Resto de España: 3,99 € en punto de recogida InPost o 4,99 € a domicilio.</p>
           {presale && <p>Las prendas del drop salen para que te lleguen <b>antes de Navidad</b>.</p>}
         </div>
       </details>

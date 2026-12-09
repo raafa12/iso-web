@@ -1,3 +1,4 @@
+import DeliveryPick from "./DeliveryPick";
 import { useEffect, useRef, useState } from "react";
 import { vipParam } from "../lib/vip";
 import ExpressPay from "./ExpressPay";
@@ -21,6 +22,9 @@ import {
   isPresaleId,
   prettyPhone,
   shippingFor,
+  deliveryOf,
+  DEFAULT_DELIVERY,
+  type Delivery,
   type Payment,
 } from "../lib/shop";
 
@@ -218,7 +222,8 @@ export default function CartDrawerReact() {
 
   const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  const shipping = shippingFor(customer.postal_code);
+  const [delivery, setDelivery] = useState<Delivery>(DEFAULT_DELIVERY);
+  const shipping = shippingFor(customer.postal_code, delivery);
   const total = subtotal + shipping;
   const hasPresale = cart.some((i) => isPresaleId(i.id));
   const set = (k: keyof typeof customer) => (e: React.ChangeEvent<HTMLInputElement>) => setCustomer({ ...customer, [k]: e.target.value });
@@ -248,7 +253,7 @@ export default function CartDrawerReact() {
           headers: SB_HEADERS,
           body: JSON.stringify({
             p_items: cart.map((i) => ({ product_id: i.id, size: i.size, qty: i.qty })),
-            p_customer: customer,
+            p_customer: { ...customer, delivery: deliveryOf(customer.postal_code, delivery) },
             p_payment: payment,
             ...(vipParam() ? { p_vip: vipParam() } : {}),
           }),
@@ -306,7 +311,7 @@ export default function CartDrawerReact() {
       ...cart.map((i) => `• ${i.name} (talla ${i.size}) x${i.qty} — ${eur(i.price * i.qty)}`),
       "",
       `Subtotal: ${eur(subtotal)}`,
-      `Envío: ${customer.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : "gratis") : "—"}`,
+      `Envío: ${customer.postal_code.trim().length === 5 ? (shipping ? `${eur(shipping)} (${delivery === "punto" ? "punto de recogida" : "a domicilio"})` : "gratis") : "—"}`,
       `Total: ${eur(total)}`,
       `Pago: ${PAY_LABEL[payment]}`,
       "",
@@ -422,6 +427,8 @@ export default function CartDrawerReact() {
               <label>Ciudad<input required autoComplete="address-level2" value={customer.city} onChange={set("city")} /></label>
               <label>Código postal<input required inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" value={customer.postal_code} onChange={set("postal_code")} /></label>
             </div>
+
+            <DeliveryPick cp={customer.postal_code} value={delivery} onChange={setDelivery} />
 
             <fieldset className="cart-pay">
               <legend>Forma de pago</legend>

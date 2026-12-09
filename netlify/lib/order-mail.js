@@ -3,6 +3,10 @@
 import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b, box, esc, eur, prettyPhone, env } from './email.js';
 
 const PAY = { bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso', tarjeta: 'Tarjeta / Apple Pay' };
+// Forma de envío (pedidos antiguos sin "delivery": se deduce del importe)
+const DLV = { mano: 'En mano · Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
+export const deliveryOf = (o) => o.delivery || (!o.shipping_cents ? 'mano' : o.shipping_cents === 399 ? 'punto' : 'domicilio');
+const dlvLabel = (o) => DLV[deliveryOf(o)];
 
 function itemsTable(order) {
   const rows = (order.items || [])
@@ -19,7 +23,7 @@ function itemsTable(order) {
 <td align="right" style="padding:${strong ? '14px' : '8px'} 0 0;font-family:${strong ? F.display : F.body};font-size:${strong ? 18 : 14}px;color:${strong ? C.text : C.soft};">${value}</td></tr>`;
   const subtotal = order.total_cents - order.shipping_cents;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;">${rows}
-${line('Subtotal', eur(subtotal))}${line('Envío', order.shipping_cents ? eur(order.shipping_cents) : 'Gratis')}${line('Total', eur(order.total_cents), true)}</table>`;
+${line('Subtotal', eur(subtotal))}${line(`Envío · ${dlvLabel(order)}`, order.shipping_cents ? eur(order.shipping_cents) : 'Gratis')}${line('Total', eur(order.total_cents), true)}</table>`;
 }
 
 function howToPay(order) {
@@ -47,7 +51,7 @@ export function renderCustomer(order) {
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
     box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Pago · ${PAY[order.payment] || order.payment}</span><br><br>${howToPay(order)}`) +
-    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío</span><br><br>
+    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío · ${dlvLabel(order)}</span><br><br>${deliveryOf(order) === 'punto' ? `Lo recoges en un punto InPost cerca de tu dirección. Cuando salga te llega un aviso de InPost con el punto y el código.<br><br>` : ''}
 ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}${order.notes ? `<br><span style="color:${C.dim};">${esc(order.notes)}</span>` : ''}`) +
     presale;
 
@@ -55,7 +59,7 @@ ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(o
     `Pedido ${order.code} recibido`,
     '',
     ...(order.items || []).map((it) => `- ${it.name} · talla ${it.size} · x${it.qty} · ${eur(it.price_cents * it.qty)}`),
-    `Envío: ${order.shipping_cents ? eur(order.shipping_cents) : 'gratis'}`,
+    `Envío (${dlvLabel(order)}): ${order.shipping_cents ? eur(order.shipping_cents) : 'gratis'}`,
     `Total: ${eur(order.total_cents)}`,
     '',
     `Pago: ${PAY[order.payment] || order.payment}`,

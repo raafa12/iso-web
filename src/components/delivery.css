@@ -1,0 +1,16 @@
+/* Selector de envío (carrito y Bizum) */
+.dl-pick { border: 0; margin: 0.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; grid-column: 1 / -1; min-width: 0; }
+.dl-pick legend { margin-bottom: 0.45rem; padding: 0; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a857e; }
+.dl-pick .dl-opt {
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.7rem; align-items: center;
+  padding: 0.7rem 0.9rem; border: 1px solid #2a2a2a; cursor: pointer; transition: border-color 0.2s;
+  font-size: 1rem; letter-spacing: 0; text-transform: none; color: #f2ede5;
+}
+.dl-pick .dl-opt.on { border-color: #f2ede5; }
+.dl-pick .dl-opt input { accent-color: #7ec8e3; width: 18px; height: 18px; margin: 0; padding: 0; }
+.dl-pick .dl-txt { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.dl-pick .dl-txt b { font-weight: 600; font-size: 0.9rem; color: #f2ede5; }
+.dl-pick .dl-txt small { font-size: 0.76rem; line-height: 1.35; color: #8a857e; }
+.dl-pick .dl-opt strong { font-size: 0.9rem; font-weight: 600; color: #f2ede5; white-space: nowrap; }
+.dl-pick.dl-free { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; padding: 0.7rem 0.9rem; border: 1px solid #2a2a2a; font-size: 0.85rem; color: #8a857e; }
+.dl-pick.dl-free b { color: #7ec8e3; font-size: 0.85rem; letter-spacing: 0.04em; }

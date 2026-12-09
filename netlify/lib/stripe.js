@@ -55,7 +55,7 @@ export async function createCheckout(order) {
       0: {
         shipping_rate_data: {
           type: 'fixed_amount',
-          display_name: order.shipping_cents ? 'Envío' : 'Envío gratis en Santander',
+          display_name: !order.shipping_cents ? 'Envío gratis en Santander' : order.delivery === 'punto' || order.shipping_cents === 399 ? 'Punto de recogida InPost' : 'Envío a domicilio',
           fixed_amount: { amount: order.shipping_cents, currency: 'eur' },
         },
       },

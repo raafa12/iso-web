@@ -4,6 +4,7 @@
 //   3) "Ya lo he hecho": confeti y confirmación
 // Desde una web no se puede abrir Bizum directamente (cada banco tiene su app),
 // así que se lo dejamos todo listo para copiar y pegar.
+import DeliveryPick from "./DeliveryPick";
 import { vipParam } from "../lib/vip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,6 +20,9 @@ import {
   isDemo,
   prettyPhone,
   shippingFor,
+  deliveryOf,
+  DEFAULT_DELIVERY,
+  type Delivery,
 } from "../lib/shop";
 
 type Line = { id: string; name: string; size: string; price: number; image: string };
@@ -59,7 +63,8 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
   );
 
   const subtotal = line.price * qty;
-  const shipping = shippingFor(c.postal_code);
+  const [delivery, setDelivery] = useState<Delivery>(DEFAULT_DELIVERY);
+  const shipping = shippingFor(c.postal_code, delivery);
   const total = subtotal + shipping;
   const set = (k: keyof Customer) => (e: React.ChangeEvent<HTMLInputElement>) => setC({ ...c, [k]: e.target.value });
 
@@ -113,7 +118,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
         headers: SB_HEADERS,
         body: JSON.stringify({
           p_items: [{ product_id: line.id, size: line.size, qty }],
-          p_customer: c,
+          p_customer: { ...c, delivery: deliveryOf(c.postal_code, delivery) },
           p_payment: "bizum",
           ...(vipParam() ? { p_vip: vipParam() } : {}),
         }),
@@ -202,6 +207,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
             <label>Código postal<input required inputMode="numeric" pattern="[0-9]{5}" autoComplete="postal-code" value={c.postal_code} onChange={set("postal_code")} /></label>
             <label>Ciudad<input required autoComplete="address-level2" value={c.city} onChange={set("city")} /></label>
             <label className="wide">Teléfono<input required type="tel" inputMode="tel" autoComplete="tel" pattern="[+]?[0-9 ]{9,15}" title="Pon tu teléfono (9 cifras)" value={c.phone} onChange={set("phone")} /></label>
+            <DeliveryPick cp={c.postal_code} value={delivery} onChange={setDelivery} />
 
             <div className="bz-totals">
               <span>Envío</span>
