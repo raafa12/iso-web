@@ -4,7 +4,7 @@ import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b,
 
 const PAY = { bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso', tarjeta: 'Tarjeta / Apple Pay' };
 // Forma de envío (pedidos antiguos sin "delivery": se deduce del importe)
-const DLV = { mano: 'En mano · Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
+const DLV = { mano: 'Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
 export const deliveryOf = (o) => o.delivery || (!o.shipping_cents ? 'mano' : o.shipping_cents === 399 ? 'punto' : 'domicilio');
 const dlvLabel = (o) => DLV[deliveryOf(o)];
 

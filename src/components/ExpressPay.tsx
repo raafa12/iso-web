@@ -42,8 +42,8 @@ export default function ExpressPay({
   const sub = () => cartRef.current.reduce((s, i) => s + i.price * i.qty, 0);
   const items = () =>
     cartRef.current.map((i) => ({ label: `${i.name} · ${i.size}${i.qty > 1 ? ` x${i.qty}` : ""}`, amount: i.price * i.qty }));
-  // Santander: gratis (en mano). Fuera: a domicilio o punto de recogida InPost
-  const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Te lo llevamos en mano", amount: 0 };
+  // Santander: gratis. Fuera: a domicilio o punto de recogida InPost
+  const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Gratis", amount: 0 };
   const HOME = { id: "domicilio", label: "A domicilio", detail: "Te llega a casa", amount: DELIVERY.domicilio.cents };
   const POINT = { id: "punto", label: "Punto de recogida InPost", detail: "Lo recoges cerca de tu casa", amount: DELIVERY.punto.cents };
   const options = (free: boolean) => (free ? [FREE] : [HOME, POINT]);

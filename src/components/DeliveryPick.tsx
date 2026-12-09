@@ -1,4 +1,4 @@
-// Forma de envío según el código postal: Santander gratis (en mano); fuera, punto InPost o domicilio.
+// Forma de envío según el código postal: Santander gratis; fuera, punto InPost o domicilio.
 import { DELIVERY, eur, isSantander, type Delivery } from "../lib/shop";
 import "./delivery.css";
 
@@ -8,7 +8,6 @@ export default function DeliveryPick({ cp, value, onChange }: { cp: string; valu
     return (
       <div className="dl-pick dl-free">
         <b>Santander · Gratis</b>
-        <span>Te lo llevamos en mano.</span>
       </div>
     );
   return (
