@@ -541,8 +541,8 @@ import Layout from '../layouts/Layout.astro';
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
     const invite = `<div class="pd-block"><h3>Enlace con descuento para invitados</h3>
-      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Un enlace por persona: pon su nombre.</p>
-      <div class="pd-vip"><input data-vipname placeholder="Nombre (p. ej. Mario)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Vale para una persona o para un grupo entero: pon un nombre (\"Mario\", \"Equipo senior\"…) y mándalo.</p>
+      <div class="pd-vip"><input data-vipname placeholder="Persona o grupo (p. ej. Equipo senior)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
       <div data-vipout></div></div>`;
     return stats + invite + avisos + tally + legend + reset;
   }
@@ -617,7 +617,7 @@ import Layout from '../layouts/Layout.astro';
     btn.disabled = true;
     try {
       const r = await api('POST', { action: 'vip-link', name });
-      const msg = `Te paso acceso a Drop 001 de ISO con el precio de la lista prioritaria (−20%). Lunes 14 a las 20:00, solo durante 24 h:\n${r.link}`;
+      const msg = `Acceso a Drop 001 de ISO con el precio de la lista prioritaria (−20%). Lunes 14 a las 20:00, solo durante 24 h:\n${r.link}`;
       $('[data-vipout]').innerHTML = `<p class="pd-vip-link">${esc(r.link)}</p>
         <div class="pd-vip"><button type="button" class="pd-btn" data-copy="${esc(r.link)}">Copiar enlace</button>
         <a class="pd-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a></div>`;
