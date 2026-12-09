@@ -8,7 +8,7 @@ export default defineConfig({
   site: 'https://isowear.es',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/validar') && !page.includes('/perchero') && !page.includes('/pedidos') && !page.includes('/test-pedido') && !page.includes('/acceso') && !page.includes('/pago') && !page.includes('/p/') && !page.endsWith('/drop/'),
+      filter: (page) => !page.includes('/validar') && !page.includes('/perchero') && !page.includes('/pedidos') && !page.includes('/test-pedido') && !page.includes('/pago') && !page.includes('/p/') && !page.endsWith('/drop/'),
     }),
     react(),
   ],

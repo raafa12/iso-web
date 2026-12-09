@@ -9,7 +9,7 @@ import NotifyForm from '../components/NotifyForm.tsx';
 
 // share: versión para compartir (isowear.es/drop): vista previa con foto para WhatsApp,
 // y el drop se ve destapado y con las fotos sin tener que poner ?reveal&fotos en el enlace.
-// image: foto para la vista previa (por defecto, la del diseño difuminado). /acceso usa la foto sin difuminar.
+// image: foto para la vista previa (por defecto, la del diseño difuminado hasta que se enseñen las prendas)
 const { share = false, image = "/og/drop-001-d.jpg?v=1", noindex = false } = Astro.props as { share?: boolean; image?: string; noindex?: boolean };
 
 const hasPhoto = (url: string) => existsSync(`public${url.split('?')[0]}`);
