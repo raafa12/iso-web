@@ -50,7 +50,7 @@ export default async (req) => {
       if (!slug) return json({ error: 'Pon un nombre' }, 400);
       const link = await vipLink(`${slug}@invitado.isowear.es`);
       if (!link) return json({ error: 'Falta la clave de la lista prioritaria en Supabase' }, 500);
-      return json({ ok: true, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
+      return json({ ok: true, link: link.replace('/drop001?', '/acceso?').replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
     }
 
     // Avisar a quien esperaba stock de una prenda
