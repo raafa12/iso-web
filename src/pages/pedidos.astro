@@ -158,6 +158,9 @@ import Layout from '../layouts/Layout.astro';
   .pd-block ul { list-style: none; display: grid; gap: 0.55rem; font-size: 0.9rem; color: var(--white-dim); line-height: 1.45; }
   .pd-block li { display: flex; gap: 0.6rem; align-items: baseline; }
   .pd-block li b { color: var(--white); }
+  .pd-vip { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .pd-vip input { flex: 1 1 12rem; min-width: 0; padding: 0.7rem 0.8rem; background: var(--surface2); border: 1px solid var(--border); color: var(--white); font: 500 1rem var(--font-body); }
+  .pd-vip-link { margin: 0.8rem 0 0.6rem; padding: 0.6rem 0.7rem; background: var(--surface2); font-size: 0.78rem; word-break: break-all; color: var(--white-dim); }
   .pd-danger { border-color: #4a2222; }
   .pd-danger p { font-size: 0.88rem; color: var(--white-dim); line-height: 1.5; margin-bottom: 0.8rem; }
   .pd-danger p b { color: var(--white); }
@@ -537,7 +540,11 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + avisos + tally + legend + reset;
+    const invite = `<div class="pd-block"><h3>Enlace con descuento para invitados</h3>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Un enlace por persona: pon su nombre.</p>
+      <div class="pd-vip"><input data-vipname placeholder="Nombre (p. ej. Mario)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
+      <div data-vipout></div></div>`;
+    return stats + invite + avisos + tally + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -604,6 +611,23 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
+  async function vipLinkFor(btn: HTMLButtonElement) {
+    const name = $<HTMLInputElement>('[data-vipname]').value.trim();
+    if (!name) { toast('Pon un nombre', true); return; }
+    btn.disabled = true;
+    try {
+      const r = await api('POST', { action: 'vip-link', name });
+      const msg = `Te paso acceso a Drop 001 de ISO con el precio de la lista prioritaria (−20%). Lunes 14 a las 20:00, solo durante 24 h:\n${r.link}`;
+      $('[data-vipout]').innerHTML = `<p class="pd-vip-link">${esc(r.link)}</p>
+        <div class="pd-vip"><button type="button" class="pd-btn" data-copy="${esc(r.link)}">Copiar enlace</button>
+        <a class="pd-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a></div>`;
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Error', true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function wipe(btn: HTMLButtonElement) {
     const t = prompt(`Vas a borrar los ${orders.length} pedidos para siempre.\n\nEscribe BORRAR para confirmar:`);
     if (t === null) return;
@@ -656,6 +680,8 @@ import Layout from '../layouts/Layout.astro';
     const t = e.target as HTMLElement;
     const tb = t.closest<HTMLButtonElement>('[data-tab]');
     if (tb) { tab = tb.dataset.tab as Tab; render(); window.scrollTo({ top: 0 }); return; }
+    const vl = t.closest<HTMLButtonElement>('[data-viplink]');
+    if (vl) { vipLinkFor(vl); return; }
     const chip = t.closest<HTMLButtonElement>('[data-filter]');
     if (chip) { filter = chip.dataset.filter!; shown = PAGE; render(); return; }
     if (t.closest('[data-more]')) { shown += PAGE; renderRows(); return; }

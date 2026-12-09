@@ -9,10 +9,12 @@
 //   POST { ..., silent: true }            -> cambia el estado sin mandar correo
 //   POST { code, action: "borrar" }      -> borra para siempre un pedido ya cancelado
 //   POST { action: "vaciar", confirm: "BORRAR" } -> borra TODOS los pedidos y deja el stock de la preventa como al principio
+//   POST { action: "vip-link", name }     -> enlace con el precio de la lista prioritaria para un invitado
 
 import { sb } from '../lib/email.js';
 import { sendStatusEmail } from '../lib/order-mail.js';
 import { sendStockAlerts } from '../lib/stock-mail.js';
+import { vipLink } from '../lib/presale-mail.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -39,6 +41,17 @@ export default async (req) => {
 
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
     const body = await req.json().catch(() => ({}));
+
+    // Enlace de invitado: mismo precio que la lista prioritaria (misma firma, mismas 24 h)
+    if (body.action === 'vip-link') {
+      const slug = String(body.name || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+      if (!slug) return json({ error: 'Pon un nombre' }, 400);
+      const link = await vipLink(`${slug}@invitado.isowear.es`);
+      if (!link) return json({ error: 'Falta la clave de la lista prioritaria en Supabase' }, 500);
+      return json({ ok: true, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
+    }
 
     // Avisar a quien esperaba stock de una prenda
     if (body.action === 'avisar-stock') {
