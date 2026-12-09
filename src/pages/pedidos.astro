@@ -617,7 +617,7 @@ import Layout from '../layouts/Layout.astro';
     btn.disabled = true;
     try {
       const r = await api('POST', { action: 'vip-link', name });
-      const msg = `Acceso a Drop 001 de ISO con el precio de la lista prioritaria (−20%). Lunes 14 a las 20:00, solo durante 24 h:\n${r.link}`;
+      const msg = `Acceso prioritario. 20% de descuento en todo el drop de ISO las primeras 24h\n${r.link}`;
       $('[data-vipout]').innerHTML = `<p class="pd-vip-link">${esc(r.link)}</p>
         <div class="pd-vip"><button type="button" class="pd-btn" data-copy="${esc(r.link)}">Copiar enlace</button>
         <a class="pd-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a></div>`;
