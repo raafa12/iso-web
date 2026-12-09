@@ -1,0 +1,52 @@
+---
+// Página privada para probar un pedido de verdad antes del drop (no sale en la web ni en Google).
+// Usa el producto "iso-test" de Supabase (supabase/producto-prueba.sql). Al terminar, desactivarlo.
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+---
+
+<Layout title="ISO — Pedido de prueba" description="" noindex={true}>
+  <Navbar bar="always" />
+  <main class="tp">
+    <p class="tp-k">● Solo pruebas</p>
+    <h1>Pedido de prueba</h1>
+    <p>Añade la prenda de prueba (1 €) y haz el pedido como lo haría un cliente. Luego cancélalo desde <a href="/pedidos">/pedidos</a>.</p>
+    <ol>
+      <li><b>Bizum</b> con código postal de Santander (39005): envío gratis.</li>
+      <li><b>Contrarreembolso</b> con código postal de fuera (28014) y <b>punto de recogida</b>: +3,99 €.</li>
+      <li>Otro de fuera con <b>a domicilio</b>: +4,99 €.</li>
+    </ol>
+    <div class="tp-btns">
+      <button type="button" data-pay="bizum">Probar con Bizum</button>
+      <button type="button" data-pay="contrarreembolso">Probar contrarreembolso</button>
+      <button type="button" data-pay="">Añadir y abrir carrito</button>
+    </div>
+    <p class="tp-note">Comprueba en cada uno: el total, el correo de confirmación y cómo sale en /pedidos.</p>
+  </main>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-pay]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const cart = (window as any).ISOCart;
+      if (!cart) return;
+      if (!cart.getAll().some((i: any) => i.id === 'iso-test'))
+        cart.add({ id: 'iso-test', name: 'Prueba ISO', size: 'U', price: 100, image: '/logo-mark.png' });
+      const pay = b.dataset.pay;
+      if (pay) cart.checkout(pay);
+      else cart.open();
+    }),
+  );
+</script>
+
+<style>
+  .tp { max-width: 640px; margin: 0 auto; padding: 8rem 1.5rem 5rem; color: #f2ede5; line-height: 1.6; }
+  .tp-k { color: #7ec8e3; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8rem; margin: 0; }
+  h1 { font: 900 italic 3rem/1 var(--font-display, 'Barlow Condensed'), sans-serif; text-transform: uppercase; margin: 0.4rem 0 1rem; }
+  .tp a { color: #7ec8e3; }
+  .tp ol { padding-left: 1.2rem; color: #c8c2b8; }
+  .tp-btns { display: flex; flex-direction: column; gap: 0.6rem; margin: 1.6rem 0; }
+  .tp-btns button { padding: 1rem; background: #7ec8e3; color: #070707; border: 0; font: 700 1rem inherit; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  .tp-btns button:last-child { background: transparent; color: #f2ede5; border: 1px solid #2a2a2a; }
+  .tp-note { color: #8a857e; font-size: 0.9rem; }
+</style>
