@@ -3,10 +3,12 @@
 import { useState } from "react";
 import "./buy-now.css";
 
-export default function ShareWhatsApp({ id, name, price }: { id: string; name: string; price: string }) {
+// Con `link` y `text` comparte cualquier enlace (p. ej. la lista prioritaria del drop)
+export default function ShareWhatsApp({ id, link, text: msg }: { id?: string; name?: string; price?: string; link?: string; text?: string }) {
   const [copied, setCopied] = useState(false);
+  const urlOf = () => (link ? `${location.origin}${link}` : `${location.origin}/p/${id}?s=2`);
   async function copy() {
-    const url = `${location.origin}/p/${id}?s=2`;
+    const url = urlOf();
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -21,9 +23,9 @@ export default function ShareWhatsApp({ id, name, price }: { id: string; name: s
     window.setTimeout(() => setCopied(false), 2000);
   }
   function share() {
-    const url = `${location.origin}/p/${id}?s=2`;
+    const url = urlOf();
     // La vista previa ya enseña la foto, el nombre y el precio
-    const text = `Mira esta de ISO 👇\n${url}`;
+    const text = `${msg ?? "Mira esta de ISO 👇"}\n${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }
   return (

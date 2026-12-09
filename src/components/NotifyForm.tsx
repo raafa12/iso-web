@@ -2,6 +2,7 @@
 //   - Preventa (página): aviso general de cuando abre
 //   - Prenda del drop: además guarda qué prenda quiere (correo "te avisamos por la X")
 //   - Clásico sin stock (source "stock"): solo aviso de cuando vuelva esa prenda
+import ShareWhatsApp from "./ShareWhatsApp";
 import { useRef, useState } from "react";
 import "./presale.css";
 
@@ -68,6 +69,11 @@ export default function NotifyForm({
       <div className="ps-notify featured ok">
         <p className="ps-pri-kicker">● Estás dentro</p>
         <p className="ps-pri-sub"><b>14.12 · 20:00</b>. No llegues tarde.</p>
+        <p className="ps-pri-share">Pásaselo a quien no se lo deba perder.</p>
+        <ShareWhatsApp
+          link="/drop001?utm_source=whatsapp&utm_medium=share&utm_campaign=lista"
+          text={"Drop 001 de ISO. Lunes 14 a las 20:00.\nApúntate al acceso prioritario 👇"}
+        />
       </div>
     ) : (
       <p className={`ps-notify ok${compact ? " compact" : ""}`}>{okText}</p>
