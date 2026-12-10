@@ -380,3 +380,10 @@
 /* Botones de pago del carrito (Apple Pay + Bizum + PayPal + tarjeta) */
 .cart-paybtns { display: grid; gap: 0.5rem; }
 .cart-paybtns .cart-express { margin: 0; }
+
+/* Acceso prioritario: precio tachado y ahorro */
+.cart-item-price s { color: #8a857e; font-weight: 400; margin-right: 0.45rem; font-size: 0.85em; }
+.cart-vip-tag { margin: 0.25rem 0 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #e0614f; }
+.cart-saved { margin: 0.3rem 0 0; font-size: 0.85rem; color: #f2ede5; }
+.cart-saved b { color: #e0614f; }
+.cart-totals .saved span:last-child { color: #e0614f; }

@@ -117,3 +117,6 @@
   .bz-overlay, .bz-sheet, .bz-pay, .bz-title, .bz-confetti i { animation: none !important; }
   .bz-check circle, .bz-check path { animation: none; stroke-dashoffset: 0; }
 }
+.bz-was { display: block; font-weight: 400; font-size: 0.8em; color: #8a857e; }
+.bz-saved { margin: -0.4rem 0 0.8rem; font-size: 0.8rem; color: #f2ede5; }
+.bz-saved b { color: #e0614f; }

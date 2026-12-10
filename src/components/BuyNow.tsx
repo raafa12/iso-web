@@ -10,7 +10,7 @@ import "./buy-now.css";
 import PayButtons, { ApplePayPreview, type PickMethod } from "./PayButtons";
 import { STRIPE_ENABLED, eur, isDemo } from "../lib/shop";
 
-export type BuyLine = { id: string; name: string; size: string; price: number; image: string };
+export type BuyLine = { id: string; name: string; size: string; price: number; was?: number; image: string };
 
 export default function BuyNow({
   line,

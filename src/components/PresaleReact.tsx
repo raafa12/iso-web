@@ -276,7 +276,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   function preorder() {
     if (!item || !size || phase !== "open" || soldOut) return;
     window.ISOCart?.add(
-      { id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" },
+      { id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), ...(priceOf(item) < item.price_cents ? { was: item.price_cents } : {}), image: item.front ?? item.back ?? "/logo-mark.png" },
       qty,
     );
     setAdded(true);
@@ -428,7 +428,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
 
               {phase === "open" && size && !soldOut ? (
                 <BuyNow
-                  line={{ id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), image: item.front ?? item.back ?? "/logo-mark.png" }}
+                  line={{ id: item.id, name: `${item.name} · Drop 001`, size, price: priceOf(item), ...(priceOf(item) < item.price_cents ? { was: item.price_cents } : {}), image: item.front ?? item.back ?? "/logo-mark.png" }}
                   qty={qty}
                   close={closeItem}
                   onAddToCart={preorder}

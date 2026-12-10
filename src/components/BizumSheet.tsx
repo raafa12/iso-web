@@ -25,7 +25,7 @@ import {
   type Delivery,
 } from "../lib/shop";
 
-type Line = { id: string; name: string; size: string; price: number; image: string };
+type Line = { id: string; name: string; size: string; price: number; was?: number; image: string };
 type Customer = { name: string; email: string; phone: string; address: string; city: string; postal_code: string };
 
 const SAVED = "iso_customer";
@@ -195,8 +195,14 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
               {qty > 1 ? ` · x${qty}` : ""}
             </span>
           </div>
-          <strong>{eur(subtotal)}</strong>
+          <strong>
+            {line.was && line.was > line.price && <s className="bz-was">{eur(line.was * qty)}</s>}
+            {eur(subtotal)}
+          </strong>
         </div>
+        {line.was && line.was > line.price && (
+          <p className="bz-saved">−{Math.round((1 - line.price / line.was) * 100)}% acceso prioritario · te ahorras <b>{eur((line.was - line.price) * qty)}</b></p>
+        )}
 
         {step === "datos" && (
           <form className="bz-form" onSubmit={submit}>

@@ -1,3 +1,4 @@
+import DeliverySteps from "./DeliverySteps";
 import DeliveryPick from "./DeliveryPick";
 import { useEffect, useRef, useState } from "react";
 import { vipParam } from "../lib/vip";
@@ -58,6 +59,7 @@ interface CartItem {
   name: string;
   size: string;
   price: number; // en céntimos
+  was?: number; // precio normal si lleva el −20% del acceso prioritario
   image: string;
   qty: number;
 }
@@ -222,6 +224,8 @@ export default function CartDrawerReact() {
 
   const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+  const saved = cart.reduce((n, i) => n + (i.was && i.was > i.price ? (i.was - i.price) * i.qty : 0), 0);
+
   const [delivery, setDelivery] = useState<Delivery>(DEFAULT_DELIVERY);
   const shipping = shippingFor(customer.postal_code, delivery);
   const total = subtotal + shipping;
@@ -366,13 +370,19 @@ export default function CartDrawerReact() {
                         Talla: {item.size}
                         {isPresaleId(item.id) && <span className="cart-tag">Drop 001</span>}
                       </p>
+                      {item.was && item.was > item.price && (
+                        <p className="cart-vip-tag">−{Math.round((1 - item.price / item.was) * 100)}% acceso prioritario</p>
+                      )}
                       <div className="cart-item-row">
                         <div className="cart-qty">
                           <button type="button" onClick={() => setQty(item.id, item.size, item.qty - 1)}>−</button>
                           <span>{item.qty}</span>
                           <button type="button" onClick={() => setQty(item.id, item.size, Math.min(isPresaleId(item.id) ? 5 : 20, item.qty + 1))}>+</button>
                         </div>
-                        <span className="cart-item-price">{formatPrice(item.price * item.qty)}</span>
+                        <span className="cart-item-price">
+                          {item.was && item.was > item.price && <s>{formatPrice(item.was * item.qty)}</s>}
+                          {formatPrice(item.price * item.qty)}
+                        </span>
                       </div>
                       <button type="button" className="cart-item-remove" onClick={() => removeFromCart(item.id, item.size)}>
                         Eliminar
@@ -388,10 +398,11 @@ export default function CartDrawerReact() {
                 <span>Subtotal</span>
                 <span className="cart-subtotal-amount">{formatPrice(subtotal)}</span>
               </div>
-              <p className="cart-shipping-note">
-                Envío gratis en Santander.
-                {hasPresale && " Las prendas del drop te llegan antes de Navidad."}
-              </p>
+              {saved > 0 && (
+                <p className="cart-saved">Te ahorras <b>{eur(saved)}</b> con el acceso prioritario</p>
+              )}
+              {cart.length > 0 && <DeliverySteps />}
+              <p className="cart-shipping-note">Envío gratis en Santander.</p>
               {cart.length > 0 && (
                 <div className="cart-paybtns">
                   <PayButtons
@@ -443,6 +454,7 @@ export default function CartDrawerReact() {
 
             <div className="cart-totals">
               <div><span>Subtotal</span><span>{eur(subtotal)}</span></div>
+              {saved > 0 && <div className="saved"><span>Acceso prioritario</span><span>−{eur(saved)}</span></div>}
               <div>
                 <span>Envío</span>
                 <span>{customer.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : "Gratis") : "—"}</span>
