@@ -30,8 +30,8 @@ export const FOTOS: Record<string, Foto[]> = {
   "isolation-if-you-miss-her": [f("if-you-miss-her-1", { cover: true, model: missHer })],
   // Sudadera gris: portada la prenda sola; al pasar el ratón, el modelo de lado; última, el detalle de la manga
   "iso-classic-hoodie-grey": [f("classic-hoodie-grey-lado", { hover: true }), f("classic-hoodie-grey-detalle")],
-  // Camiseta gris: portada el modelo de cerca; al pasar el ratón, la prenda sola; última, de cuerpo entero
-  "iso-classic-tee-grey": [f("classic-tee-grey-cerca", { cover: true }), f("classic-tee-grey-cuerpo")],
+  // Camiseta gris: portada la prenda sola; al pasar el ratón, el modelo de cerca; última, de cuerpo entero
+  "iso-classic-tee-grey": [f("classic-tee-grey-cerca", { hover: true }), f("classic-tee-grey-cuerpo")],
   // Drip Hoodie: en la tarjeta, la prenda sola por delante; al pasar el ratón, el modelo de espaldas
   "isolation-drip-hoodie": [f("drip-hoodie-espalda", { hover: true }), f("drip-hoodie-delante")],
 };
