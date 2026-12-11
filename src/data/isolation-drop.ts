@@ -29,7 +29,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     price_cents: 3999,
     tag: "Drop 001",
     sizes: SIZES,
-    description: "Sudadera con el logo de ISO goteando en la espalda. Corte hoodie, fit regular.",
+    description: "Sudadera con el logo de ISO goteando en la espalda y el logo en el centro del pecho por delante. Corte hoodie, fit regular.",
     image_url: `/drop/drip-hoodie-front.webp${VD}`,
     image_back_url: `/drop/drip-hoodie-back.webp${VD}`,
     color: "Black",

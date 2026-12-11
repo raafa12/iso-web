@@ -20,6 +20,7 @@ const sudadera = { size: "XL", height: "1,84" };
 const notLike = { size: "M", height: "1,84" };
 const missHer = { size: "M", height: "1,90" };
 const isolate = { size: "L", height: "1,88" };
+const drip = { size: "L", height: "1,84" };
 
 export const FOTOS: Record<string, Foto[]> = {
   "iso-classic-tee-black": [f("classic-tee-black-1", { model: chicaNegra }), f("classic-tee-black-2")],
@@ -33,5 +34,5 @@ export const FOTOS: Record<string, Foto[]> = {
   // Camiseta gris: portada la prenda sola; al pasar el ratón, el modelo de cerca; última, de cuerpo entero
   "iso-classic-tee-grey": [f("classic-tee-grey-cerca", { hover: true }), f("classic-tee-grey-cuerpo")],
   // Drip Hoodie: en la tarjeta, la prenda sola por delante; al pasar el ratón, el modelo de espaldas
-  "isolation-drip-hoodie": [f("drip-hoodie-espalda", { hover: true }), f("drip-hoodie-delante")],
+  "isolation-drip-hoodie": [f("drip-hoodie-espalda", { hover: true, model: drip }), f("drip-hoodie-delante", { model: drip })],
 };
