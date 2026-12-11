@@ -33,7 +33,7 @@ const items = [...ISOLATION_DROP]
     description: p.description,
     front: hasPhoto(p.image_url) ? p.image_url : null,
     back: p.image_back_url && hasPhoto(p.image_back_url) ? p.image_back_url : null,
-    cover: (p.id === 'isolation-if-you-miss-her' ? 'front' : 'back') as 'front' | 'back',
+    cover: (['isolation-if-you-miss-her', 'isolation-drip-hoodie'].includes(p.id) ? 'front' : 'back') as 'front' | 'back',
   }));
 const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you miss her', 'Drop 001', 'Clear the side'];
 ---
