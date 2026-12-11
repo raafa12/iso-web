@@ -28,6 +28,6 @@ export const FOTOS: Record<string, Foto[]> = {
   "isolation-isolate-yourself": [f("isolate-yourself-1", { model: isolate }), f("isolate-yourself-2", { model: isolate })],
   "isolation-not-like-them": [f("not-like-them-1", { model: notLike }), f("not-like-them-2", { cover: true, model: notLike })],
   "isolation-if-you-miss-her": [f("if-you-miss-her-1", { cover: true, model: missHer })],
-  // Drip Hoodie: en la tarjeta, la prenda sola por delante; al pasar el ratón, el modelo por delante (sin cara)
-  "isolation-drip-hoodie": [f("drip-hoodie-1"), f("drip-hoodie-delante", { hover: true })],
+  // Drip Hoodie: en la tarjeta, la prenda sola por delante; al pasar el ratón, el modelo de espaldas
+  "isolation-drip-hoodie": [f("drip-hoodie-espalda", { hover: true }), f("drip-hoodie-delante")],
 };
