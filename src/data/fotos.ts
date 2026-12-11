@@ -11,7 +11,7 @@ export interface Foto {
   model?: { size: string; height: string; she?: boolean }; // talla que lleva el modelo y lo que mide (se ve sobre la foto)
 }
 
-const f = (name: string, o: Partial<Foto> = {}): Foto => ({ src: `/fotos/${name}.webp?v=3`, thumb: `/fotos/${name}-t.webp?v=3`, ...o });
+const f = (name: string, o: Partial<Foto> = {}): Foto => ({ src: `/fotos/${name}.webp?v=4`, thumb: `/fotos/${name}-t.webp?v=4`, ...o });
 
 // Modelos: talla que llevan y altura
 const chicaBlanca = { size: "S", height: "1,70", she: true };
