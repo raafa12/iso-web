@@ -36,7 +36,7 @@ function howToPay(order) {
   if (order.payment === 'paypal') {
     return `Paga ${b(total)} en nuestro <a href="${PAYPAL_URL}" style="color:${C.accent};font-weight:bold;">PayPal (paypal.biz/isoweares)</a> y pon ${b(order.code)} en la nota del pago. Tu pedido queda reservado 24 horas mientras se completa el pago.`;
   }
-  if (order.payment === 'tarjeta') return `${b(`Pagado: ${total}`)} con tarjeta. No tienes que hacer nada más.`;
+  if (order.payment === 'tarjeta') return `${b(`Pagado: ${total}`)} con tarjeta.`;
   return `Pagas ${b(total)} en efectivo cuando te llegue el pedido.`;
 }
 
