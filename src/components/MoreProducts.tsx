@@ -27,7 +27,9 @@ const drop: MoreItem[] = ISOLATION_DROP.map((p) => ({
 // El drop se ve difuminado hasta que abre la preventa
 // Modo incógnita (hasta PRESALE.reveal): en la colección no se enseña el drop
 const teaserNow = () => typeof document !== "undefined" && document.documentElement.classList.contains("teaser");
-const dropHidden = () => Date.now() < Date.parse(PRESALE.open) && !/[?&]demo/.test(typeof location === "undefined" ? "" : location.search);
+const notDemo = () => !/[?&]demo/.test(typeof location === "undefined" ? "" : location.search);
+const dropHidden = () => Date.now() < Date.parse(PRESALE.show) && notDemo(); // foto difuminada
+const priceHidden = () => Date.now() < Date.parse(PRESALE.open) && notDemo(); // precio a las 20:00
 
 export default function MoreProducts({
   currentId,
@@ -74,7 +76,7 @@ function Card({ p, tag }: { p: MoreItem; tag: string | null }) {
         {tag && <em>{tag}</em>}
       </span>
       <span className="more-name">{p.name}</span>
-      <span className="more-price">{p.veiled && dropHidden() ? "Próximamente" : eur(p.price_cents)}</span>
+      <span className="more-price">{p.veiled && priceHidden() ? "Disponible 14.12" : eur(p.price_cents)}</span>
     </>
   );
 }

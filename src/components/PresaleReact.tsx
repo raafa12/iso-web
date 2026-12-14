@@ -7,6 +7,7 @@ import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import NotifyForm from "./NotifyForm";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice, vipCents } from "../lib/vip";
+import { PRESALE } from "../data/isolation-drop";
 
 import "./presale.css";
 import { SB_HEADERS, STRIPE_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL, eur } from "../lib/shop";
@@ -320,8 +321,9 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     return `Añadir al carrito · ${eur(priceOf(item) * qty)}`;
   })();
 
-  // Antes de que abra, los diseños se ven difuminados
-  const veiled = phase === "soon" && !demo && !preview;
+  // Hasta PRESALE.show los diseños se ven difuminados; hasta que abre, sin precio
+  const veiled = phase === "soon" && !demo && !preview && Date.now() < Date.parse(PRESALE.show);
+  const noPrice = phase === "soon" && !demo;
 
   return (
     <>
@@ -357,7 +359,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
       <ul className="ps-grid" ref={listRef}>
         {items.map((p, i) => (
           <li key={p.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
-            <Card item={p} left={left(p.id)} flipped={fingerOn === p.id} veiled={veiled} price={priceOf(p)} onOpen={(e, sz) => openItem(i, e, sz)} />
+            <Card item={p} left={left(p.id)} flipped={fingerOn === p.id} veiled={veiled} noPrice={noPrice} price={priceOf(p)} onOpen={(e, sz) => openItem(i, e, sz)} />
           </li>
         ))}
       </ul>
@@ -419,11 +421,11 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>
+                <p className="ps-big-price">{veiled || noPrice ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
-                <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, veiled).cls}`}>
-                  {stockLabel(soldOut ? 0 : itemLeft, veiled).text}
+                <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo).cls}`}>
+                  {stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo).text}
                 </span>
               </p>
               {/* Antes de abrir: solo el nombre; lo demás, con interrogaciones */}
@@ -518,6 +520,7 @@ function Card({
   left,
   flipped,
   veiled = false,
+  noPrice = false,
   price,
   onOpen,
 }: {
@@ -525,6 +528,7 @@ function Card({
   left: number | null;
   flipped: boolean;
   veiled?: boolean;
+  noPrice?: boolean;
   price?: number;
   onOpen: (e: React.MouseEvent<HTMLElement>, size: string | null) => void;
 }) {
@@ -586,7 +590,7 @@ function Card({
       }}
     >
       <div className="ps-mediawrap">
-      <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled ? `${p.name}. Próximamente` : `${p.name}, ${eur(p.price_cents)}. Ver y comprar`}>
+      <button type="button" className="ps-open" onClick={onOpenClick} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} aria-label={veiled || noPrice ? `${p.name}. Disponible 14.12 a las 20:00` : `${p.name}, ${eur(p.price_cents)}. Ver y comprar`}>
         <span className={`ps-thumb${veiled ? " is-veiled" : ""}`} ref={media}>
           {veiled && <Veil />}
           {imgs.length ? (
@@ -616,10 +620,10 @@ function Card({
       <button type="button" className="ps-meta-btn" onClick={(e) => onOpen(e, null)} tabIndex={-1} aria-hidden="true">
         <span className="ps-meta">
           <span className="ps-name">{p.name}</span>
-          {!veiled && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s><span className="ps-now">{eur(price)}</span></span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
+          {!veiled && !noPrice && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s><span className="ps-now">{eur(price)}</span></span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
         </span>
         <span className="ps-cat">
-          <span className={`ps-stock${stockLabel(left, veiled).cls}`}>{stockLabel(left, veiled).text}</span>
+          <span className={`ps-stock${stockLabel(left, veiled || noPrice).cls}`}>{stockLabel(left, veiled || noPrice).text}</span>
         </span>
       </button>
     </div>

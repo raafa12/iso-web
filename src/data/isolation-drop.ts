@@ -113,6 +113,7 @@ export const PRESALE = {
   // Hasta esta hora la web va en "modo incógnita": sin fecha, sin nombre del drop y sin modelos.
   // Pruebas: ?teaser en la URL fuerza el modo incógnita; ?reveal enseña la web ya destapada.
   reveal: "2026-12-08T17:45:00+01:00",
+  show: "2026-12-14T15:00:00+01:00", // desde aquí se ven las prendas (fotos y diseños), pero sin precio hasta "open"
   open: "2026-12-14T20:00:00+01:00",
   close: "2027-12-31T23:59:59+01:00", // sin cierre: se vende hasta que se acaben las unidades
   shipping: "Envío gratis en Santander",
