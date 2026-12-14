@@ -228,6 +228,9 @@ const FAN = [
         pos = strip.scrollLeft;
       };
       const hold = (ms: number) => { holdUntil = performance.now() + ms; };
+      // fuera de pantalla no se mueve (ahorra batería); al volver sigue igual que antes
+      let visible = true;
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; pos = strip.scrollLeft; }).observe(strip);
       strip.addEventListener('touchstart', () => { touching = true; hold(1e9); }, { passive: true });
       strip.addEventListener('touchend', () => { touching = false; hold(1800); }, { passive: true });
       strip.addEventListener('touchcancel', () => { touching = false; hold(1800); }, { passive: true });
@@ -243,7 +246,7 @@ const FAN = [
       const tick = (t: number) => {
         const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
         last = t;
-        if (t > holdUntil && strip.offsetParent !== null) {
+        if (visible && t > holdUntil && strip.offsetParent !== null) {
           pos += SPEED * dt;
           mine = true;
           strip.scrollLeft = pos;
