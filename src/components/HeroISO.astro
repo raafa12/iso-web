@@ -156,7 +156,8 @@ const SHOW_PIECE = false;
       if (!clock || !label || isNaN(open)) return;
       const now = Date.now();
       let target = open;
-      if (now >= open && now < close) {
+      const forced = /[?&](demo|abierta)\b/.test(location.search); // ver la portada como cuando abre
+      if ((now >= open || forced) && now < close) {
         // Abierto: sin cuenta atrás, solo el aviso
         label.textContent = "Ya disponible · unidades limitadas";
         clock.classList.add("is-open");
