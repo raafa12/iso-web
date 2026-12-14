@@ -17,6 +17,7 @@ export default async (req) => {
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="${SITE}/favicon-32-v10.png"><link rel="icon" type="image/png" sizes="192x192" href="${SITE}/favicon-192-v10.png"><link rel="apple-touch-icon" sizes="180x180" href="${SITE}/favicon-180-v10.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ISO">
 <meta property="og:title" content="${title}"><meta property="og:image" content="${img}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

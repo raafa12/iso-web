@@ -9,7 +9,7 @@ import { checkUnsubToken, setUnsubscribed, esc } from '../lib/email.js';
 const page = ({ title, msg, actions = '', status = 200 }) =>
   new Response(
     `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · ISO</title><link rel="icon" href="/favicon.svg">
+<title>${title} · ISO</title><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v10.png"><link rel="apple-touch-icon" sizes="180x180" href="/favicon-180-v10.png">
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#f2ede5;font-family:Helvetica,Arial,sans-serif;text-align:center;padding:32px 20px}
