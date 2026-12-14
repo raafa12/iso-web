@@ -67,7 +67,6 @@ export const ISOLATION_DROP: DropProduct[] = [
     sizes: TEE_SIZES,
     description: "If you miss her, call... for an ISO. Estampado delantero. 100% algodón 200gsm. Fit: Oversize.",
     image_url: `/drop/if-you-miss-her-front.webp${VD}`,
-    image_back_url: `/drop/if-you-miss-her-back.webp${VD}`,
     color: "Black",
   },
 ];
