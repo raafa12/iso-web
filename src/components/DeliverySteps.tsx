@@ -8,8 +8,8 @@ export default function DeliverySteps() {
   const xmas = now.getMonth() === 11 && now.getDate() <= 20;
   const steps = [
     { icon: "bag", when: `Hoy, ${fmt(now)}`, what: "Pedido" },
-    { icon: "press", when: "Estampado a mano", what: "Preparación" },
-    { icon: "box", when: xmas ? "Antes del 23 dic" : "En 3–5 días", what: "Entrega" },
+    { icon: "press", when: "Preparación", what: "" },
+    { icon: "box", when: xmas ? "Antes del 25 dic" : "En 3–5 días", what: "Entrega" },
   ];
   const ICONS: Record<string, string> = {
     bag: "M6 7h12l-1 13H7L6 7Zm3 0V6a3 3 0 0 1 6 0v1",
@@ -19,14 +19,14 @@ export default function DeliverySteps() {
   return (
     <ol className="dl-steps" aria-label="Cuándo te llega">
       {steps.map((s) => (
-        <li key={s.what}>
+        <li key={s.icon}>
           <span className="dl-ic" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
               <path d={ICONS[s.icon]} />
             </svg>
           </span>
           <b>{s.when}</b>
-          <small>{s.what}</small>
+          {s.what && <small>{s.what}</small>}
         </li>
       ))}
     </ol>
