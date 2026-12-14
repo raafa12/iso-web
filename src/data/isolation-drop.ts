@@ -15,9 +15,8 @@ export interface DropProduct {
   color?: string | null;
 }
 
-const SIZES = ["S", "M", "L", "XL"]; // sudaderas: la Gildan 18500 de adulto no tiene XS
+const SIZES = ["S", "M", "L", "XL", "2XL"]; // sudaderas: la Gildan 18500 de adulto no tiene XS; sí 2XL
 const TEE_SIZES = ["XS", "S", "M", "L", "XL"];
-const DRIP_SIZES = [...SIZES, "2XL"]; // la Drip Hoodie también en 2XL
 
 // Versión de las fotos del drop: súbela al cambiar una imagen para que nadie vea la antigua guardada
 const VD = "?v=6";
@@ -29,7 +28,7 @@ export const ISOLATION_DROP: DropProduct[] = [
     category: "Sudadera · Isolation drop",
     price_cents: 3999,
     tag: "Drop 001",
-    sizes: DRIP_SIZES,
+    sizes: SIZES,
     description: "Sudadera con el logo de ISO goteando en la espalda y el logo en el centro del pecho por delante. Corte hoodie, fit regular.",
     image_url: `/drop/drip-hoodie-front.webp${VD}`,
     image_back_url: `/drop/drip-hoodie-back.webp${VD}`,

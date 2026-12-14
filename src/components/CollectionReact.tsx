@@ -35,7 +35,7 @@ interface Item extends Variant {
   model: Model;
 }
 
-const ALL_SIZES = ["XS", "S", "M", "L", "XL"];
+const ALL_SIZES = ["XS", "S", "M", "L", "XL", "2XL"];
 // Orden de la cuadrícula: estas primero
 const FIRST = ["iso-classic-tee-white", "iso-classic-tee-black", "iso-classic-hoodie-grey", "iso-classic-hoodie-black", "iso-classic-tee-grey"];
 const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
