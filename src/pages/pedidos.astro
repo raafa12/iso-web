@@ -190,7 +190,7 @@ import Layout from '../layouts/Layout.astro';
   type Tab = 'cobrar' | 'enviar' | 'todos' | 'numeros';
 
   const API = '/api/admin/pedidos';
-  const SIZES = ['S', 'M', 'L', 'XL'];
+  const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
   const PAGE = 30;
   const BIZUM = '601105483';
   const PAY: Record<string, string> = { tarjeta: 'Tarjeta / Apple Pay', bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso' };
