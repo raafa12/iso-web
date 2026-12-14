@@ -435,7 +435,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
               </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.name}</h3>
-                <p className="ps-big-price">{veiled || noPrice ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>
+                {!(veiled || noPrice) && <p className="ps-big-price">{priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>}
               </div>
               <p className="ps-left-line">
                 <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo, opensIn).cls}`}>
