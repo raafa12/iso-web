@@ -58,7 +58,7 @@ const SHOW_PIECE = false;
       { id: "isolation-drip-hoodie", name: "Drip Hoodie", price: "39,99 €", a: "drip-hoodie-back", b: "drip-hoodie-front" },
       { id: "isolation-if-you-miss-her", name: "If You Miss Her", price: "24,99 €", a: "if-you-miss-her-front", b: "if-you-miss-her-back" },
     ].map((c, i) => (
-      <a href={`/drop001#${c.id}`} class="hx-card" style={`--i:${i}`}>
+      <a href={`/drop001?p=${c.id}`} class="hx-card" style={`--i:${i}`}>
         <span class="hx-card-in">
           <span class="hx-card-face"><img src={`/drop/${c.a}.webp`} alt="" loading="lazy" /></span>
           <span class="hx-card-face hx-card-back"><img src={`/drop/${c.b}.webp`} alt="" loading="lazy" /></span>
