@@ -42,8 +42,8 @@ function stockLabel(left: number | null, veiled = false): { text: string; cls: s
   if (left === 0) return { text: "Agotado", cls: " out" };
   if (veiled) return { text: "Disponible 14.12", cls: "" };
   if (left == null || left > LOW_STOCK) return { text: "Unidades limitadas", cls: "" };
-  if (left <= LAST_STOCK) return { text: `Últimas ${left}`, cls: " low last" };
-  return { text: `Quedan ${left}`, cls: " low" };
+  if (left <= LAST_STOCK) return { text: left === 1 ? "Última unidad" : `Últimas ${left} unidades`, cls: " low last" };
+  return { text: `Quedan ${left} unidades`, cls: " low" };
 }
 
 
