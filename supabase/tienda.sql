@@ -216,7 +216,7 @@ begin
   if o.status = 'cancelado' then return 'Ya estaba cancelado'; end if;
   for it in select * from jsonb_array_elements(o.items) loop
     if (it->>'presale')::boolean then
-      update public.presale_stock set stock = least(initial, stock + (it->>'qty')::int)
+      update public.presale_stock set stock = stock + (it->>'qty')::int
       where product_id = it->>'product_id';
     end if;
   end loop;
