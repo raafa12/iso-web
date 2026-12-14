@@ -13,6 +13,13 @@ const teaserTicker = ["Algo se acerca", "Call for an ISO", "Muy pronto", "Atento
 // Prenda del drop flotando a la derecha. Pon a true cuando estén las fotos de la sudadera del logo goteando
 // (public/hero/hoodie-back.webp y hoodie-front.webp, fondo transparente).
 const SHOW_PIECE = false;
+// Prendas del drop para el abanico (ordenador) y la fila deslizable (móvil): a = lado con estampado
+const FAN = [
+  { id: "isolation-isolate-yourself", name: "Isolate Yourself", price: "24,99 €", a: "isolate-yourself-back", b: "isolate-yourself-front" },
+  { id: "isolation-not-like-them", name: "Not Like Them", price: "24,99 €", a: "not-like-them-back", b: "not-like-them-front" },
+  { id: "isolation-drip-hoodie", name: "Drip Hoodie", price: "39,99 €", a: "drip-hoodie-back", b: "drip-hoodie-front" },
+  { id: "isolation-if-you-miss-her", name: "If You Miss Her", price: "24,99 €", a: "if-you-miss-her-front", b: "if-you-miss-her-back" },
+];
 ---
 
 <section class="hx" id="inicio" data-open={PRESALE_OPEN} data-close={PRESALE_CLOSE} data-progress>
@@ -52,12 +59,7 @@ const SHOW_PIECE = false;
 
   <!-- Drop abierto: las 4 prendas en abanico (solo ordenador). Al pasar el ratón se levanta y se da la vuelta -->
   <div class="hx-fan only-open" aria-label="Prendas del drop">
-    {[
-      { id: "isolation-isolate-yourself", name: "Isolate Yourself", price: "24,99 €", a: "isolate-yourself-back", b: "isolate-yourself-front" },
-      { id: "isolation-not-like-them", name: "Not Like Them", price: "24,99 €", a: "not-like-them-back", b: "not-like-them-front" },
-      { id: "isolation-drip-hoodie", name: "Drip Hoodie", price: "39,99 €", a: "drip-hoodie-back", b: "drip-hoodie-front" },
-      { id: "isolation-if-you-miss-her", name: "If You Miss Her", price: "24,99 €", a: "if-you-miss-her-front", b: "if-you-miss-her-back" },
-    ].map((c, i) => (
+    {FAN.map((c, i) => (
       <a href={`/drop001?p=${c.id}`} class="hx-card" style={`--i:${i}`}>
         <span class="hx-card-in">
           <span class="hx-card-face"><img src={`/drop/${c.a}.webp`} alt="" loading="lazy" /></span>
@@ -107,6 +109,16 @@ const SHOW_PIECE = false;
           <span><b data-s>00</b><i>seg</i></span>
         </div>
       </div>
+    </div>
+
+    <!-- Móvil, drop abierto: las 4 prendas en fila para pasar con el dedo -->
+    <div class="hx-strip only-open" aria-label="Prendas del drop">
+      {FAN.map((c, i) => (
+        <a href={`/drop001?p=${c.id}`} class="hx-strip-item" style={`--i:${i}`}>
+          <img src={`/drop/${c.a}.webp`} alt={c.name} loading="lazy" />
+          <span><b>{c.name}</b><i>{c.price}</i></span>
+        </a>
+      ))}
     </div>
   </div>
 
@@ -757,4 +769,34 @@ const SHOW_PIECE = false;
     .hx-card { animation: none; }
     .hx-card:hover .hx-card-in { transform: none; }
   }
+
+  /* ---------- Fila deslizable de prendas (móvil, drop abierto) ---------- */
+  .hx-strip { display: none; }
+  @media (max-width: 1023px) {
+    :global(html.drop-open) .hx-strip {
+      display: flex; gap: 0.9rem; margin: 1.6rem calc(-1 * var(--pad, 1.25rem)) 0; padding: 0.6rem var(--pad, 1.25rem) 0.4rem;
+      overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad, 1.25rem); scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(90deg, transparent 0, #000 var(--pad, 1.25rem), #000 calc(100% - 2.5rem), transparent 100%);
+    }
+    .hx-strip::-webkit-scrollbar { display: none; }
+    .hx-strip-item {
+      flex: 0 0 38%; max-width: 190px; scroll-snap-align: start; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 0.45rem;
+      animation: hx-strip-in 0.7s var(--ease-out) both; animation-delay: calc(0.6s + var(--i) * 0.08s);
+    }
+    @keyframes hx-strip-in { from { opacity: 0; transform: translateY(18px); } }
+    .hx-strip-item img {
+      width: 100%; aspect-ratio: 4 / 5; object-fit: contain;
+      filter: drop-shadow(0 0 1px rgba(242, 237, 229, 0.35)) drop-shadow(0 0 14px rgba(126, 200, 227, 0.14)) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.8));
+      transition: transform 0.25s var(--ease-out);
+    }
+    .hx-strip-item:active img { transform: scale(0.96); }
+    .hx-strip-item span {
+      display: flex; justify-content: space-between; gap: 0.4rem; align-items: baseline;
+      font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.78rem;
+    }
+    .hx-strip-item b { color: var(--white); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hx-strip-item i { color: var(--accent); font-weight: 800; font-style: italic; white-space: nowrap; }
+  }
+  @media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .hx-strip-item { animation: none; } }
 </style>
