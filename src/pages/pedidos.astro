@@ -128,6 +128,17 @@ import Layout from '../layouts/Layout.astro';
   .pd-day:first-child { padding-top: 0; }
   .pd-row { background: var(--surface2); border: 1px solid var(--border); border-left: 4px solid var(--c); margin-bottom: 0.45rem; }
   .pd-row.cancel:not([open]) { opacity: 0.55; }
+  .pd-paybar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; margin: 0.2rem 0 1rem; gap: 2px; }
+  .pd-paybar span { display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #0b0d10; min-width: 4px; }
+  .pm-tarjeta { background: var(--accent); } .pm-bizum { background: #05c3dd; } .pm-contrarreembolso { background: #f0b35a; } .pm-paypal { background: #9aa7ff; }
+  .pd-paydot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 0.5rem; vertical-align: 0; }
+  .pd-paylist { list-style: none; margin: 0; padding: 0; }
+  .pd-block .pd-paylist li { display: grid; grid-template-columns: 12px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.75rem 0; border-top: 1px solid rgba(255,255,255,0.08); }
+  .pd-paylist li div { display: flex; flex-direction: column; min-width: 0; }
+  .pd-paylist small { color: var(--white-dim, #a8a39b); font-size: 0.82rem; }
+  .pd-paylist em { font-style: normal; color: var(--c-charge); }
+  .pd-block .pd-paylist strong { justify-self: end; font-family: var(--font-display); font-style: italic; font-size: 1.25rem; white-space: nowrap; }
+  .pd-paylist .pd-paydot { margin: 0; }
   .pd-row > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.8rem; padding: 0.8rem 0.95rem; }
   .pd-row > summary::-webkit-details-marker { display: none; }
   .pd-row-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -485,6 +496,21 @@ import Layout from '../layouts/Layout.astro';
       ${tile('Ticket medio', paid.length ? eur(Math.round(sum(paid) / paid.length)) : '—')}
     </div>`;
 
+    // Por forma de pago: cobrado, pendiente y peso de cada una
+    const METHODS: [string, string][] = [['tarjeta', 'Tarjeta / Apple Pay'], ['bizum', 'Bizum'], ['contrarreembolso', 'Contrarreembolso'], ['paypal', 'PayPal']];
+    const totalLive = sum(live) || 1;
+    const payRows = METHODS.map(([m, label]) => {
+      const all = live.filter((o) => o.payment === m);
+      const ok = all.filter((o) => ['pagado', 'enviado', 'entregado'].includes(o.status));
+      const wait = all.filter((o) => o.status === 'pendiente');
+      return { m, label, all, ok, wait, pct: Math.round((sum(all) / totalLive) * 100) };
+    }).filter((r) => r.all.length);
+    const byPay = payRows.length ? `<div class="pd-block"><h3>Por forma de pago</h3>
+      <div class="pd-paybar">${payRows.map((r) => `<span class="pm-${r.m}" style="flex:${Math.max(r.pct, 1)}" title="${esc(r.label)}">${r.pct >= 12 ? `${r.pct} %` : ''}</span>`).join('')}</div>
+      <ul class="pd-paylist">${payRows.map((r) => `<li><i class="pd-paydot pm-${r.m}"></i>
+        <div><b>${esc(r.label)}</b><small>${pl(r.all.length, 'pedido', 'pedidos')} · ${r.pct} %${r.wait.length ? ` · <em>${eur(sum(r.wait))} por cobrar</em>` : ''}</small></div>
+        <strong>${eur(sum(r.ok))}</strong></li>`).join('')}</ul></div>` : '';
+
     // Preventa: unidades por modelo y talla (para encargar la producción)
     const rows = new Map<string, { name: string; sizes: Record<string, number>; paid: number }>();
     for (const s of stock) rows.set(s.product_id, { name: s.name, sizes: {}, paid: 0 });
@@ -544,7 +570,7 @@ import Layout from '../layouts/Layout.astro';
       <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Vale para una persona o para un grupo entero: pon un nombre (\"Mario\", \"Equipo senior\"…) y mándalo.</p>
       <div class="pd-vip"><input data-vipname placeholder="Persona o grupo (p. ej. Equipo senior)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
       <div data-vipout></div></div>`;
-    return stats + invite + avisos + tally + legend + reset;
+    return stats + byPay + invite + avisos + tally + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
