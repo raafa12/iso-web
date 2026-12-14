@@ -14,7 +14,7 @@
 import { sb } from '../lib/email.js';
 import { sendStatusEmail } from '../lib/order-mail.js';
 import { sendStockAlerts } from '../lib/stock-mail.js';
-import { vipLink } from '../lib/presale-mail.js';
+import { vipLink, vipShort } from '../lib/presale-mail.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -50,7 +50,8 @@ export default async (req) => {
       if (!slug) return json({ error: 'Pon un nombre' }, 400);
       const link = await vipLink(`${slug}@invitado.isowear.es`);
       if (!link) return json({ error: 'Falta la clave de la lista prioritaria en Supabase' }, 500);
-      return json({ ok: true, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
+      const short = await vipShort(slug);
+      return json({ ok: true, short, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
     }
 
     // Avisar a quien esperaba stock de una prenda

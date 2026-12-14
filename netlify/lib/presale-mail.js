@@ -22,6 +22,25 @@ export async function vipLink(email) {
   return `${SITE}/drop001?vip=${Buffer.from(em).toString('base64url')}.${t}&utm_source=email&utm_medium=aviso&utm_campaign=isolation`;
 }
 
+// ---------- Enlaces cortos de invitación: isowear.es/i/<grupo>-<6 letras de la firma> ----------
+// Las 6 letras salen de la firma, así que nadie puede inventarse un enlace válido cambiando el nombre.
+const guestEmail = (slug) => `${slug}@invitado.isowear.es`;
+export async function vipShort(slug) {
+  const link = await vipLink(guestEmail(slug));
+  if (!link) return null;
+  const t = new URL(link).searchParams.get('vip').split('.')[1];
+  return `${SITE}/i/${slug}-${t.slice(0, 6)}`;
+}
+export async function vipFromCode(code) {
+  const m = /^([a-z0-9-]{1,40})-([0-9a-f]{6})$/.exec(String(code || '').toLowerCase());
+  if (!m) return null;
+  const link = await vipLink(guestEmail(m[1]));
+  if (!link) return null;
+  const t = new URL(link).searchParams.get('vip').split('.')[1];
+  if (t.slice(0, 6) !== m[2]) return null;
+  return link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${m[1]}`);
+}
+
 // Mantener igual que PRESALE en src/data/isolation-drop.ts
 export const PRESALE_REVEAL = process.env.PRESALE_REVEAL || '2026-12-08T17:45:00+01:00'; // hasta aquí, sin fecha ni nombre del drop
 export const PRESALE_OPEN = process.env.PRESALE_OPEN || '2026-12-14T20:00:00+01:00';
