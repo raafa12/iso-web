@@ -13,7 +13,7 @@ function itemsTable(order) {
     .map(
       (it) => `<tr>
 <td style="padding:10px 0;border-bottom:1px solid ${C.line};font-family:${F.body};font-size:15px;color:${C.text};">
-  ${esc(it.name)}<br><span style="font-size:13px;color:${C.dim};">Talla ${esc(it.size)} · x${it.qty}${it.presale ? ' · Drop 001' : ''}</span></td>
+  ${esc(it.name)}<br><span style="font-size:13px;color:${C.dim};">Talla ${esc(it.size)} · x${it.qty}${it.presale && !/Drop 001/.test(it.name) ? ' · Drop 001' : ''}</span></td>
 <td align="right" style="padding:10px 0;border-bottom:1px solid ${C.line};font-family:${F.body};font-size:15px;color:${C.text};white-space:nowrap;">${eur(it.price_cents * it.qty)}</td>
 </tr>`
     )
