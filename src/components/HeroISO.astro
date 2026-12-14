@@ -50,6 +50,24 @@ const SHOW_PIECE = false;
   </a>
   )}
 
+  <!-- Drop abierto: las 4 prendas en abanico (solo ordenador). Al pasar el ratón se levanta y se da la vuelta -->
+  <div class="hx-fan only-open" aria-label="Prendas del drop">
+    {[
+      { id: "isolation-isolate-yourself", name: "Isolate Yourself", price: "24,99 €", a: "isolate-yourself-back", b: "isolate-yourself-front" },
+      { id: "isolation-not-like-them", name: "Not Like Them", price: "24,99 €", a: "not-like-them-back", b: "not-like-them-front" },
+      { id: "isolation-drip-hoodie", name: "Drip Hoodie", price: "39,99 €", a: "drip-hoodie-back", b: "drip-hoodie-front" },
+      { id: "isolation-if-you-miss-her", name: "If You Miss Her", price: "24,99 €", a: "if-you-miss-her-front", b: "if-you-miss-her-back" },
+    ].map((c, i) => (
+      <a href={`/drop001#${c.id}`} class="hx-card" style={`--i:${i}`}>
+        <span class="hx-card-in">
+          <span class="hx-card-face"><img src={`/drop/${c.a}.webp`} alt="" loading="lazy" /></span>
+          <span class="hx-card-face hx-card-back"><img src={`/drop/${c.b}.webp`} alt="" loading="lazy" /></span>
+        </span>
+        <span class="hx-card-tag"><b>{c.name}</b><span>{c.price}</span></span>
+      </a>
+    ))}
+  </div>
+
   <div class="hx-inner">
     <p class="hx-eyebrow"><span class="hx-live" aria-hidden="true"></span><span class="only-reveal">Drop 001 · Isolation</span><span class="only-teaser">Algo se acerca</span></p>
 
@@ -682,5 +700,57 @@ const SHOW_PIECE = false;
     .hx-cta::after,
     .hx-scroll span { animation: none !important; }
     .hx-shock { display: none; }
+  }
+
+  /* ---------- Abanico de prendas (drop abierto) ---------- */
+  .hx-fan { display: none; }
+  @media (min-width: 1024px) {
+    :global(html.drop-open) .hx-fan {
+      display: block; position: absolute; z-index: 2;
+      right: clamp(1rem, 4vw, 5rem); top: calc(var(--nav-h) + 50%); transform: translateY(-62%);
+      width: min(36vw, 520px); height: min(52vh, 440px); pointer-events: none;
+    }
+    .hx-card {
+      --rot: calc((var(--i) - 1.5) * 9deg);
+      --x: calc((var(--i) - 1.5) * 24%);
+      --y: calc(max(var(--i) - 1.5, 1.5 - var(--i)) * 18px);
+      position: absolute; left: 50%; bottom: 0; width: 46%; aspect-ratio: 4 / 5;
+      margin-left: -23%; pointer-events: auto; text-decoration: none; color: inherit;
+      transform-origin: 50% 120%;
+      transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--rot));
+      transition: transform 0.55s var(--ease-out), z-index 0s 0.2s;
+      animation: hx-deal 0.9s var(--ease-out) both; animation-delay: calc(0.5s + var(--i) * 0.11s);
+      z-index: calc(var(--i) + 1);
+    }
+    @keyframes hx-deal { from { opacity: 0; transform: translateX(0) translateY(60%) rotate(0deg); } }
+    .hx-card-in {
+      position: absolute; inset: 0; display: block; transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-out);
+    }
+    .hx-card-face {
+      position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden;
+      background: #efede8; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .hx-card-face img { width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.25)); }
+    .hx-card-back { transform: rotateY(180deg); }
+    .hx-card-tag {
+      position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.7rem; z-index: 2; display: flex; justify-content: space-between; gap: 0.5rem;
+      font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem;
+      opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.3s;
+    }
+    .hx-card-tag b { color: #0b0d10; font-weight: 800; }
+    .hx-card-tag span { color: #1f7ea3; font-weight: 800; }
+    .hx-fan:hover .hx-card { transform: translateX(calc(var(--x) * 1.18)) translateY(calc(var(--y) + 14px)) rotate(calc(var(--rot) * 1.25)); }
+    .hx-fan .hx-card:hover {
+      z-index: 10; transition: transform 0.55s var(--ease-out), z-index 0s;
+      transform: translateX(calc(var(--x) * 1.18)) translateY(-34px) rotate(0deg) scale(1.06);
+    }
+    .hx-card:hover .hx-card-in { transform: rotateY(180deg); }
+    .hx-card:hover .hx-card-tag { opacity: 1; transform: none; }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .hx-card { animation: none; }
+    .hx-card:hover .hx-card-in { transform: none; }
   }
 </style>
