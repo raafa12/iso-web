@@ -4,7 +4,6 @@ import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
-import NotifyForm from "./NotifyForm";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice, vipCents } from "../lib/vip";
 import { PRESALE } from "../data/isolation-drop";
@@ -39,9 +38,9 @@ type Phase = "soon" | "open" | "closed";
 const LOW_STOCK = 10; // a partir de aquí se avisa de que quedan pocas (en rojo)
 const LAST_STOCK = 5; // "Últimas N" con un punto que parpadea
 // Texto y clase del aviso de unidades (tarjeta y ficha)
-function stockLabel(left: number | null, veiled = false): { text: string; cls: string } {
+function stockLabel(left: number | null, veiled = false, opensIn: string | null = null): { text: string; cls: string } {
   if (left === 0) return { text: "Agotado", cls: " out" };
-  if (veiled) return { text: "Disponible 14.12", cls: "" };
+  if (veiled) return opensIn ? { text: `Abre en ${opensIn}`, cls: " soon" } : { text: "Disponible 14.12", cls: "" };
   if (left == null || left > LOW_STOCK) return { text: "Unidades limitadas", cls: "" };
   if (left <= LAST_STOCK) return { text: left === 1 ? "Última unidad" : `Últimas ${left} unidades`, cls: " low last" };
   return { text: `Quedan ${left} unidades`, cls: " low" };
@@ -51,6 +50,14 @@ function stockLabel(left: number | null, veiled = false): { text: string; cls: s
 function firstSide(p: PresaleItem): "front" | "back" {
   if (p.cover === "front" && p.front) return "front";
   return p.back ? "back" : "front";
+}
+
+// Cuenta atrás hasta la apertura: "3:52:07" (con días si queda más de uno)
+function countdown(ms: number): string {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  return `${d ? `${d}d ` : ""}${d ? p2(h) : h}:${p2(m)}:${p2(sec)}`;
 }
 
 function phaseAt(now: number, open: number, close: number): Phase {
@@ -63,6 +70,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const open = Date.parse(opensAt);
   const close = Date.parse(closesAt);
   const [phase, setPhase] = useState<Phase>("soon");
+  const [now, setNow] = useState(0); // 0 hasta montar (así el HTML del servidor coincide)
   const [current, setCurrent] = useState<number | null>(null);
   const [side, setSide] = useState<"front" | "back">("back");
   const [size, setSize] = useState<string | null>(null);
@@ -114,9 +122,14 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
     const sim = Number.isFinite(n) ? Math.max(0, n) : qs.has("lista") ? unitsPerItem : 5;
     if (isDemo) setStock(Object.fromEntries(items.map((p) => [p.id, sim])));
     const force = isDemo || qs.has("abierta");
-    const update = () => setPhase(force ? "open" : phaseAt(Date.now(), open, close));
+    const update = () => {
+      const t = Date.now();
+      setNow(t);
+      setPhase(force ? "open" : phaseAt(t, open, close));
+    };
     update();
-    const id = window.setInterval(update, 15000);
+    // cada segundo: la cuenta atrás de cada prenda y abrir justo a la hora
+    const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, [open, close]);
 
@@ -314,7 +327,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const ctaText = (() => {
     if (!item) return "";
     if (soldOut) return "Agotado";
-    if (phase === "soon") return "Abre el 14 dic · 20:00";
+    if (phase === "soon") return now ? `Abre en ${countdown(open - now)}` : "Abre hoy a las 20:00";
     if (phase === "closed") return "Drop cerrado";
     if (!size) return "Elige tu talla";
     if (added) return "Añadido ✓";
@@ -324,6 +337,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   // Hasta PRESALE.show los diseños se ven difuminados; hasta que abre, sin precio
   const veiled = phase === "soon" && !demo && !preview && Date.now() < Date.parse(PRESALE.show);
   const noPrice = phase === "soon" && !demo;
+  const opensIn = noPrice && now ? countdown(open - now) : null;
 
   return (
     <>
@@ -359,7 +373,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
       <ul className="ps-grid" ref={listRef}>
         {items.map((p, i) => (
           <li key={p.id} className={`ps-item${shown[i] ? " is-in" : ""}`} style={{ transitionDelay: `${i * 0.08}s` }}>
-            <Card item={p} left={left(p.id)} flipped={fingerOn === p.id} veiled={veiled} noPrice={noPrice} price={priceOf(p)} onOpen={(e, sz) => openItem(i, e, sz)} />
+            <Card item={p} left={left(p.id)} flipped={fingerOn === p.id} veiled={veiled} noPrice={noPrice} opensIn={opensIn} price={priceOf(p)} onOpen={(e, sz) => openItem(i, e, sz)} />
           </li>
         ))}
       </ul>
@@ -424,8 +438,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 <p className="ps-big-price">{veiled || noPrice ? <span className="ps-qq">??,?? €</span> : priceOf(item) < item.price_cents ? <><s className="ps-was">{eur(item.price_cents)}</s><span className="ps-now">{eur(priceOf(item))}</span><small className="ps-list-tag">−{pctOf(item.price_cents)}% lista prioritaria</small></> : eur(item.price_cents)}</p>
               </div>
               <p className="ps-left-line">
-                <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo).cls}`}>
-                  {stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo).text}
+                <span className={`ps-left${stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo, opensIn).cls}`}>
+                  {stockLabel(soldOut ? 0 : itemLeft, phase === "soon" && !demo, opensIn).text}
                 </span>
               </p>
               {/* Antes de abrir: solo el nombre; lo demás, con interrogaciones */}
@@ -470,7 +484,6 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 </button>
               )}
 
-              {phase === "soon" && <NotifyForm key={item.id} compact source="preventa-isolation" productId={item.id} productName={item.name} label="La quiero" hint="Esta no la va a tener cualquiera." okText="Apuntado. 14.12 · 20:00. No llegues tarde." />}
 
               <ul className="ps-notes">
                 <li>Recíbelo <b>antes de Navidad</b></li>
@@ -521,6 +534,7 @@ function Card({
   flipped,
   veiled = false,
   noPrice = false,
+  opensIn = null,
   price,
   onOpen,
 }: {
@@ -529,6 +543,7 @@ function Card({
   flipped: boolean;
   veiled?: boolean;
   noPrice?: boolean;
+  opensIn?: string | null;
   price?: number;
   onOpen: (e: React.MouseEvent<HTMLElement>, size: string | null) => void;
 }) {
@@ -623,7 +638,7 @@ function Card({
           {!veiled && !noPrice && (price != null && price < p.price_cents ? <span className="ps-price"><s className="ps-was">{eur(p.price_cents)}</s><span className="ps-now">{eur(price)}</span></span> : <span className="ps-price">{eur(p.price_cents)}</span>)}
         </span>
         <span className="ps-cat">
-          <span className={`ps-stock${stockLabel(left, veiled || noPrice).cls}`}>{stockLabel(left, veiled || noPrice).text}</span>
+          <span className={`ps-stock${stockLabel(left, veiled || noPrice, opensIn).cls}`}>{stockLabel(left, veiled || noPrice, opensIn).text}</span>
         </span>
       </button>
     </div>

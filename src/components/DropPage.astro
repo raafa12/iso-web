@@ -87,10 +87,10 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         </p>
 
         <div class="pv-clock" data-clock>
-          <p class="pv-clock-label" data-clock-label>El drop sale en</p>
+          <p class="pv-clock-label" data-clock-label>La compra se abre en</p>
           <div class="pv-clock-nums">
-            <span><b data-d>--</b>días</span>
-            <i class="pv-colon" aria-hidden="true">:</i>
+            <span data-dbox><b data-d>--</b>días</span>
+            <i class="pv-colon" aria-hidden="true" data-dcolon>:</i>
             <span><b data-h>--</b>horas</span>
             <i class="pv-colon" aria-hidden="true">:</i>
             <span><b data-m>--</b>min</span>
@@ -103,13 +103,11 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         <ul class="pv-facts">
           <li><b>Unidades limitadas</b><span>4 modelos</span></li>
           <li><b>Envío gratis</b><span>En Santander</span></li>
+          <li><b>Antes de Navidad</b><span>Llega a tiempo</span></li>
         </ul>
 
-        <!-- Lista prioritaria aquí mismo (antes de abrir); cuando abre, botón a las prendas -->
-        <div class="pv-hero-form" data-hero-form>
-          <NotifyForm client:load featured label="Apuntarme" />
-        </div>
-        <a class="pv-cta" href="#prendas" data-cta hidden>Ver las prendas <span aria-hidden="true">↓</span></a>
+        <a class="pv-cta" href="#prendas" data-cta>Ver las prendas <span aria-hidden="true">↓</span></a>
+        <p class="pv-hero-note" data-pre-note>Ya puedes ver las prendas. <b>Precios y compra a las 20:00.</b></p>
 
       </div>
     </section>
@@ -119,7 +117,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
       <div class="pv-ticker-track">
         {[0, 1].map(() => (
           <span class="pv-ticker-set">
-            {ticker.map((t) => (<><span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Disponible 14.12</span><span class="only-open">Ya disponible</span>'} /> : t}</span><img src="/hero/iso-ball.webp" alt="" width="632" height="369" /></>))}
+            {ticker.map((t) => (<><span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Hoy · 20:00</span><span class="only-open">Ya disponible</span>'} /> : t}</span><img src="/hero/iso-ball.webp" alt="" width="632" height="369" /></>))}
           </span>
         ))}
       </div>
@@ -274,7 +272,7 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         label.textContent = 'Ya disponible';
         clock.classList.add('is-open');
         root.querySelector('[data-when]')?.remove();
-        root.querySelector('[data-hero-form]')?.remove();
+        root.querySelector('[data-pre-note]')?.remove();
         root.querySelector<HTMLElement>('[data-cta]')?.removeAttribute('hidden');
         clock.querySelector('.pv-clock-nums')?.remove();
         return;
@@ -295,7 +293,13 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
         void el.offsetWidth;
         el.classList.add('flip');
       };
-      set(D, pad(Math.floor(t / 86400)));
+      const days = Math.floor(t / 86400);
+      // el último día sobran los días
+      q('dbox')?.toggleAttribute('hidden', days === 0);
+      q('dcolon')?.toggleAttribute('hidden', days === 0);
+      const w = q('when');
+      if (w && new Date(open).toDateString() === new Date(now).toDateString()) w.textContent = 'Hoy · 20:00';
+      set(D, pad(days));
       set(H, pad(Math.floor((t % 86400) / 3600)));
       set(M, pad(Math.floor((t % 3600) / 60)));
       set(S, pad(t % 60));
@@ -593,9 +597,9 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
     padding: 0;
     margin: 1.6rem 0 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.6rem;
-    max-width: 640px;
+    max-width: 720px;
   }
   .pv-facts li {
     padding: 0;
@@ -642,6 +646,10 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   .pv-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(126, 200, 227, 0.25); }
   .pv-cta span { font-style: normal; }
   .pv-cta[hidden] { display: none !important; }
+  .pv-hero-note { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--white-dim); }
+  .pv-hero-note b { color: var(--white); font-weight: 600; }
+  .pv-clock-nums [hidden] { display: none !important; }
+  .pv-facts li:nth-child(3) { animation-delay: 1.41s; }
   .pv-hero-form { margin-top: 1.2rem; max-width: 640px; }
   .pv-hero-form :global(.ps-notify) { margin: 0; backdrop-filter: blur(6px); }
   #prendas { scroll-margin-top: calc(var(--nav-h, 72px) + var(--bar, 0px) + 12px); }
@@ -670,7 +678,8 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   @media (max-width: 760px) {
     /* móvil: los dos datos en una fila para que el formulario quede más arriba */
     .pv-facts { margin-top: 1.3rem; gap: 0.5rem; }
-    .pv-facts b { font-size: 1.05rem; }
+    .pv-facts b { font-size: 0.92rem; line-height: 1.15; }
+    .pv-facts span { font-size: 0.78rem; }
     .pv-cta { display: flex; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {

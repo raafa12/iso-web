@@ -682,3 +682,12 @@
   color: #0b0d10; opacity: .45; padding: 4px 6px;
 }
 .ps-toast-x:hover { opacity: .9; }
+
+/* Antes de abrir: cuenta atrás en cada prenda */
+.ps-stock.soon, .ps-left.soon { color: var(--accent, #7cc6e4); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 0.45em; }
+.ps-stock.soon::before, .ps-left.soon::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  animation: ps-soon-pulse 1s steps(1) infinite;
+}
+@keyframes ps-soon-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .ps-stock.soon::before, .ps-left.soon::before { animation: none; } }
