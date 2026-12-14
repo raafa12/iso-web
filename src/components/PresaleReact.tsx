@@ -67,6 +67,9 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  // Aviso de "añadido": se quedan en el drop por si quieren algo más
+  const [toast, setToast] = useState<{ name: string; size: string; n: number } | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
   const [guideOpen, setGuideOpen] = useState(false);
   const [stock, setStock] = useState<Record<string, number> | null>(null);
   const [demo, setDemo] = useState(false);
@@ -280,9 +283,12 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
       qty,
     );
     setAdded(true);
+    const t = { name: item.name, size, n: qty };
     window.setTimeout(() => {
       closeItem();
-      window.ISOCart?.open();
+      setToast(t);
+      window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(null), 6000);
     }, 650);
   }
 
@@ -319,6 +325,28 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
 
   return (
     <>
+      {toast && (
+        <div className="ps-toast" role="status" aria-live="polite">
+          <span className="ps-toast-ok" aria-hidden="true">✓</span>
+          <p>
+            <b>Añadido al carrito</b>
+            <span>{toast.n > 1 ? `${toast.n} × ` : ""}{toast.name} · talla {toast.size}</span>
+          </p>
+          <button
+            type="button"
+            className="ps-toast-go"
+            onClick={() => {
+              setToast(null);
+              window.ISOCart?.open();
+            }}
+          >
+            Ver carrito
+          </button>
+          <button type="button" className="ps-toast-x" aria-label="Cerrar" onClick={() => setToast(null)}>
+            ×
+          </button>
+        </div>
+      )}
       {demo && <p className="ps-demo">Vista de prueba: drop abierto y unidades simuladas{vip ? ", con los precios de la lista prioritaria" : ""}. Los pedidos del carrito no se guardan.</p>}
       {vip && phase === "open" && (
         <div className="ps-vip-bar">
