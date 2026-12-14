@@ -253,7 +253,8 @@ const ticker = ['Call for an ISO', 'Not like them', 'Isolate yourself', 'If you 
   const root = document.querySelector<HTMLElement>('.pv');
   if (root) {
     // ?demo → se ve como si el drop estuviera abierto (una semana desde ahora)
-    const demo = new URLSearchParams(location.search).has('demo');
+    const qs = new URLSearchParams(location.search);
+    const demo = qs.has('demo') || qs.has('abierta'); // ?abierta: la página como a las 20:00 (stock y precios reales)
     const open = demo ? Date.now() - 1000 : Date.parse(root.dataset.open || '');
     const close = demo ? open + 7 * 86400000 : Date.parse(root.dataset.close || '');
     const clock = root.querySelector<HTMLElement>('[data-clock]');
