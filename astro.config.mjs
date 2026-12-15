@@ -13,6 +13,8 @@ export default defineConfig({
     react(),
   ],
   vite: {
+    // hora del build: la primera pintura en el navegador coincide con el HTML generado (sin saltos al hidratar)
+    define: { __BUILD_TIME__: JSON.stringify(Date.now()) },
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client'],
     },

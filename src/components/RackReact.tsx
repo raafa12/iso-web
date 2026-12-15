@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useClassicsOpen } from "./useClassics";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
@@ -89,6 +90,7 @@ function Hanger() {
 // --- Componente principal ---
 
 export default function RackReact({ products: initial, title = "El Perchero", preview = false, soon: soonLabel, opensAt }: Props) {
+  useClassicsOpen(); // los básicos se abren solos a su hora
   const [products, setProducts] = useState<RackProduct[]>(initial ?? []);
   const [status, setStatus] = useState<LoadStatus>(initial ? "ready" : "loading");
   const [hovered, setHovered] = useState<number | null>(null);

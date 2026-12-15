@@ -46,7 +46,7 @@ export function renderCustomer(order) {
   const subject = `Pedido ${order.code} ${paid ? 'confirmado' : 'recibido'}`;
   const presale = order.has_presale
     ? p(`Las prendas del ${b('drop')} te llegan antes de Navidad. Te avisamos por correo cuando salgan.`)
-    : p('Te avisamos por correo cuando salga tu pedido.');
+    : p('Tu pedido te llega antes de Navidad. Te avisamos por correo cuando salga.');
   const body =
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
@@ -113,7 +113,7 @@ const STATUS_MAIL = {
       p(`${hi(o)}hemos recibido tu pago de ${b(eur(o.total_cents))}. Tu pedido ${b(o.code)} está confirmado.`) +
       p(o.has_presale
         ? `Las prendas del ${b('drop')} te llegan antes de Navidad. Te escribimos cuando salgan.`
-        : 'Lo preparamos y te escribimos cuando salga.'),
+        : 'Te llega antes de Navidad. Te escribimos cuando salga.'),
   }),
   enviado: (o) => ({
     subject: `Tu pedido ${o.code} va en camino`,

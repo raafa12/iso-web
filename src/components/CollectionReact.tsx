@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useClassicsOpen } from "./useClassics";
 import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
 import { STRIPE_ENABLED, canBuy, eur } from "../lib/shop";
@@ -55,6 +56,7 @@ export default function CollectionReact({
   shippingCents?: number;
   modalOnly?: boolean;
 }) {
+  useClassicsOpen(); // los básicos se abren solos a su hora
   const items: Item[] = models
     .flatMap((m) => m.variants.map((v) => ({ ...v, model: m })))
     // primero las que tienen foto de portada con modelo; el resto en su orden

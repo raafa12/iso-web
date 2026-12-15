@@ -1,4 +1,5 @@
 import DeliverySteps from "./DeliverySteps";
+import { useClassicsOpen } from "./useClassics";
 import DeliveryPick from "./DeliveryPick";
 import { useEffect, useRef, useState } from "react";
 import { vipParam } from "../lib/vip";
@@ -104,6 +105,7 @@ function formatPrice(cents: number): string {
 }
 
 export default function CartDrawerReact() {
+  useClassicsOpen(); // los básicos se abren solos a su hora
   // Vacío en el primer render (igual que el HTML del servidor) y luego se carga lo guardado
   const [cart, setCart] = useState<CartItem[]>([]);
   useEffect(() => setCart(getStoredCart()), []);

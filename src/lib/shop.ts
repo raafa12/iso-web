@@ -14,15 +14,26 @@ export const SB_HEADERS = {
 export const WHATSAPP = "34690342138";
 // La opción de tarjeta solo aparece cuando Stripe está configurado (PUBLIC_STRIPE_ENABLED=1 en Netlify)
 export const STRIPE_ENABLED = import.meta.env.PUBLIC_STRIPE_ENABLED === "1";
-// Clásicos (camisetas y sudaderas con el logo) a la venta. false = se ven pero no se compran (prioridad al drop).
-// Para volver a venderlos: poner true aquí y en Supabase "update public.shop_products set active = true;"
-export const CLASSICS_ON_SALE = false;
+// Clásicos (camisetas y sudaderas con el logo): se ven siempre y se pueden comprar desde CLASSICS_OPEN_AT
+// (bajo pedido, con los mismos envíos y plazos que el drop). En Supabase tienen que estar active = true.
+export const CLASSICS_OPEN_AT = Date.parse("2026-12-15T21:00:00+01:00");
+declare const __BUILD_TIME__: number;
+// Primera pintura = lo que había al generar la web; después de montar, la hora real (ver liveClassics)
+let classicsLive = __BUILD_TIME__ >= CLASSICS_OPEN_AT;
+export const classicsOnSale = () => classicsLive;
+// Lo llaman las páginas al montar (y cada minuto): abre los básicos a la hora exacta sin recargar
+export const refreshClassics = () => {
+  const was = classicsLive;
+  classicsLive = Date.now() >= CLASSICS_OPEN_AT || (typeof location !== "undefined" && /[?&]basicos\b/.test(location.search));
+  return was !== classicsLive;
+};
+export const CLASSICS_ON_SALE = classicsLive; // valor al cargar (para listas que no se repintan)
 export const isClassic = (id: string) => id.startsWith("iso-classic");
 // Excepciones que sí se pueden comprar aunque los clásicos estén parados (pruebas)
 export const CLASSICS_TEST_IDS: string[] = [];
 // ¿Esta prenda se puede comprar ahora? (las variantes "-mono" cuentan como su prenda)
 export const canBuy = (id: string) =>
-  CLASSICS_ON_SALE || !isClassic(id) || CLASSICS_TEST_IDS.includes(id.replace(/-mono$/, ""));
+  classicsOnSale() || !isClassic(id) || CLASSICS_TEST_IDS.includes(id.replace(/-mono$/, ""));
 export const PAYPAL_URL = "https://www.paypal.biz/isoweares";
 export const BIZUM_PHONE = PRESALE.bizumPhone; // único sitio donde va el teléfono del Bizum
 export const SHIPPING_CENTS = PRESALE.shippingCents;
