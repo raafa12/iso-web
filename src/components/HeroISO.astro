@@ -97,7 +97,8 @@ const FAN = [
     <div class="hx-bottom">
       <div class="hx-ctas">
         <a href="/drop001" class="hx-cta"><span class="only-reveal">Ver el drop</span><span class="only-teaser">Próximamente</span> <span aria-hidden="true">→</span></a>
-        <a href="#about" class="hx-ghost">¿Qué es ISO?</a>
+        <a href="/collection" class="hx-cta hx-cta-alt only-basicos">Básicos <span class="hx-new">New</span></a>
+        <a href="#about" class="hx-ghost no-basicos">¿Qué es ISO?</a>
       </div>
 
       <div class="hx-clock only-reveal" data-clock hidden>
@@ -131,7 +132,7 @@ const FAN = [
           <div class="hx-run">
             {[...(items as string[]), ...(items as string[]), ...(items as string[])].map((t) => (
               <>
-                <span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Hoy · 20:00</span><span class="only-open">Ya disponible</span>'} /> : t}</span>
+                <span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Hoy · 20:00</span><span class="only-open">Ya disponible</span>'} /> : t === "Envío gratis en Santander" ? <Fragment set:html={'<span class="only-basicos">Básicos · New</span><span class="no-basicos">Envío gratis en Santander</span>'} /> : t}</span>
                 <svg class="hx-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
               </>
             ))}
@@ -145,6 +146,12 @@ const FAN = [
 </section>
 
 <script>
+  // a las 21:00 los básicos se abren: enciende los avisos "New" sin recargar
+  {
+    const at = Date.parse("2026-12-15T21:00:00+01:00");
+    const tick = () => { if (Date.now() >= at) { document.documentElement.classList.add("basicos-open"); return true; } return false; };
+    if (!tick()) { const id = window.setInterval(() => { if (tick()) window.clearInterval(id); }, 20000); }
+  }
   import { courtLight } from "../lib/courtLight";
   const hx = document.querySelector<HTMLElement>(".hx");
   if (hx) {
@@ -525,6 +532,15 @@ const FAN = [
   .hx-cta span { transition: transform 0.2s; }
   .hx-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(126, 200, 227, 0.25); }
   .hx-cta:hover span { transform: translateX(4px); }
+  /* Básicos a la venta: segundo botón, con contorno */
+  .hx-cta-alt { background: transparent; color: var(--white); box-shadow: inset 0 0 0 2px rgba(242, 237, 229, 0.85); }
+  .hx-cta-alt::after { display: none; }
+  .hx-cta-alt:hover { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+  .hx-new {
+    font-family: var(--font-body); font-style: normal; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em;
+    background: var(--accent); color: #0b0d10; padding: 0.22rem 0.38rem; transform: translateY(-1px);
+  }
+  .hx-cta-alt:hover .hx-new { transform: translateY(-1px); }
   .hx-ghost {
     font-size: 0.75rem;
     font-weight: 600;
