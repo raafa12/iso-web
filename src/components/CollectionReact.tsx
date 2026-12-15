@@ -573,9 +573,6 @@ function Card({
           <span className="ps-name">{it.model.name}</span>
           <span className="ps-price">{eur(it.model.price_cents)}</span>
         </span>
-        <span className="ps-cat">
-          {it.model.category} · {it.color}
-        </span>
         {/* Logo: clásico (balón azul) o de un color, directamente en la tarjeta */}
         {it.frontMono && (
           <span className="cl-card-logos" role="radiogroup" aria-label={`Logo de ${it.model.name} ${it.color}`}>
