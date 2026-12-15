@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
@@ -389,6 +390,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
           }}
         >
           <div className={`ps-sheet${!veiled && (photos.length || (item.front && item.back)) ? " has-gallery" : ""}`}>
+            <SheetCart />
             <button type="button" className="ps-close" ref={closeBtn} onClick={closeItem} aria-label="Cerrar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
