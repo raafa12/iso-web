@@ -34,16 +34,17 @@ export const PAY_LABEL: Record<Payment, string> = { tarjeta: "tarjeta / Apple Pa
 export const eur = (c: number) => (c / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: c % 100 ? 2 : 0 });
 // Santander (municipio): CP 39001–39012 → envío gratis
 export const isSantander = (cp: string) => /^390(0[1-9]|1[0-2])$/.test(cp.trim());
-// Fuera de Santander se elige: punto de recogida InPost (más barato) o a domicilio
-export type Delivery = "punto" | "domicilio";
+// Fuera de Santander se elige: recogerlo gratis en Santander, punto de recogida InPost o a domicilio
+export type Delivery = "recogida" | "punto" | "domicilio";
 export const DELIVERY: Record<Delivery, { cents: number; title: string; sub: string }> = {
-  punto: { cents: PRESALE.pickupCents, title: "Punto de recogida", sub: "Lo recoges en una tienda o taquilla InPost cerca de tu casa" },
+  recogida: { cents: 0, title: "Recogida en Santander", sub: "Te escribimos por WhatsApp para quedar" },
+  punto: { cents: PRESALE.pickupCents, title: "Punto InPost", sub: "Lo recoges en una tienda o taquilla InPost cerca de tu casa" },
   domicilio: { cents: SHIPPING_CENTS, title: "A domicilio", sub: "Te llega a casa" },
 };
 export const DEFAULT_DELIVERY: Delivery = "punto";
 export const shippingFor = (cp: string, d: Delivery = "domicilio") =>
   cp.trim().length === 5 && !isSantander(cp) ? DELIVERY[d].cents : 0;
-// Lo que se guarda en el pedido: "mano" (Santander), "punto" o "domicilio"
+// Lo que se guarda en el pedido: "mano" (Santander), "recogida", "punto" o "domicilio"
 export const deliveryOf = (cp: string, d: Delivery) => (isSantander(cp) ? "mano" : d);
 export const prettyPhone = (p: string) => p.replace(/\D/g, "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 export const isPresaleId = (id: string) => id.startsWith("isolation-");

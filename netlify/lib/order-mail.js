@@ -4,7 +4,7 @@ import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b,
 
 const PAY = { bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso', tarjeta: 'Tarjeta / Apple Pay' };
 // Forma de envío (pedidos antiguos sin "delivery": se deduce del importe)
-const DLV = { mano: 'Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
+const DLV = { mano: 'Santander', recogida: 'Recogida en Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
 export const deliveryOf = (o) => o.delivery || (!o.shipping_cents ? 'mano' : o.shipping_cents === 399 ? 'punto' : 'domicilio');
 const dlvLabel = (o) => DLV[deliveryOf(o)];
 
@@ -51,7 +51,7 @@ export function renderCustomer(order) {
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
     box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Pago · ${PAY[order.payment] || order.payment}</span><br><br>${howToPay(order)}`) +
-    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío · ${dlvLabel(order)}</span><br><br>${deliveryOf(order) === 'punto' ? `Lo recoges en un punto InPost cerca de tu dirección. Cuando salga te llega un aviso de InPost con el punto y el código.<br><br>` : ''}
+    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío · ${dlvLabel(order)}</span><br><br>${deliveryOf(order) === 'punto' ? `Lo recoges en un punto InPost cerca de tu dirección. Cuando salga te llega un aviso de InPost con el punto y el código.<br><br>` : deliveryOf(order) === 'recogida' ? `Lo recoges gratis en Santander. Te escribimos por WhatsApp para quedar.<br><br>` : ''}
 ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}${order.notes ? `<br><span style="color:${C.dim};">${esc(order.notes)}</span>` : ''}`) +
     presale;
 

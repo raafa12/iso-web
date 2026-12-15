@@ -252,7 +252,7 @@ import Layout from '../layouts/Layout.astro';
   const isNew = (o: Order) => Date.parse(o.created_at) > lastSeen;
   const dlvName = (o: Order) => {
     const d = (o as any).delivery || (!o.shipping_cents ? 'mano' : o.shipping_cents === 399 ? 'punto' : 'domicilio');
-    return d === 'punto' ? 'Punto InPost' : d === 'domicilio' ? 'A domicilio' : 'En mano';
+    return d === 'punto' ? 'Punto InPost' : d === 'domicilio' ? 'A domicilio' : d === 'recogida' ? 'Recoge en Santander' : 'En mano';
   };
   const inSantander = (o: Order) => /^390(0[1-9]|1[0-2])$/.test(String(o.postal_code).trim());
   const wa = (o: Order, text: string) => o.phone

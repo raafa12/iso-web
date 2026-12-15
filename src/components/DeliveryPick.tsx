@@ -1,4 +1,4 @@
-// Forma de envío según el código postal: Santander gratis; fuera, punto InPost o domicilio.
+// Forma de envío según el código postal: Santander gratis; fuera, recogida en Santander, punto InPost o domicilio.
 import { DELIVERY, eur, isSantander, type Delivery } from "../lib/shop";
 import "./delivery.css";
 
@@ -20,7 +20,7 @@ export default function DeliveryPick({ cp, value, onChange }: { cp: string; valu
             <b>{DELIVERY[k].title}</b>
             <small>{DELIVERY[k].sub}</small>
           </span>
-          <strong>{eur(DELIVERY[k].cents)}</strong>
+          <strong>{DELIVERY[k].cents ? eur(DELIVERY[k].cents) : "Gratis"}</strong>
         </label>
       ))}
     </fieldset>

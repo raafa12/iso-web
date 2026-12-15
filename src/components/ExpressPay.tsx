@@ -46,7 +46,8 @@ export default function ExpressPay({
   const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Gratis", amount: 0 };
   const HOME = { id: "domicilio", label: "A domicilio", detail: "Te llega a casa", amount: DELIVERY.domicilio.cents };
   const POINT = { id: "punto", label: "Punto de recogida InPost", detail: "Lo recoges cerca de tu casa", amount: DELIVERY.punto.cents };
-  const options = (free: boolean) => (free ? [FREE] : [HOME, POINT]);
+  const PICK = { id: "recogida", label: "Recogida en Santander", detail: "Gratis · quedamos por WhatsApp", amount: 0 };
+  const options = (free: boolean) => (free ? [FREE] : [HOME, POINT, PICK]);
 
   // Si cambia el carrito (talla, cantidad), se actualiza el importe del monedero
   useEffect(() => {
@@ -105,7 +106,7 @@ export default function ExpressPay({
         });
         // Cambio entre domicilio y punto de recogida
         pr.on("shippingoptionchange", (ev) => {
-          const o = [FREE, HOME, POINT].find((x) => x.id === ev.shippingOption.id) ?? HOME;
+          const o = [FREE, HOME, POINT, PICK].find((x) => x.id === ev.shippingOption.id) ?? HOME;
           shipping = o.amount;
           delivery = o.id;
           ev.updateWith({ status: "success", total: { label: "ISO", amount: sub() + shipping }, displayItems: items() });
