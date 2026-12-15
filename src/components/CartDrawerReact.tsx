@@ -458,7 +458,7 @@ export default function CartDrawerReact() {
               {saved > 0 && <div className="saved"><span>Acceso prioritario</span><span>−{eur(saved)}</span></div>}
               <div>
                 <span>Envío</span>
-                <span>{customer.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : "Gratis") : "—"}</span>
+                <span>{customer.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : isSantander(customer.postal_code) ? "Gratis" : "Gratis · recogida") : "—"}</span>
               </div>
               <div className="tot"><span>Total</span><span>{eur(total)}</span></div>
             </div>

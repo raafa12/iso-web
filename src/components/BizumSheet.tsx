@@ -18,6 +18,7 @@ import {
   WHATSAPP,
   eur,
   isDemo,
+  isSantander,
   prettyPhone,
   shippingFor,
   deliveryOf,
@@ -217,7 +218,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
 
             <div className="bz-totals">
               <span>Envío</span>
-              <span>{c.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : "Gratis en Santander") : "—"}</span>
+              <span>{c.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : isSantander(c.postal_code) ? "Gratis en Santander" : "Gratis · recogida en Santander") : "—"}</span>
               <b>Total</b>
               <b>{eur(total)}</b>
             </div>
