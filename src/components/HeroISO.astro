@@ -504,6 +504,11 @@ const FAN = [
     gap: 1.6rem;
     flex-wrap: wrap;
   }
+  /* Con los básicos abiertos: los dos botones juntos, en la misma fila */
+  :global(html.basicos-open) .hx-ctas { gap: 0.7rem; flex-wrap: nowrap; }
+  @media (max-width: 760px) {
+    :global(html.basicos-open) .hx-ctas .hx-cta { padding: 0.9rem 1.1rem; font-size: 0.88rem; letter-spacing: 0.08em; white-space: nowrap; }
+  }
   .hx-cta {
     position: relative;
     display: inline-flex;
