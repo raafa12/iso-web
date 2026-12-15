@@ -570,7 +570,12 @@ import Layout from '../layouts/Layout.astro';
       <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Vale para una persona o para un grupo entero: pon un nombre (\"Mario\", \"Equipo senior\"…) y mándalo.</p>
       <div class="pd-vip"><input data-vipname placeholder="Persona o grupo (p. ej. Equipo senior)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
       <div data-vipout></div></div>`;
-    return stats + byPay + invite + avisos + tally + legend + reset;
+    const last = Date.now() < Date.parse('2026-12-15T20:00:00+01:00') ? `<div class="pd-block"><h3>Último aviso a la lista · acaba a las 20:00</h3>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Correo «Tu precio acaba hoy a las 20:00» con su enlace personal. Solo a los apuntados que todavía no han comprado.</p>
+      <div class="pd-vip"><input data-lctest type="email" placeholder="Tu correo para la prueba" autocomplete="off" /><button type="button" class="pd-btn" data-lc="test">Mandar prueba</button></div>
+      <div class="pd-vip" style="margin-top:.6rem"><button type="button" class="pd-btn" data-lc="count">Ver a cuántos llega</button></div>
+      <div data-lcout></div></div>` : '';
+    return stats + byPay + last + invite + avisos + tally + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -655,6 +660,36 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
+  async function lastCall(btn: HTMLButtonElement) {
+    const mode = btn.dataset.lc;
+    const out = $('[data-lcout]');
+    btn.disabled = true;
+    try {
+      if (mode === 'test') {
+        const test = $<HTMLInputElement>('[data-lctest]').value.trim();
+        if (!test) { toast('Pon tu correo', true); return; }
+        await api('POST', { action: 'ultimo-aviso', test });
+        toast(`Prueba enviada a ${test}`);
+      } else if (mode === 'count') {
+        const r = await api('POST', { action: 'ultimo-aviso' });
+        out.innerHTML = `<p style="margin:.7rem 0;font-size:.88rem">${r.pending} de ${r.total} apuntados no han comprado.</p>
+          ${(() => { try { return localStorage.getItem('iso_lc_sent'); } catch { return null; } })()
+            ? '<p style="font-size:.86rem;color:var(--muted-light)">Ya lo mandaste desde este móvil.</p>'
+            : r.pending ? `<button type="button" class="pd-btn" data-lc="send">Mandar a los ${r.pending}</button>` : ''}`;
+      } else if (mode === 'send') {
+        if (!confirm('¿Mandar el último aviso ahora? No se puede deshacer.')) return;
+        const r = await api('POST', { action: 'ultimo-aviso', send: true });
+        out.innerHTML = `<p style="margin:.7rem 0;font-size:.88rem">Enviados ${r.sent}${r.failed ? `, fallaron ${r.failed}` : ''}${r.left ? `. Faltan ${r.left}: no lo vuelvas a mandar, avísame` : ''}.</p>`;
+        try { localStorage.setItem('iso_lc_sent', '1'); } catch {}
+        return;
+      }
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Error', true);
+    } finally {
+      if (document.contains(btn)) btn.disabled = false;
+    }
+  }
+
   async function wipe(btn: HTMLButtonElement) {
     const t = prompt(`Vas a borrar los ${orders.length} pedidos para siempre.\n\nEscribe BORRAR para confirmar:`);
     if (t === null) return;
@@ -709,6 +744,8 @@ import Layout from '../layouts/Layout.astro';
     if (tb) { tab = tb.dataset.tab as Tab; render(); window.scrollTo({ top: 0 }); return; }
     const vl = t.closest<HTMLButtonElement>('[data-viplink]');
     if (vl) { vipLinkFor(vl); return; }
+    const lc = t.closest<HTMLButtonElement>('[data-lc]');
+    if (lc) { lastCall(lc); return; }
     const chip = t.closest<HTMLButtonElement>('[data-filter]');
     if (chip) { filter = chip.dataset.filter!; shown = PAGE; render(); return; }
     if (t.closest('[data-more]')) { shown += PAGE; renderRows(); return; }

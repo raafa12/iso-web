@@ -128,3 +128,73 @@ export async function sendPending({ max = 400, concurrency = 8, deadlineMs = 220
 export function presaleIsOpen(now = Date.now()) {
   return now >= Date.parse(PRESALE_OPEN) && now < Date.parse(PRESALE_CLOSE);
 }
+
+// ---------- Último aviso: "tu precio de lista acaba hoy a las 20:00" ----------
+// Solo a apuntados que aún no han comprado (pedido no cancelado con ese email).
+const LAST_SUBJECT = 'Tu precio acaba hoy a las 20:00';
+
+export async function vipEndsAt() {
+  const c = await vipConfig();
+  return Date.parse(PRESALE_OPEN) + (Number(c.vip_hours) || 24) * 3600e3;
+}
+
+export function renderLastCall(email, vip) {
+  const link = vip || `${SITE}/drop001?utm_source=email&utm_medium=ultimo-aviso&utm_campaign=isolation`;
+  const html = layout({
+    subject: LAST_SUBJECT,
+    preheader: 'Camisetas a 19,99 € y sudadera a 31,99 € hasta las 20:00',
+    kicker: 'Drop 001 · Lista prioritaria',
+    title: 'Hasta las 20:00.',
+    unsub: email,
+    footer: 'Envío gratis en Santander · Diseñado en Santander',
+    body:
+      p(`Tu ${b('−20% de la lista')} acaba hoy a las 20:00. Después, el drop vuelve a su precio.`) +
+      p(`Camisetas <s style="color:#7a766f;">24,99&nbsp;€</s> ${b('19,99&nbsp;€')}<br>Sudadera <s style="color:#7a766f;">39,99&nbsp;€</s> ${b('31,99&nbsp;€')}`) +
+      dropImage(link) +
+      button('Entrar con mi precio', link),
+  });
+  const text = `Hasta las 20:00. — Drop 001 de ISO
+Tu −20% de la lista acaba hoy a las 20:00. Después, el drop vuelve a su precio.
+Camisetas a 19,99 € (24,99 €) y sudadera a 31,99 € (39,99 €).
+
+Entrar con mi precio: ${link}
+
+Envío gratis en Santander.`;
+  return { subject: LAST_SUBJECT, html, text };
+}
+
+export async function sendLastCallOne(email) {
+  const { subject, html, text } = renderLastCall(email, await vipLink(email).catch(() => null));
+  await sendEmail({ to: email, subject, html, text, unsub: email, tags: ['ultimo-aviso-isolation'] });
+}
+
+// Apuntados (sin baja) que no tienen ningún pedido válido
+export async function lastCallTargets() {
+  const { url, headers } = sb();
+  const [w, o] = await Promise.all([
+    fetch(`${url}/rest/v1/waitlist?select=email&unsubscribed=is.false&limit=5000`, { headers }),
+    fetch(`${url}/rest/v1/orders?select=email,status&limit=5000`, { headers }),
+  ]);
+  if (!w.ok) throw new Error(`waitlist ${w.status}: ${await w.text()}`);
+  if (!o.ok) throw new Error(`orders ${o.status}: ${await o.text()}`);
+  const norm = (e) => String(e || '').trim().toLowerCase();
+  const bought = new Set((await o.json()).filter((r) => r.status !== 'cancelado').map((r) => norm(r.email)));
+  const all = [...new Set((await w.json()).map((r) => norm(r.email)))].filter((e) => e && !e.endsWith('@invitado.isowear.es'));
+  return { total: all.length, targets: all.filter((e) => !bought.has(e)) };
+}
+
+export async function sendLastCall({ concurrency = 8, deadlineMs = 22000 } = {}) {
+  const started = Date.now();
+  const { targets } = await lastCallTargets();
+  let i = 0, sent = 0;
+  const failed = [];
+  async function worker() {
+    while (i < targets.length && Date.now() - started < deadlineMs) {
+      const email = targets[i++];
+      try { await sendLastCallOne(email); sent++; } catch (e) { failed.push(String(e.message || e)); }
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  if (failed.length) console.error('Último aviso: fallos', failed.slice(0, 10));
+  return { candidates: targets.length, sent, failed: failed.length, left: targets.length - i };
+}

@@ -10,11 +10,14 @@
 //   POST { code, action: "borrar" }      -> borra para siempre un pedido ya cancelado
 //   POST { action: "vaciar", confirm: "BORRAR" } -> borra TODOS los pedidos y deja el stock de la preventa como al principio
 //   POST { action: "vip-link", name }     -> enlace con el precio de la lista prioritaria para un invitado
+//   POST { action: "ultimo-aviso" }               -> cuántos apuntados sin compra lo recibirían
+//   POST { action: "ultimo-aviso", test: email }  -> prueba a ese correo
+//   POST { action: "ultimo-aviso", send: true }   -> lo manda a todos ellos
 
 import { sb } from '../lib/email.js';
 import { sendStatusEmail } from '../lib/order-mail.js';
 import { sendStockAlerts } from '../lib/stock-mail.js';
-import { vipLink, vipShort } from '../lib/presale-mail.js';
+import { vipLink, vipShort, vipEndsAt, lastCallTargets, sendLastCallOne, sendLastCall } from '../lib/presale-mail.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -52,6 +55,23 @@ export default async (req) => {
       if (!link) return json({ error: 'Falta la clave de la lista prioritaria en Supabase' }, 500);
       const short = await vipShort(slug);
       return json({ ok: true, short, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
+    }
+
+    // Último aviso a la lista: "tu precio acaba hoy a las 20:00"
+    if (body.action === 'ultimo-aviso') {
+      const ends = await vipEndsAt();
+      if (body.test) {
+        const email = String(body.test).trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Email no válido' }, 400);
+        await sendLastCallOne(email);
+        return json({ ok: true, test: email });
+      }
+      if (body.send === true) {
+        if (Date.now() >= ends) return json({ error: 'El precio de lista ya ha terminado' }, 400);
+        return json({ ok: true, ...(await sendLastCall()) });
+      }
+      const { total, targets } = await lastCallTargets();
+      return json({ ok: true, total, pending: targets.length, ends: new Date(ends).toISOString() });
     }
 
     // Avisar a quien esperaba stock de una prenda
