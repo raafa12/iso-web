@@ -51,7 +51,7 @@ export function renderCustomer(order) {
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
     box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Pago · ${PAY[order.payment] || order.payment}</span><br><br>${howToPay(order)}`) +
-    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío · ${dlvLabel(order)}</span><br><br>${deliveryOf(order) === 'punto' ? `Lo recoges en un punto InPost cerca de tu dirección. Cuando salga te llega un aviso de InPost con el punto y el código.<br><br>` : deliveryOf(order) === 'recogida' ? `Lo recoges gratis en Santander. Te escribimos por WhatsApp para quedar.<br><br>` : ''}
+    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Envío · ${dlvLabel(order)}</span><br><br>${deliveryOf(order) === 'punto' ? `Lo recoges en un punto InPost cerca de tu dirección. Cuando salga te llega un aviso de InPost con el punto y el código.<br><br>` : deliveryOf(order) === 'recogida' ? `Lo recoges gratis en Santander. Te contactamos cuando esté listo para decirte cómo.<br><br>` : ''}
 ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}${order.notes ? `<br><span style="color:${C.dim};">${esc(order.notes)}</span>` : ''}`) +
     presale;
 

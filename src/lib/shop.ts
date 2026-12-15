@@ -37,7 +37,7 @@ export const isSantander = (cp: string) => /^390(0[1-9]|1[0-2])$/.test(cp.trim()
 // Fuera de Santander se elige: recogerlo gratis en Santander, punto de recogida InPost o a domicilio
 export type Delivery = "recogida" | "punto" | "domicilio";
 export const DELIVERY: Record<Delivery, { cents: number; title: string; sub: string }> = {
-  recogida: { cents: 0, title: "Recogida en Santander", sub: "Te escribimos por WhatsApp para quedar" },
+  recogida: { cents: 0, title: "Recogida en Santander", sub: "Te contactamos cuando esté listo para decirte cómo" },
   punto: { cents: PRESALE.pickupCents, title: "Punto InPost", sub: "Lo recoges en una tienda o taquilla InPost cerca de tu casa" },
   domicilio: { cents: SHIPPING_CENTS, title: "A domicilio", sub: "Te llega a casa" },
 };

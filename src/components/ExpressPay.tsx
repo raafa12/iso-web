@@ -46,7 +46,7 @@ export default function ExpressPay({
   const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Gratis", amount: 0 };
   const HOME = { id: "domicilio", label: "A domicilio", detail: "Te llega a casa", amount: DELIVERY.domicilio.cents };
   const POINT = { id: "punto", label: "Punto de recogida InPost", detail: "Lo recoges cerca de tu casa", amount: DELIVERY.punto.cents };
-  const PICK = { id: "recogida", label: "Recogida en Santander", detail: "Gratis · quedamos por WhatsApp", amount: 0 };
+  const PICK = { id: "recogida", label: "Recogida en Santander", detail: "Gratis · te contactamos cuando esté listo", amount: 0 };
   const options = (free: boolean) => (free ? [FREE] : [HOME, POINT, PICK]);
 
   // Si cambia el carrito (talla, cantidad), se actualiza el importe del monedero
