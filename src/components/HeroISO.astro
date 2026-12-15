@@ -148,7 +148,7 @@ const FAN = [
 <script>
   // a las 21:00 los básicos se abren: enciende los avisos "New" sin recargar
   {
-    const at = Date.parse("2026-12-15T21:00:00+01:00");
+    const at = Date.parse("2099-01-01T00:00:00+01:00");
     const tick = () => { if (Date.now() >= at) { document.documentElement.classList.add("basicos-open"); return true; } return false; };
     if (!tick()) { const id = window.setInterval(() => { if (tick()) window.clearInterval(id); }, 20000); }
   }

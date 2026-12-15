@@ -16,7 +16,7 @@ export const WHATSAPP = "34690342138";
 export const STRIPE_ENABLED = import.meta.env.PUBLIC_STRIPE_ENABLED === "1";
 // Clásicos (camisetas y sudaderas con el logo): se ven siempre y se pueden comprar desde CLASSICS_OPEN_AT
 // (bajo pedido, con los mismos envíos y plazos que el drop). En Supabase tienen que estar active = true.
-export const CLASSICS_OPEN_AT = Date.parse("2026-12-15T21:00:00+01:00");
+export const CLASSICS_OPEN_AT = Date.parse("2099-01-01T00:00:00+01:00");  // apertura manual: se cambia cuando Rafa lo diga
 declare const __BUILD_TIME__: number;
 // Primera pintura = lo que había al generar la web; después de montar, la hora real (ver liveClassics)
 let classicsLive = __BUILD_TIME__ >= CLASSICS_OPEN_AT;
