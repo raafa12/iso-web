@@ -44,7 +44,7 @@ function stockLabel(left: number | null, veiled = false, opensIn: string | null 
   if (veiled) return opensIn ? { text: `Abre en ${opensIn}`, cls: " soon" } : { text: "Disponible 14.12", cls: "" };
   if (left == null || left > FEW_STOCK) return { text: "Unidades limitadas", cls: "" };
   if (left > LAST_STOCK) return { text: "Quedan pocas unidades", cls: " low" };
-  return { text: left === 1 ? "Última unidad" : "Últimas unidades", cls: " low last" };
+  return { text: left === 1 ? "¡Solo queda una!" : "Últimas unidades", cls: " low last" };
 }
 
 
