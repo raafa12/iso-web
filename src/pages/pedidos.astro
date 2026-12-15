@@ -571,7 +571,7 @@ import Layout from '../layouts/Layout.astro';
       <div class="pd-vip"><input data-vipname placeholder="Persona o grupo (p. ej. Equipo senior)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
       <div data-vipout></div></div>`;
     const last = Date.now() < Date.parse('2026-12-15T20:00:00+01:00') ? `<div class="pd-block"><h3>Último aviso a la lista · acaba a las 20:00</h3>
-      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Correo «Te queda 1 hora» con su enlace personal. Mándalo a las 19:00. Solo a los apuntados que todavía no han comprado.</p>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Correo «Te queda 1 hora» con su enlace personal. Sale solo hoy a las 19:00; no hay que pulsar nada. Solo a los apuntados que todavía no han comprado.</p>
       <div class="pd-vip"><input data-lctest type="email" placeholder="Tu correo para la prueba" autocomplete="off" /><button type="button" class="pd-btn" data-lc="test">Mandar prueba</button></div>
       <div class="pd-vip" style="margin-top:.6rem"><button type="button" class="pd-btn" data-lc="count">Ver a cuántos llega</button></div>
       <div data-lcout></div></div>` : '';
@@ -675,7 +675,7 @@ import Layout from '../layouts/Layout.astro';
         out.innerHTML = `<p style="margin:.7rem 0;font-size:.88rem">${r.pending} de ${r.total} apuntados no han comprado.</p>
           ${(() => { try { return localStorage.getItem('iso_lc_sent'); } catch { return null; } })()
             ? '<p style="font-size:.86rem;color:var(--muted-light)">Ya lo mandaste desde este móvil.</p>'
-            : r.pending ? `<button type="button" class="pd-btn" data-lc="send">Mandar a los ${r.pending}</button>` : ''}`;
+            : ''}`;
       } else if (mode === 'send') {
         if (!confirm('¿Mandar el último aviso ahora? No se puede deshacer.')) return;
         const r = await api('POST', { action: 'ultimo-aviso', send: true });
