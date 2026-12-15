@@ -62,8 +62,8 @@ const FAN = [
     {FAN.map((c, i) => (
       <a href={`/drop001?p=${c.id}`} class="hx-card" style={`--i:${i}`}>
         <span class="hx-card-in">
-          <span class="hx-card-face"><img src={`/drop/${c.a}.webp`} alt="" loading="lazy" /></span>
-          <span class="hx-card-face hx-card-back"><img src={`/drop/${c.b}.webp`} alt="" loading="lazy" /></span>
+          <span class="hx-card-face"><img src={`/drop/hero/${c.a}.webp`} alt="" decoding="async" /></span>
+          <span class="hx-card-face hx-card-back"><img src={`/drop/hero/${c.b}.webp`} alt="" decoding="async" /></span>
         </span>
         <span class="hx-card-tag"><b>{c.name}</b><span>{c.price}</span></span>
       </a>
@@ -116,7 +116,7 @@ const FAN = [
       <div class="hx-strip-track">
         {[...FAN, ...FAN].map((c, i) => (
           <a href={`/drop001?p=${c.id}`} class="hx-strip-item" aria-hidden={i >= FAN.length ? "true" : undefined} tabindex={i >= FAN.length ? -1 : undefined}>
-            <img src={`/drop/${c.a}.webp`} alt={i < FAN.length ? c.name : ""} loading="lazy" />
+            <img src={`/drop/hero/${c.a}.webp`} alt={i < FAN.length ? c.name : ""} decoding="async" width="640" height="800" />
             <span>{c.name}</span>
           </a>
         ))}
@@ -219,7 +219,10 @@ const FAN = [
     if (strip && !reduce) {
       const SPEED = 22; // px por segundo
       let pos = 0, last = 0, holdUntil = 0, touching = false, mine = false;
-      const half = () => (strip.scrollWidth) / 2;
+      // largo exacto de una vuelta: de la 1.ª prenda a su copia (así el salto al dar la vuelta no se nota)
+      const items = strip.querySelectorAll<HTMLElement>('.hx-strip-item');
+      const n = items.length / 2;
+      const half = () => (items[n] && items[0] ? items[n].offsetLeft - items[0].offsetLeft : strip.scrollWidth / 2);
       const wrap = () => {
         const h = half();
         if (h <= 0) return;
@@ -796,8 +799,7 @@ const FAN = [
     .hx-card-face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; }
     .hx-card-face img {
       width: 100%; height: 100%; object-fit: contain;
-      /* prenda negra sobre fondo negro: un filo de luz y sombra para que se despegue */
-      filter: drop-shadow(0 0 1px rgba(242, 237, 229, 0.35)) drop-shadow(0 0 18px rgba(126, 200, 227, 0.12)) drop-shadow(0 28px 30px rgba(0, 0, 0, 0.8));
+      /* el filo de luz, el brillo y la sombra van ya dentro de la imagen (más fluido que filtros en vivo) */
     }
     .hx-card-back { transform: rotateY(180deg); }
     .hx-card-tag {
@@ -833,14 +835,13 @@ const FAN = [
     @keyframes hx-strip-in { from { opacity: 0; transform: translateY(18px); } }
     :global(html.drop-open) .hx-strip::-webkit-scrollbar { display: none; }
     /* el desfile lo mueve el script (scroll nativo): al deslizar con el dedo responde al momento y con inercia */
-    .hx-strip-track { display: flex; width: max-content; gap: 1.1rem; padding: 0 var(--pad, 1.25rem); }
+    .hx-strip-track { display: flex; width: max-content; gap: 0.6rem; padding: 0 var(--pad, 1.25rem); }
     .hx-strip-item {
       flex: 0 0 auto; width: min(38vw, 190px); text-decoration: none; color: inherit;
       display: flex; flex-direction: column; gap: 0.45rem;
     }
     .hx-strip-item img {
-      width: 100%; aspect-ratio: 4 / 5; object-fit: contain;
-      filter: drop-shadow(0 0 1px rgba(242, 237, 229, 0.35)) drop-shadow(0 0 14px rgba(126, 200, 227, 0.14)) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.8));
+      width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain;
       transition: transform 0.25s var(--ease-out);
     }
     .hx-strip-item:active img { transform: scale(0.96); }
