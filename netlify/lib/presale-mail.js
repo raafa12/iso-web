@@ -131,7 +131,7 @@ export function presaleIsOpen(now = Date.now()) {
 
 // ---------- Último aviso: "tu precio de lista acaba hoy a las 20:00" ----------
 // Solo a apuntados que aún no han comprado (pedido no cancelado con ese email).
-const LAST_SUBJECT = 'Tu precio acaba hoy a las 20:00';
+const LAST_SUBJECT = 'Te queda 1 hora';
 
 export async function vipEndsAt() {
   const c = await vipConfig();
@@ -144,17 +144,17 @@ export function renderLastCall(email, vip) {
     subject: LAST_SUBJECT,
     preheader: 'Camisetas a 19,99 € y sudadera a 31,99 € hasta las 20:00',
     kicker: 'Drop 001 · Lista prioritaria',
-    title: 'Hasta las 20:00.',
+    title: 'Te queda 1 hora.',
     unsub: email,
     footer: 'Envío gratis en Santander · Diseñado en Santander',
     body:
-      p(`Tu ${b('−20% de la lista')} acaba hoy a las 20:00. Después, el drop vuelve a su precio.`) +
+      p(`Solo hasta las 20:00.`) +
       p(`Camisetas <s style="color:#7a766f;">24,99&nbsp;€</s> ${b('19,99&nbsp;€')}<br>Sudadera <s style="color:#7a766f;">39,99&nbsp;€</s> ${b('31,99&nbsp;€')}`) +
       dropImage(link) +
       button('Entrar con mi precio', link),
   });
-  const text = `Hasta las 20:00. — Drop 001 de ISO
-Tu −20% de la lista acaba hoy a las 20:00. Después, el drop vuelve a su precio.
+  const text = `Te queda 1 hora. — Drop 001 de ISO
+Solo hasta las 20:00.
 Camisetas a 19,99 € (24,99 €) y sudadera a 31,99 € (39,99 €).
 
 Entrar con mi precio: ${link}

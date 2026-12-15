@@ -46,9 +46,9 @@ export const EMAIL_IMAGES = {
       "w": 235,
       "h": 66
     },
-    "Hasta las 20:00.": {
-      "src": "/email/t/t-hasta-las-20-00.png",
-      "w": 362,
+    "Te queda 1 hora.": {
+      "src": "/email/t/t-te-queda-1-hora.png",
+      "w": 354,
       "h": 66
     }
   },
