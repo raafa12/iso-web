@@ -38,7 +38,7 @@ interface Item extends Variant {
 
 const ALL_SIZES = ["XS", "S", "M", "L", "XL", "2XL"];
 // Orden de la cuadrícula: estas primero
-const FIRST = ["iso-classic-tee-white", "iso-classic-tee-black", "iso-classic-hoodie-grey", "iso-classic-hoodie-black", "iso-classic-tee-grey"];
+const FIRST = ["iso-classic-tee-white", "iso-classic-tee-black", "iso-classic-tee-grey", "iso-classic-hoodie-grey", "iso-classic-hoodie-black"];
 const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
 
 // en prendas oscuras el logo de un color es blanco; en claras, negro
