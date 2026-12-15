@@ -103,7 +103,7 @@ export function Gallery({
   return (
     <div className={`ps-gallery-wrap ${className}`}>
       <div className="ps-gallery" ref={strip} onScroll={onScroll} onTouchStart={() => { touched.current = true; }} onPointerDown={() => { touched.current = true; }}>
-        {badge && <span className="ps-badge big">{badge}</span>}
+        {badge && <span className={`ps-badge big${badge === "New" ? " new" : ""}`}>{badge}</span>}
         {items.map((it, i) => (
           // Mismo orden en móvil y ordenador: producto primero y luego las fotos
           <figure

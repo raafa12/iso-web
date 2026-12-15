@@ -704,3 +704,6 @@
   background: var(--accent); color: #0b0d10; font-size: 11px; font-weight: 800; align-items: center; justify-content: center;
 }
 @media (max-width: 760px) { .ps-cartbtn { position: fixed; } }
+
+/* Básicos recién abiertos: "New" en el mismo sitio que antes ponía "Agotado" */
+.ps-badge.new { background: var(--accent); color: #0b0d10; }
