@@ -116,8 +116,8 @@ import Layout from '../layouts/Layout.astro';
   .pd-pick h3 .pd-k { font-size: 0.66rem; }
   .pd-pick .sz.late { border-color: #e8d27a; color: #e8d27a; }
   .pd-pick-note { margin-top: 0.6rem; font-size: 0.78rem; color: var(--muted-light); }
-  .pd-stat.drop { border-left: 3px solid #ff8a5c; }
-  .pd-stat.col { border-left: 3px solid var(--accent); }
+  .bd-drop { background: #ff8a5c; } .bd-col { background: var(--accent); } .bd-ship { background: #6b6b6b; }
+  .pd-block .pd-paylist li.pd-bd-total { border-top: 1px solid rgba(255,255,255,0.25); }
   .pd-addr { background: var(--surface); padding: 0.75rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.92rem; line-height: 1.5; color: var(--white-dim); position: relative; }
   .pd-addr b { color: var(--white); }
   .pd-addr .pd-copy { position: absolute; top: 0.6rem; right: 0.6rem; }
@@ -542,10 +542,21 @@ import Layout from '../layouts/Layout.astro';
       ${tile('Últimos 7 días', eur(sum(week)), pl(week.length, 'pedido', 'pedidos'))}
       ${tile('Por cobrar', eur(sum(pend)), pl(pend.length, 'pedido', 'pedidos'))}
       ${tile('Ticket medio', paid.length ? eur(Math.round(sum(paid) / paid.length)) : '—')}
-      ${tile('Drop 001', eur(lines(paid, true)), `${pl(units(paid, true), 'prenda', 'prendas')} · sin envío`, 'drop')}
-      ${tile('Colección', eur(lines(paid, false)), `${pl(units(paid, false), 'prenda', 'prendas')} · sin envío`, 'col')}
-      ${tile('Envíos', eur(paid.reduce((s, o) => s + (o.shipping_cents || 0), 0)), `${pl(paid.filter((o) => o.shipping_cents).length, 'pedido', 'pedidos')} con envío · drop + colección + envíos = cobrado`, 'wide')}
     </div>`;
+
+    // De dónde sale lo cobrado: prendas del drop + prendas de la colección + envíos = cobrado en total
+    const parts = [
+      { c: 'bd-drop', label: 'Drop 001', sub: pl(units(paid, true), 'prenda', 'prendas'), v: lines(paid, true) },
+      { c: 'bd-col', label: 'Colección', sub: pl(units(paid, false), 'prenda', 'prendas'), v: lines(paid, false) },
+      { c: 'bd-ship', label: 'Envíos', sub: pl(paid.filter((o) => o.shipping_cents).length, 'pedido con envío', 'pedidos con envío'), v: paid.reduce((s, o) => s + (o.shipping_cents || 0), 0) },
+    ];
+    const ptot = sum(paid) || 1;
+    const breakdown = paid.length ? `<div class="pd-block"><h3>De dónde sale lo cobrado</h3>
+      <div class="pd-paybar">${parts.filter((x) => x.v).map((x) => { const pct = Math.round((x.v / ptot) * 100); return `<span class="${x.c}" style="flex:${Math.max(pct, 1)}">${pct >= 12 ? `${pct} %` : ''}</span>`; }).join('')}</div>
+      <ul class="pd-paylist">${parts.map((x) => `<li><i class="pd-paydot ${x.c}"></i>
+        <div><b>${x.label}</b><small>${x.sub} · ${Math.round((x.v / ptot) * 100)} %</small></div>
+        <strong>${eur(x.v)}</strong></li>`).join('')}
+        <li class="pd-bd-total"><i></i><div><b>Cobrado en total</b><small>${pl(paid.length, 'pedido', 'pedidos')}</small></div><strong>${eur(sum(paid))}</strong></li></ul></div>` : '';
 
     // Por forma de pago: cobrado, pendiente y peso de cada una
     const METHODS: [string, string][] = [['tarjeta', 'Tarjeta / Apple Pay'], ['bizum', 'Bizum'], ['contrarreembolso', 'Contrarreembolso'], ['paypal', 'PayPal']];
@@ -636,16 +647,7 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    const invite = `<div class="pd-block"><h3>Enlace con descuento para invitados</h3>
-      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Mismo −20% que la lista prioritaria y las mismas 24 h (lunes 20:00 → martes 20:00). Vale para una persona o para un grupo entero: pon un nombre (\"Mario\", \"Equipo senior\"…) y mándalo.</p>
-      <div class="pd-vip"><input data-vipname placeholder="Persona o grupo (p. ej. Equipo senior)" autocomplete="off" /><button type="button" class="pd-btn" data-viplink>Crear enlace</button></div>
-      <div data-vipout></div></div>`;
-    const last = Date.now() < Date.parse('2026-12-15T20:00:00+01:00') ? `<div class="pd-block"><h3>Último aviso a la lista · acaba a las 20:00</h3>
-      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Correo «Te queda 1 hora» con su enlace personal. Sale solo hoy a las 19:00; no hay que pulsar nada. Solo a los apuntados que todavía no han comprado.</p>
-      <div class="pd-vip"><input data-lctest type="email" placeholder="Tu correo para la prueba" autocomplete="off" /><button type="button" class="pd-btn" data-lc="test">Mandar prueba</button></div>
-      <div class="pd-vip" style="margin-top:.6rem"><button type="button" class="pd-btn" data-lc="count">Ver a cuántos llega</button></div>
-      <div data-lcout></div></div>` : '';
-    return stats + byPay + last + tally + ctally + invite + avisos + legend + reset;
+    return stats + breakdown + byPay + tally + ctally + avisos + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -712,23 +714,6 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
-  async function vipLinkFor(btn: HTMLButtonElement) {
-    const name = $<HTMLInputElement>('[data-vipname]').value.trim();
-    if (!name) { toast('Pon un nombre', true); return; }
-    btn.disabled = true;
-    try {
-      const r = await api('POST', { action: 'vip-link', name });
-      const link = r.short || r.link;
-      const msg = `Acceso prioritario. 20% de descuento en todo el drop de ISO las primeras 24h\n${link}`;
-      $('[data-vipout]').innerHTML = `<p class="pd-vip-link">${esc(link)}</p>
-        <div class="pd-vip"><button type="button" class="pd-btn" data-copy="${esc(link)}">Copiar enlace</button>
-        <a class="pd-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Mandar por WhatsApp</a></div>`;
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'Error', true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
 
   async function lastCall(btn: HTMLButtonElement) {
     const mode = btn.dataset.lc;
@@ -812,8 +797,6 @@ import Layout from '../layouts/Layout.astro';
     const t = e.target as HTMLElement;
     const tb = t.closest<HTMLButtonElement>('[data-tab]');
     if (tb) { tab = tb.dataset.tab as Tab; render(); window.scrollTo({ top: 0 }); return; }
-    const vl = t.closest<HTMLButtonElement>('[data-viplink]');
-    if (vl) { vipLinkFor(vl); return; }
     const lc = t.closest<HTMLButtonElement>('[data-lc]');
     if (lc) { lastCall(lc); return; }
     const chip = t.closest<HTMLButtonElement>('[data-filter]');
