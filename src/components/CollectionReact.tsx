@@ -336,10 +336,6 @@ export default function CollectionReact({
             )}
 
             <div className="ps-info">
-              <p className="ps-kicker">
-                <span className="ps-dot" aria-hidden="true" />
-                {canBuy(item.id) ? "Best seller · Siempre disponible" : "Best seller"}
-              </p>
               <div className="ps-head">
                 <h3 className="ps-title">{item.model.name}</h3>
                 <p className="ps-big-price">{eur(item.model.price_cents)}</p>
