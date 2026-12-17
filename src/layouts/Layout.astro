@@ -84,7 +84,7 @@ import "@fontsource/barlow/latin-600.css";
       // drop abierto (o ?demo / ?abierta): "Disponible 14.12" pasa a "Ya disponible"
       if (Date.now() >= Date.parse(openAt) || /[?&](demo|abierta)\b/.test(q)) document.documentElement.classList.add("drop-open");
       // básicos a la venta (o ?basicos): avisos de "New" en la portada
-      if (Date.now() >= Date.parse("2099-01-01T00:00:00+01:00") || /[?&]basicos\b/.test(q)) document.documentElement.classList.add("basicos-open");
+      if (Date.now() >= Date.parse("2026-12-17T00:00:00+01:00") || /[?&]basicos\b/.test(q)) document.documentElement.classList.add("basicos-open");
       if (/[?&]teaser\b/.test(q) || (Date.now() < Date.parse(reveal) && !/[?&]reveal\b/.test(q))) document.documentElement.classList.add("teaser");
     </script>
     <script is:inline>

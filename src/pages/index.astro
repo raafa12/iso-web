@@ -21,7 +21,7 @@ import Footer from '../components/Footer.astro';
     <div id="perchero">
       <div class="bx-head only-basicos">
         <span class="bx-new">New</span>
-        <h2>Los básicos, ya a la venta.</h2>
+        <h2>Los básicos, ya a la venta. <span class="bx-pack">2 camisetas por 35 €</span></h2>
         <a href="/collection">Ver todos <span aria-hidden="true">→</span></a>
       </div>
       <RackReact client:visible products={RACK_ORDER} title="" />
@@ -42,6 +42,7 @@ import Footer from '../components/Footer.astro';
     margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 900; text-transform: uppercase;
     font-size: clamp(1.8rem, 5vw, 3rem); line-height: 0.95; letter-spacing: -0.01em;
   }
+  .bx-pack { display: block; margin-top: 0.35rem; font-size: 0.5em; color: var(--accent); letter-spacing: 0.02em; }
   .bx-new {
     align-self: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
     background: var(--accent); color: #0b0d10; padding: 0.3rem 0.5rem;

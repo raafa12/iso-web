@@ -132,7 +132,7 @@ const FAN = [
           <div class="hx-run">
             {[...(items as string[]), ...(items as string[]), ...(items as string[])].map((t) => (
               <>
-                <span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Hoy · 20:00</span><span class="only-open">Ya disponible</span>'} /> : t === "Envío gratis en Santander" ? <Fragment set:html={'<span class="only-basicos">Básicos · New</span><span class="no-basicos">Envío gratis en Santander</span>'} /> : t}</span>
+                <span>{t === "Disponible 14.12" ? <Fragment set:html={'<span class="only-pre">Hoy · 20:00</span><span class="only-open">Ya disponible</span>'} /> : t === "Envío gratis en Santander" ? <Fragment set:html={'<span class="only-basicos">Básicos · 2 camisetas por 35 €</span><span class="no-basicos">Envío gratis en Santander</span>'} /> : t}</span>
                 <svg class="hx-dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M10 1.5v17M1.5 10h17M4 4c3 3 3 9 0 12M16 4c-3 3-3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
               </>
             ))}
@@ -148,7 +148,7 @@ const FAN = [
 <script>
   // a las 21:00 los básicos se abren: enciende los avisos "New" sin recargar
   {
-    const at = Date.parse("2099-01-01T00:00:00+01:00");
+    const at = Date.parse("2026-12-17T00:00:00+01:00");
     const tick = () => { if (Date.now() >= at) { document.documentElement.classList.add("basicos-open"); return true; } return false; };
     if (!tick()) { const id = window.setInterval(() => { if (tick()) window.clearInterval(id); }, 20000); }
   }

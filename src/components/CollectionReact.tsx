@@ -551,6 +551,7 @@ function Card({
         >
           <span className="ps-thumb">
             {!canBuy(it.id) ? <span className="ps-badge">Agotado</span> : isClassic(it.id) && <span className="ps-badge new">New</span>}
+            {canBuy(it.id) && isClassicTee(it.id) && <span className="ps-badge pack">2 × 35 €</span>}
             {imgs.map((src, k) => (
               <img key={src} className={`ps-img${k === shownIdx ? " on" : ""}${src === photo || src === cover ? " is-photo" : ""}`} src={src} alt="" loading="lazy" draggable={false} />
             ))}
