@@ -181,3 +181,8 @@
   transition: box-shadow 0.2s;
 }
 .cl-card-dot.on { box-shadow: 0 0 0 2px #0d0d0d, 0 0 0 3px rgba(242, 237, 229, 0.7); }
+
+/* Aviso de Navidad al elegir talla (básicos) */
+.ps-size-xmas { margin: 10px 0 0; font-size: 13px; color: var(--muted, #9a9a9a); display: flex; align-items: center; gap: 7px; }
+.ps-size-xmas::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
+.ps-size-xmas.on { color: var(--accent, #6ec1ff); }

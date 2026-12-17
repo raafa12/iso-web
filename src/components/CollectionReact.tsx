@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useClassicsOpen } from "./useClassics";
 import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
-import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee } from "../lib/shop";
+import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee, classicSizeXmas } from "../lib/shop";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
@@ -37,7 +37,6 @@ interface Item extends Variant {
   model: Model;
 }
 
-const ALL_SIZES = ["XS", "S", "M", "L", "XL", "2XL"];
 // Orden de la cuadrícula: estas primero
 const FIRST = ["iso-classic-tee-white", "iso-classic-tee-black", "iso-classic-tee-grey", "iso-classic-hoodie-black", "iso-classic-hoodie-grey"];
 const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
@@ -407,15 +406,18 @@ export default function CollectionReact({
                   <span>Talla</span>
                 </div>
                 <div className="ps-sizes" role="group" aria-label="Elige tu talla">
-                  {ALL_SIZES.map((s) => {
-                    const ok = item.sizes.includes(s);
+                  {item.sizes.map((s) => {
                     return (
-                      <button key={s} type="button" disabled={!ok} aria-pressed={size === s} className={size === s ? "on" : ""} onClick={() => setSize(s)}>
+                      <button key={s} type="button" aria-pressed={size === s} className={size === s ? "on" : ""} onClick={() => setSize(s)}>
                         {s}
                       </button>
                     );
                   })}
                 </div>
+                {(() => {
+                  const x = size && isClassic(item.id) ? classicSizeXmas(item.id, size) : null;
+                  return x && <p className={`ps-size-xmas${x.early ? " on" : ""}`} aria-live="polite">{x.text}</p>;
+                })()}
                 <SizeGuideInline key={item.id} kind={guideKindOf(item.id)} />
               </div>
 
