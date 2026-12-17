@@ -116,8 +116,8 @@ import Layout from '../layouts/Layout.astro';
   .pd-pick h3 .pd-k { font-size: 0.66rem; }
   .pd-pick .sz.late { border-color: #e8d27a; color: #e8d27a; }
   .pd-pick-note { margin-top: 0.6rem; font-size: 0.78rem; color: var(--muted-light); }
-  .bd-drop { background: #ff8a5c; } .bd-col { background: var(--accent); } .bd-ship { background: #6b6b6b; }
-  .pd-block .pd-paylist li.pd-bd-total { border-top: 1px solid rgba(255,255,255,0.25); }
+  .pd-stat.drop { border-left: 3px solid #ff8a5c; }
+  .pd-stat.col { border-left: 3px solid var(--accent); }
   .pd-addr { background: var(--surface); padding: 0.75rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.92rem; line-height: 1.5; color: var(--white-dim); position: relative; }
   .pd-addr b { color: var(--white); }
   .pd-addr .pd-copy { position: absolute; top: 0.6rem; right: 0.6rem; }
@@ -542,21 +542,10 @@ import Layout from '../layouts/Layout.astro';
       ${tile('Últimos 7 días', eur(sum(week)), pl(week.length, 'pedido', 'pedidos'))}
       ${tile('Por cobrar', eur(sum(pend)), pl(pend.length, 'pedido', 'pedidos'))}
       ${tile('Ticket medio', paid.length ? eur(Math.round(sum(paid) / paid.length)) : '—')}
+      ${tile('Drop 001', eur(lines(paid, true)), `${pl(units(paid, true), 'prenda', 'prendas')} · sin envío`, 'drop')}
+      ${tile('Colección', eur(lines(paid, false)), `${pl(units(paid, false), 'prenda', 'prendas')} · sin envío`, 'col')}
+      ${tile('Envíos', eur(paid.reduce((s, o) => s + (o.shipping_cents || 0), 0)), `${pl(paid.filter((o) => o.shipping_cents).length, 'pedido', 'pedidos')} con envío · drop + colección + envíos = cobrado`, 'wide')}
     </div>`;
-
-    // De dónde sale lo cobrado: prendas del drop + prendas de la colección + envíos = cobrado en total
-    const parts = [
-      { c: 'bd-drop', label: 'Drop 001', sub: pl(units(paid, true), 'prenda', 'prendas'), v: lines(paid, true) },
-      { c: 'bd-col', label: 'Colección', sub: pl(units(paid, false), 'prenda', 'prendas'), v: lines(paid, false) },
-      { c: 'bd-ship', label: 'Envíos', sub: pl(paid.filter((o) => o.shipping_cents).length, 'pedido con envío', 'pedidos con envío'), v: paid.reduce((s, o) => s + (o.shipping_cents || 0), 0) },
-    ];
-    const ptot = sum(paid) || 1;
-    const breakdown = paid.length ? `<div class="pd-block"><h3>De dónde sale lo cobrado</h3>
-      <div class="pd-paybar">${parts.filter((x) => x.v).map((x) => { const pct = Math.round((x.v / ptot) * 100); return `<span class="${x.c}" style="flex:${Math.max(pct, 1)}">${pct >= 12 ? `${pct} %` : ''}</span>`; }).join('')}</div>
-      <ul class="pd-paylist">${parts.map((x) => `<li><i class="pd-paydot ${x.c}"></i>
-        <div><b>${x.label}</b><small>${x.sub} · ${Math.round((x.v / ptot) * 100)} %</small></div>
-        <strong>${eur(x.v)}</strong></li>`).join('')}
-        <li class="pd-bd-total"><i></i><div><b>Cobrado en total</b><small>${pl(paid.length, 'pedido', 'pedidos')}</small></div><strong>${eur(sum(paid))}</strong></li></ul></div>` : '';
 
     // Por forma de pago: cobrado, pendiente y peso de cada una
     const METHODS: [string, string][] = [['tarjeta', 'Tarjeta / Apple Pay'], ['bizum', 'Bizum'], ['contrarreembolso', 'Contrarreembolso'], ['paypal', 'PayPal']];
@@ -647,7 +636,7 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + breakdown + byPay + tally + ctally + avisos + legend + reset;
+    return stats + byPay + tally + ctally + avisos + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
