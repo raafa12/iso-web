@@ -100,6 +100,24 @@ import Layout from '../layouts/Layout.astro';
   .pd-garments li { display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; }
   .pd-size { flex: none; min-width: 2.3rem; text-align: center; background: var(--white); color: var(--bg); font: 900 0.9rem var(--font-display); padding: 0.3rem 0.4rem; }
   .pd-garments em { font-style: normal; color: var(--muted-light); }
+  /* Drop 001 frente a Colección */
+  .pd-k { display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.12rem 0.4rem; margin-right: 0.45rem; vertical-align: 0.08em; border: 1px solid; }
+  .pd-k.drop { color: #ff8a5c; border-color: rgba(255, 138, 92, 0.5); }
+  .pd-k.col { color: var(--accent); border-color: rgba(126, 200, 227, 0.5); }
+  .pd-k.mix { color: #e8d27a; border-color: rgba(232, 210, 122, 0.5); }
+  .pd-ghead { font-size: 0.66rem !important; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.35rem; }
+  .pd-ghead:first-child { margin-top: 0; }
+  .pd-ghead.drop { color: #ff8a5c; }
+  .pd-ghead.col { color: var(--accent); }
+  .pd-late { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #e8d27a; margin-left: 0.3rem; }
+  .pd-note.late { border-color: rgba(232, 210, 122, 0.5); color: #e8d27a; font-style: normal; }
+  .pd-pick.drop { border-left: 3px solid #ff8a5c; }
+  .pd-pick.col { border-left: 3px solid var(--accent); }
+  .pd-pick h3 .pd-k { font-size: 0.66rem; }
+  .pd-pick .sz.late { border-color: #e8d27a; color: #e8d27a; }
+  .pd-pick-note { margin-top: 0.6rem; font-size: 0.78rem; color: var(--muted-light); }
+  .pd-stat.drop { border-left: 3px solid #ff8a5c; }
+  .pd-stat.col { border-left: 3px solid var(--accent); }
   .pd-addr { background: var(--surface); padding: 0.75rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.92rem; line-height: 1.5; color: var(--white-dim); position: relative; }
   .pd-addr b { color: var(--white); }
   .pd-addr .pd-copy { position: absolute; top: 0.6rem; right: 0.6rem; }
@@ -220,6 +238,8 @@ import Layout from '../layouts/Layout.astro';
 
   const FILTERS: [string, string, (o: Order) => boolean][] = [
     ['todos', 'Todos', () => true],
+    ['drop', 'Drop 001', (o) => dropItems(o).length > 0],
+    ['col', 'Colección', (o) => colItems(o).length > 0],
     ['enviados', 'Enviados', (o) => ['sent', 'done'].includes(kind(o))],
     ['sinpagar', 'Pago sin terminar', (o) => kind(o) === 'wait'],
     ['cancelados', 'Cancelados', (o) => kind(o) === 'cancel'],
@@ -246,6 +266,20 @@ import Layout from '../layouts/Layout.astro';
     return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   };
   const short = (n: string) => n.replace(/^ISO\s+/i, '');
+  // Drop 001 (unidades limitadas, ya estampado) frente a Colección (básicos bajo pedido)
+  const isDrop = (i: Item) => !!i.presale;
+  const dropItems = (o: Order) => o.items.filter(isDrop);
+  const colItems = (o: Order) => o.items.filter((i) => !isDrop(i));
+  const mixOf = (o: Order) => (dropItems(o).length ? (colItems(o).length ? 'mix' : 'drop') : 'col');
+  const MIX: Record<string, string> = { drop: 'Drop 001', col: 'Colección', mix: 'Drop + Colección' };
+  const mixTag = (o: Order) => `<span class="pd-k ${mixOf(o)}">${MIX[mixOf(o)]}</span>`;
+  // Básicos que salen desde el 28 dic (mismo dato que src/lib/shop.ts y netlify/lib/order-mail.js)
+  const XMAS_ON = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
+  const late = (i: Item) => XMAS_ON && !isDrop(i) && !(
+    i.product_id.startsWith('iso-classic-tee') ||
+    (i.product_id.startsWith('iso-classic-hoodie-grey') && ['M', 'L', 'XL'].includes(i.size)) ||
+    (i.product_id.startsWith('iso-classic-hoodie-black') && ['M', 'L'].includes(i.size)));
+  const hasLate = (o: Order) => o.items.some(late);
   const first = (n: string) => String(n || '').trim().split(/\s+/)[0];
   const qtyOf = (o: Order) => o.items.reduce((a, i) => a + i.qty, 0);
   const isLate = (o: Order) => kind(o) === 'charge' && Date.now() - Date.parse(o.created_at) > 24 * 36e5;
@@ -350,7 +384,7 @@ import Layout from '../layouts/Layout.astro';
         <span class="pd-task-name">${isNew(o) ? '<span class="pd-new">NUEVO</span>' : ''}${esc(o.name)}</span>
         <span class="pd-task-total">${eur(o.total_cents)}</span>
       </div>
-      <p class="pd-task-meta">${PAY[o.payment] || esc(o.payment)} · ${ago(o.created_at)}${late ? ' · <b>lleva +24 h sin pagar</b>' : ''}${o.reminder_sent_at ? ' · recordatorio enviado' : ''}</p>
+      <p class="pd-task-meta">${mixTag(o)}${PAY[o.payment] || esc(o.payment)} · ${ago(o.created_at)}${late ? ' · <b>lleva +24 h sin pagar</b>' : ''}${o.reminder_sent_at ? ' · recordatorio enviado' : ''}</p>
       <div class="pd-check">${how}</div>
       <ul class="pd-garments">${garments(o)}</ul>
       <div class="pd-task-actions">
@@ -364,8 +398,11 @@ import Layout from '../layouts/Layout.astro';
     </article>`;
   }
 
-  const garments = (o: Order) => o.items.map((i) =>
-    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(i.name))}${i.presale ? ' <em>· drop</em>' : ''}</span></li>`).join('');
+  const gLine = (i: Item) =>
+    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(i.name))}${late(i) ? ' <span class="pd-late">sale 28 dic</span>' : ''}</span></li>`;
+  const garments = (o: Order) => [['drop', dropItems(o)], ['col', colItems(o)]]
+    .filter(([, l]) => (l as Item[]).length)
+    .map(([k, l]) => `<li class="pd-ghead ${k}">${MIX[k as string]}</li>` + (l as Item[]).map(gLine).join('')).join('');
 
   function viewCobrar() {
     const list = orders.filter((o) => kind(o) === 'charge').reverse(); // los más antiguos primero
@@ -385,8 +422,9 @@ import Layout from '../layouts/Layout.astro';
         <span class="pd-task-name">${isNew(o) ? '<span class="pd-new">NUEVO</span>' : ''}${esc(o.name)}</span>
         <span class="pd-task-total">${qtyOf(o)} ${qtyOf(o) === 1 ? 'prenda' : 'prendas'}</span>
       </div>
-      <p class="pd-task-meta">${esc(o.code)} · pagado ${o.paid_at ? ago(o.paid_at) : ago(o.created_at)} · ${PAY[o.payment] || esc(o.payment)} · ${eur(o.total_cents)}</p>
+      <p class="pd-task-meta">${mixTag(o)}${esc(o.code)} · pagado ${o.paid_at ? ago(o.paid_at) : ago(o.created_at)} · ${PAY[o.payment] || esc(o.payment)} · ${eur(o.total_cents)}</p>
       <ul class="pd-garments">${garments(o)}</ul>
+      ${hasLate(o) ? `<div class="pd-note late">${o.items.every(late) ? 'Todo el pedido sale desde el 28 dic.' : 'Lo marcado «sale 28 dic» va después: manda antes el resto y márcalo como Enviado cuando salga todo.'}</div>` : ''}
       ${o.notes ? `<div class="pd-note">“${esc(o.notes)}”</div>` : ''}
       <div class="pd-addr">
         <span class="pd-tagline${hand ? ' hand' : ''}">${hand ? 'Santander · envío gratis' : `${dlvName(o)} · ${eur(o.shipping_cents)}`}</span><br>
@@ -405,19 +443,26 @@ import Layout from '../layouts/Layout.astro';
     </article>`;
   }
 
+  // Lo que hay que preparar, separado: Drop 001 (ya estampado, sacar del stock) y Colección (estampar bajo pedido)
   function pickList(list: Order[]) {
-    const m = new Map<string, Record<string, number>>();
-    for (const o of list) for (const i of o.items) {
-      const r = m.get(i.name) || {};
-      r[i.size] = (r[i.size] || 0) + i.qty;
-      m.set(i.name, r);
-    }
-    const total = list.reduce((s, o) => s + qtyOf(o), 0);
     const order = (z: string) => { const i = SIZES.indexOf(z); return i < 0 ? 99 : i; };
-    return `<div class="pd-pick"><h3>Para preparar · ${total} ${total === 1 ? 'prenda' : 'prendas'}</h3><ul>${
-      [...m.entries()].map(([name, sz]) => `<li><span>${esc(short(name))}</span>${
-        Object.keys(sz).sort((a, b) => order(a) - order(b)).map((z) => `<span class="sz">${esc(z)} <i>×${sz[z]}</i></span>`).join('')}</li>`).join('')
-    }</ul></div>`;
+    const block = (k: 'drop' | 'col', title: string, sub: string) => {
+      const m = new Map<string, Record<string, { n: number; late: boolean }>>();
+      let total = 0;
+      for (const o of list) for (const i of o.items) {
+        if ((k === 'drop') !== isDrop(i)) continue;
+        const name = i.name.replace(/ · pack 2x35$/, '');
+        const r = m.get(name) || {};
+        const c = r[i.size] || { n: 0, late: late(i) };
+        c.n += i.qty; r[i.size] = c; m.set(name, r); total += i.qty;
+      }
+      if (!total) return '';
+      return `<div class="pd-pick ${k}"><h3><span class="pd-k ${k}">${title}</span>${total} ${total === 1 ? 'prenda' : 'prendas'} · ${sub}</h3><ul>${
+        [...m.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, sz]) => `<li><span>${esc(short(name))}</span>${
+          Object.keys(sz).sort((a, b) => order(a) - order(b)).map((z) => `<span class="sz${sz[z].late ? ' late' : ''}"${sz[z].late ? ' title="Sale desde el 28 dic"' : ''}>${esc(z)} <i>×${sz[z].n}</i></span>`).join('')}</li>`).join('')
+      }</ul>${k === 'col' && list.some(hasLate) ? '<p class="pd-pick-note"><span class="sz late">talla</span> = sale desde el 28 dic</p>' : ''}</div>`;
+    };
+    return block('drop', 'Drop 001', 'sacar del stock') + block('col', 'Colección', 'estampar bajo pedido');
   }
 
   function viewEnviar() {
@@ -445,7 +490,7 @@ import Layout from '../layouts/Layout.astro';
       <summary>
         <span class="pd-row-name">${isNew(o) ? '<span class="pd-new">NUEVO</span>' : ''}${esc(o.name)}</span>
         <span class="pd-row-amount">${eur(o.total_cents)}</span>
-        <span class="pd-row-what">${hour(o.created_at)} · ${esc(what)}</span>
+        <span class="pd-row-what">${mixTag(o)}${hour(o.created_at)} · ${esc(what)}</span>
         <span class="pd-row-step"><i class="dot"></i>${LABEL[k]}</span>
       </summary>
       <div class="pd-row-detail">
@@ -483,6 +528,9 @@ import Layout from '../layouts/Layout.astro';
     const live = orders.filter((o) => o.status !== 'cancelado');
     const paid = live.filter((o) => ['pagado', 'enviado', 'entregado'].includes(o.status));
     const sum = (l: Order[]) => l.reduce((s, o) => s + o.total_cents, 0);
+    // Ventas por prendas (sin envío), separadas en drop y colección
+    const lines = (l: Order[], drop: boolean) => l.reduce((s, o) => s + o.items.filter((i) => isDrop(i) === drop).reduce((a, i) => a + i.price_cents * i.qty, 0), 0);
+    const units = (l: Order[], drop: boolean) => l.reduce((s, o) => s + o.items.filter((i) => isDrop(i) === drop).reduce((a, i) => a + i.qty, 0), 0);
     const today = paid.filter((o) => dayKey(o.paid_at || o.created_at) === new Date().toDateString());
     const week = paid.filter((o) => Date.now() - Date.parse(o.paid_at || o.created_at) < 7 * 864e5);
     const pend = orders.filter((o) => kind(o) === 'charge');
@@ -494,6 +542,8 @@ import Layout from '../layouts/Layout.astro';
       ${tile('Últimos 7 días', eur(sum(week)), pl(week.length, 'pedido', 'pedidos'))}
       ${tile('Por cobrar', eur(sum(pend)), pl(pend.length, 'pedido', 'pedidos'))}
       ${tile('Ticket medio', paid.length ? eur(Math.round(sum(paid) / paid.length)) : '—')}
+      ${tile('Drop 001', eur(lines(paid, true)), pl(units(paid, true), 'prenda', 'prendas'), 'drop')}
+      ${tile('Colección', eur(lines(paid, false)), pl(units(paid, false), 'prenda', 'prendas'), 'col')}
     </div>`;
 
     // Por forma de pago: cobrado, pendiente y peso de cada una
@@ -536,6 +586,25 @@ import Layout from '../layouts/Layout.astro';
       <tbody>${body}<tr><td><b>Total</b></td>${SIZES.map((z) => `<td>${totals[z] || 0}</td>`).join('')}<td class="tot">${all}</td><td></td><td></td></tr></tbody>
     </table></div></div>` : '';
 
+    // Colección: unidades por prenda y talla (para estampar)
+    const crow = new Map<string, Record<string, number>>();
+    for (const o of live) for (const it of o.items) {
+      if (isDrop(it)) continue;
+      const n = it.name.replace(/ · pack 2x35$/, '');
+      const r = crow.get(n) || {};
+      r[it.size] = (r[it.size] || 0) + it.qty;
+      crow.set(n, r);
+    }
+    const ctot: Record<string, number> = {};
+    const cbody = [...crow.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([n, r]) => {
+      SIZES.forEach((z) => (ctot[z] = (ctot[z] || 0) + (r[z] || 0)));
+      return `<tr><td>${esc(short(n))}</td>${SIZES.map((z) => `<td class="${r[z] ? '' : 'zero'}">${r[z] || 0}</td>`).join('')}<td class="tot">${SIZES.reduce((a, z) => a + (r[z] || 0), 0)}</td></tr>`;
+    }).join('');
+    const ctally = crow.size ? `<div class="pd-block"><h3>Colección · unidades por talla</h3><div class="wrap"><table>
+      <thead><tr><th>Prenda</th>${SIZES.map((z) => `<th>${z}</th>`).join('')}<th>Total</th></tr></thead>
+      <tbody>${cbody}<tr><td><b>Total</b></td>${SIZES.map((z) => `<td>${ctot[z] || 0}</td>`).join('')}<td class="tot">${SIZES.reduce((a, z) => a + (ctot[z] || 0), 0)}</td></tr></tbody>
+    </table></div></div>` : '';
+
     const legend = `<div class="pd-block"><h3>Cómo funciona</h3><ul>
       <li><i class="dot charge"></i><span><b>Por cobrar</b> · Bizum o PayPal. Compruebas el dinero y le das a <b>Ya ha pagado</b>.</span></li>
       <li><i class="dot ship"></i><span><b>Por enviar</b> · pagado. Lo preparas, lo entregas y le das a <b>Enviado</b>. Los de tarjeta y Apple Pay llegan aquí solos.</span></li>
@@ -575,7 +644,7 @@ import Layout from '../layouts/Layout.astro';
       <div class="pd-vip"><input data-lctest type="email" placeholder="Tu correo para la prueba" autocomplete="off" /><button type="button" class="pd-btn" data-lc="test">Mandar prueba</button></div>
       <div class="pd-vip" style="margin-top:.6rem"><button type="button" class="pd-btn" data-lc="count">Ver a cuántos llega</button></div>
       <div data-lcout></div></div>` : '';
-    return stats + byPay + last + invite + avisos + tally + legend + reset;
+    return stats + byPay + last + tally + ctally + invite + avisos + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

@@ -47,11 +47,11 @@ export function packDiscount(lines: { id: string; price: number; qty: number }[]
   return off;
 }
 
-// Básicos y Navidad (dic 2026), según el stock que hay: todas las camisetas, la sudadera gris en S/M/L/XL
+// Básicos y Navidad (dic 2026), según el stock que hay: todas las camisetas, la sudadera gris en M/L/XL
 // y la negra en M/L llegan antes de Navidad; el resto de sudaderas sale a partir del 28 de diciembre.
 // (Mismo dato en netlify/lib/order-mail.js → classicEarly)
 export const XMAS_LAST_DAY = "21 dic";
-const XMAS_HOODIE_SIZES: Record<string, string[]> = { grey: ["S", "M", "L", "XL"], black: ["M", "L"] };
+const XMAS_HOODIE_SIZES: Record<string, string[]> = { grey: ["M", "L", "XL"], black: ["M", "L"] };
 const hoodieEarly = (id: string) => XMAS_HOODIE_SIZES[id.replace("iso-classic-hoodie-", "").replace(/-mono$/, "")] ?? [];
 export const classicBeforeXmas = (id: string, size?: string) =>
   isClassicTee(id) || (id.startsWith("iso-classic-hoodie") && (size ? hoodieEarly(id).includes(size) : hoodieEarly(id).length > 0));
