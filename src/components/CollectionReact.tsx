@@ -3,6 +3,7 @@ import { useClassicsOpen } from "./useClassics";
 import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
 import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee, classicSizeXmas } from "../lib/shop";
+import { useClassicStock } from "../lib/classicStock";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
@@ -69,6 +70,7 @@ export default function CollectionReact({
   const [added, setAdded] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [monoIds, setMonoIds] = useState<Record<string, boolean>>({});
+  useClassicStock(); // stock real de básicos → aviso de Navidad por talla
   const [fingerOn, setFingerOn] = useState<string | null>(null);
   const [shown, setShown] = useState<boolean[]>(() => items.map(() => false));
   const listRef = useRef<HTMLUListElement>(null);

@@ -20,7 +20,8 @@ export function etaText(order, now = Date.now()) {
   const inTime = now < (sant ? XMAS_SANT : XMAS_OUT);
   const drop = items.some((it) => it.presale);
   const cl = items.filter((it) => !it.presale);
-  const late = cl.filter((it) => !classicEarly(it.product_id, it.size));
+  // "early" lo decide place_order con el stock real (classic_stock); pedidos antiguos: tabla fija
+  const late = cl.filter((it) => (typeof it.early === 'boolean' ? !it.early : !classicEarly(it.product_id, it.size)));
   const early = cl.length - late.length;
   if (!inTime) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];

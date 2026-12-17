@@ -187,6 +187,10 @@ import Layout from '../layouts/Layout.astro';
   .pd-block td.tot { font-weight: 700; color: var(--accent); }
   .pd-block .zero { color: var(--muted); }
   .pd-block .wrap { overflow-x: auto; }
+  .pd-cstock input { width: 2.2rem; padding: 0.35rem 0.2rem; text-align: center; background: var(--bg); color: var(--white); border: 1px solid var(--border); font: inherit; font-variant-numeric: tabular-nums; }
+  .pd-cstock input:focus { outline: none; border-color: var(--accent); }
+  .pd-cstock input.out { color: #e8d27a; border-color: rgba(232, 210, 122, 0.5); }
+  .pd-cstock td, .pd-cstock th { padding: 0.35rem 0.12rem; }
   .pd-block ul { list-style: none; display: grid; gap: 0.55rem; font-size: 0.9rem; color: var(--white-dim); line-height: 1.45; }
   .pd-block li { display: flex; gap: 0.6rem; align-items: baseline; }
   .pd-block li b { color: var(--white); }
@@ -211,7 +215,8 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
   import { classicBeforeXmas } from "../lib/shop";
-  type Item = { product_id: string; name: string; size: string; qty: number; price_cents: number; presale: boolean };
+  type Item = { product_id: string; name: string; size: string; qty: number; price_cents: number; presale: boolean; early?: boolean };
+  type CStock = { item: string; size: string; stock: number | null };
   type Order = {
     code: string; created_at: string; name: string; email: string; phone: string | null; address: string; city: string;
     postal_code: string; notes: string | null; payment: string; items: Item[]; has_presale: boolean; shipping_cents: number;
@@ -279,7 +284,8 @@ import Layout from '../layouts/Layout.astro';
   const mixTag = (o: Order) => `<span class="pd-k ${mixOf(o)}">${MIX[mixOf(o)]}</span>`;
   // Básicos que salen desde el 28 dic (tallas en src/lib/shop.ts → XMAS_EARLY_SIZES)
   const XMAS_ON = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
-  const late = (i: Item) => XMAS_ON && !isDrop(i) && !classicBeforeXmas(i.product_id, i.size);
+  // "early" lo guarda place_order según el stock real al hacer el pedido; pedidos antiguos: tabla fija
+  const late = (i: Item) => XMAS_ON && !isDrop(i) && !(typeof i.early === 'boolean' ? i.early : classicBeforeXmas(i.product_id, i.size));
   const hasLate = (o: Order) => o.items.some(late);
   // Logo de los básicos: sale del código de la prenda (…-mono = logo de un color), no del nombre
   const logoOf = (i: Item) => !i.product_id.endsWith('-mono') ? 'Logo clásico'
@@ -306,6 +312,7 @@ import Layout from '../layouts/Layout.astro';
   let orders: Order[] = [];
   let stock: Stock[] = [];
   let alerts: Alert[] = [];
+  let cstock: CStock[] | null = null;
   let tab: Tab | null = null;
   let filter = 'todos';
   let query = '';
@@ -335,9 +342,47 @@ import Layout from '../layouts/Layout.astro';
     orders = (data.orders as Order[]).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
     stock = data.stock;
     alerts = data.alerts || [];
+    cstock = data.classicStock;
     // Al entrar, se abre la pestaña donde hay trabajo
     if (!tab) tab = count('charge') ? 'cobrar' : count('ship') ? 'enviar' : 'todos';
     render();
+  }
+
+  // Stock de básicos (prenda lisa por color y talla; el logo da igual). Cada pedido descuenta solo.
+  const CITEMS: [string, string, string[]][] = [
+    ['tee-black', 'Camiseta negra', ['XS', 'S', 'M', 'L', 'XL']],
+    ['tee-white', 'Camiseta blanca', ['XS', 'S', 'M', 'L', 'XL']],
+    ['tee-grey', 'Camiseta gris', ['XS', 'S', 'M', 'L', 'XL']],
+    ['hoodie-black', 'Sudadera negra', ['S', 'M', 'L', 'XL', '2XL']],
+    ['hoodie-grey', 'Sudadera gris', ['S', 'M', 'L', 'XL', '2XL']],
+  ];
+  function cstockBlock() {
+    if (!cstock) return `<div class="pd-block"><h3>Stock de básicos</h3><p style="font-size:.86rem;color:var(--white-dim)">Falta ejecutar <b>supabase/basicos-stock.sql</b> en Supabase.</p></div>`;
+    const get = (it: string, z: string) => cstock!.find((r) => r.item === it && r.size === z);
+    const head = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
+    return `<div class="pd-block"><h3>Stock de básicos</h3>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Unidades lisas que tenéis. Cada pedido descuenta solo y, a 0, la web pasa a «Llega después de Navidad». Vacío = sin contar (cuenta como que hay).</p>
+      <div class="wrap"><table class="pd-cstock"><thead><tr><th>Prenda</th>${head.map((z) => `<th>${z}</th>`).join('')}</tr></thead><tbody>${
+        CITEMS.map(([it, label, sizes]) => `<tr><td>${label}</td>${head.map((z) => {
+          if (!sizes.includes(z)) return '<td class="zero">·</td>';
+          const r = get(it, z); const v = r ? r.stock : 0;
+          return `<td><input inputmode="numeric" data-cs="${it}/${z}" value="${v === null ? '' : v}" placeholder="∞" class="${v === 0 ? 'out' : ''}" /></td>`;
+        }).join('')}</tr>`).join('')
+      }</tbody></table></div></div>`;
+  }
+  async function saveCStock(inp: HTMLInputElement) {
+    const [item, size] = inp.dataset.cs!.split('/');
+    const raw = inp.value.trim();
+    const stock = raw === '' ? null : Number(raw);
+    if (stock !== null && (!Number.isInteger(stock) || stock < 0)) { toast('Pon un número', true); return; }
+    const prev = cstock!.find((r) => r.item === item && r.size === size);
+    if (prev && prev.stock === stock) return;
+    try {
+      await api('POST', { action: 'classic-stock', item, size, stock });
+      if (prev) prev.stock = stock; else cstock!.push({ item, size, stock });
+      inp.classList.toggle('out', stock === 0);
+      toast(`${CITEMS.find((c) => c[0] === item)![1]} ${size}: ${stock === null ? 'sin contar' : stock}`);
+    } catch (e) { toast(e instanceof Error ? e.message : 'Error', true); }
   }
 
   function logout() {
@@ -642,7 +687,7 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + byPay + tally + ctally + avisos + legend + reset;
+    return stats + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -788,6 +833,10 @@ import Layout from '../layouts/Layout.astro';
     if (!d.classList?.contains('pd-row')) return;
     d.open ? open.add(d.dataset.code!) : open.delete(d.dataset.code!);
   }, true);
+  document.addEventListener('change', (e) => {
+    const inp = (e.target as HTMLElement).closest<HTMLInputElement>('[data-cs]');
+    if (inp) saveCStock(inp);
+  });
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const tb = t.closest<HTMLButtonElement>('[data-tab]');

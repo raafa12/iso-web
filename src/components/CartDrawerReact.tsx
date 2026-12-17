@@ -1,3 +1,4 @@
+import { useClassicStock } from "../lib/classicStock";
 import DeliverySteps from "./DeliverySteps";
 import { useClassicsOpen } from "./useClassics";
 import DeliveryPick from "./DeliveryPick";
@@ -112,6 +113,7 @@ export default function CartDrawerReact() {
   useClassicsOpen(); // los básicos se abren solos a su hora
   // Vacío en el primer render (igual que el HTML del servidor) y luego se carga lo guardado
   const [cart, setCart] = useState<CartItem[]>([]);
+  useClassicStock(); // stock real de básicos → aviso "sale desde el 28 dic"
   useEffect(() => setCart(getStoredCart()), []);
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState<"cart" | "checkout" | "done">("cart");

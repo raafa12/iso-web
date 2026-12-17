@@ -33,13 +33,14 @@ export default async (req) => {
 
   try {
     if (req.method === 'GET') {
-      const [o, s, a] = await Promise.all([
+      const [o, s, a, c] = await Promise.all([
         fetch(`${url}/rest/v1/orders?select=*&order=created_at.desc&limit=1000`, { headers }),
         fetch(`${url}/rest/v1/presale_stock?select=product_id,name,initial,stock&order=product_id`, { headers }),
         fetch(`${url}/rest/v1/stock_alerts?select=product_id,product_name,kind,notified_at&limit=5000`, { headers }).catch(() => null),
+        fetch(`${url}/rest/v1/classic_stock?select=item,size,stock`, { headers }).catch(() => null),
       ]);
       if (!o.ok) throw new Error(`orders ${o.status}: ${await o.text()}`);
-      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [] });
+      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null });
     }
 
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -55,6 +56,22 @@ export default async (req) => {
       if (!link) return json({ error: 'Falta la clave de la lista prioritaria en Supabase' }, 500);
       const short = await vipShort(slug);
       return json({ ok: true, short, link: link.replace(/&utm_source=.*$/, `&utm_source=invitacion&utm_campaign=isolation&utm_content=${slug}`) });
+    }
+
+    // Stock de básicos: unidades de una prenda/talla (stock null = sin límite)
+    if (body.action === 'classic-stock') {
+      const item = String(body.item || '');
+      const size = String(body.size || '');
+      const n = body.stock === null || body.stock === '' ? null : Number(body.stock);
+      if (!/^(tee|hoodie)-(black|white|grey)$/.test(item) || !['XS', 'S', 'M', 'L', 'XL', '2XL'].includes(size)) return json({ error: 'Prenda o talla no válida' }, 400);
+      if (n !== null && (!Number.isInteger(n) || n < 0 || n > 9999)) return json({ error: 'Unidades no válidas' }, 400);
+      const r = await fetch(`${url}/rest/v1/classic_stock?on_conflict=item,size`, {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ item, size, stock: n, updated_at: new Date().toISOString() }),
+      });
+      if (!r.ok) throw new Error(`classic_stock ${r.status}: ${await r.text()}`);
+      return json({ ok: true, row: (await r.json())[0] });
     }
 
     // Último aviso a la lista: "tu precio acaba hoy a las 20:00"

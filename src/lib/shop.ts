@@ -55,7 +55,21 @@ export const XMAS_EARLY_SIZES: Record<string, string[]> = {
   "tee-black": ["S", "M", "L", "XL"], "tee-white": ["S", "M", "L", "XL"], "tee-grey": ["M", "L"],
   "hoodie-grey": ["M", "L", "XL"], "hoodie-black": ["M", "L"],
 };
-const earlySizes = (id: string) => XMAS_EARLY_SIZES[id.replace("iso-classic-", "").replace(/-mono$/, "")] ?? [];
+// Stock real (tabla classic_stock en Supabase, lo carga src/lib/classicStock.ts). Hasta que llega, la tabla de arriba.
+// Una talla "hay" si tiene unidades (o stock sin límite); cada pedido descuenta y la web cambia sola el aviso.
+export const classicKey = (id: string) => id.replace("iso-classic-", "").replace(/-mono$/, "");
+let LIVE: Record<string, number | null> | null = null;
+export const setClassicStock = (rows: { item: string; size: string; stock: number | null }[]) => {
+  LIVE = Object.fromEntries(rows.map((r) => [`${r.item}/${r.size}`, r.stock]));
+};
+const earlySizes = (id: string): string[] => {
+  const k = classicKey(id);
+  if (!LIVE) return XMAS_EARLY_SIZES[k] ?? [];
+  return ["XS", "S", "M", "L", "XL", "2XL"].filter((z) => {
+    const v = LIVE![`${k}/${z}`];
+    return v === null || (typeof v === "number" && v > 0);
+  });
+};
 const hoodieEarly = earlySizes;
 export const classicBeforeXmas = (id: string, size?: string) =>
   size ? earlySizes(id).includes(size) : earlySizes(id).length > 0;
