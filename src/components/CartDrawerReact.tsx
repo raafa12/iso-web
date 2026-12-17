@@ -419,6 +419,7 @@ export default function CartDrawerReact() {
               )}
               {cart.length > 0 && <DeliverySteps late={cart.some((i) => isClassic(i.id) && !classicBeforeXmas(i.id, i.size))} />}
               <p className="cart-shipping-note">Envío gratis en Santander.</p>
+              <p className="cart-gift">🎁 ¿Es un regalo? Al comprar te mandamos una <b>tarjeta regalo</b> para darla el día 25.</p>
               {cart.length > 0 && (
                 <div className="cart-paybtns">
                   <PayButtons
