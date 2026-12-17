@@ -17,7 +17,7 @@ import { ISO_CLASSICS, PRESALE } from '../data/isolation-drop';
   <Navbar bar="always" />
   <main class="col">
     <header class="col-head">
-      <h1 class="col-kicker">Best sellers</h1>
+      <h1 class="sr-only">Colección ISO</h1>
       <p class="col-pack only-basicos">Oferta de lanzamiento: <b>2 camisetas por 35 €</b></p>
     </header>
     <CollectionReact client:load models={models} shippingCents={PRESALE.shippingCents} />
@@ -51,7 +51,8 @@ import { ISO_CLASSICS, PRESALE } from '../data/isolation-drop';
     margin: 0 auto;
     padding: calc(var(--nav-h) + var(--bar, 0px) + clamp(2.5rem, 6vw, 4.5rem)) var(--pad) clamp(4rem, 8vw, 6rem);
   }
-  .col-head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .col-head { margin-bottom: clamp(2rem, 4vw, 3rem); text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .col-kicker {
     font-family: var(--font-display);
     font-weight: 700;
@@ -70,7 +71,7 @@ import { ISO_CLASSICS, PRESALE } from '../data/isolation-drop';
     line-height: 0.9;
   }
   .col-sub { color: var(--white-dim); }
-  .col-pack { margin-top: 1rem; display: inline-block; padding: 0.6rem 0.9rem; border: 1px solid rgba(126, 200, 227, 0.4); border-radius: 10px; color: var(--white-dim); font-size: 0.92rem; }
+  .col-pack { margin-top: 0; display: inline-block; padding: 0.6rem 0.9rem; border: 1px solid rgba(126, 200, 227, 0.4); border-radius: 10px; color: var(--white-dim); font-size: 0.92rem; }
   .col-pack b { color: var(--accent); }
   .col-drop {
     margin-top: clamp(3rem, 6vw, 4.5rem);
