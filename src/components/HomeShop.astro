@@ -86,7 +86,7 @@ const BASICS = [
   @media (max-width: 900px) {
     .hs-grid.four { grid-template-columns: repeat(2, 1fr); }
     /* básicos en el móvil: fila que se desliza con el dedo */
-    .hs-grid.five { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--pad, 1.25rem)); padding: 0 var(--pad, 1.25rem); }
+    .hs-grid.five { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .hs-grid.five::-webkit-scrollbar { display: none; }
     .hs-grid.five .hs-card { flex: 0 0 44%; scroll-snap-align: start; }
   }
