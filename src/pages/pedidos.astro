@@ -109,6 +109,9 @@ import Layout from '../layouts/Layout.astro';
   .pd-ghead:first-child { margin-top: 0; }
   .pd-ghead.drop { color: #ff8a5c; }
   .pd-ghead.col { color: var(--accent); }
+  .pd-logo { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.08rem 0.35rem; margin-left: 0.3rem; vertical-align: 0.1em; }
+  .pd-logo.cl { background: rgba(126, 200, 227, 0.15); color: var(--accent); }
+  .pd-logo.mono { background: var(--white); color: var(--bg); }
   .pd-late { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #e8d27a; margin-left: 0.3rem; }
   .pd-note.late { border-color: rgba(232, 210, 122, 0.5); color: #e8d27a; font-style: normal; }
   .pd-pick.drop { border-left: 3px solid #ff8a5c; }
@@ -280,6 +283,11 @@ import Layout from '../layouts/Layout.astro';
     (i.product_id.startsWith('iso-classic-hoodie-grey') && ['M', 'L', 'XL'].includes(i.size)) ||
     (i.product_id.startsWith('iso-classic-hoodie-black') && ['M', 'L'].includes(i.size)));
   const hasLate = (o: Order) => o.items.some(late);
+  // Logo de los básicos: sale del código de la prenda (…-mono = logo de un color), no del nombre
+  const logoOf = (i: Item) => !i.product_id.endsWith('-mono') ? 'Logo clásico'
+    : /-black-mono$/.test(i.product_id) ? 'Logo blanco entero' : 'Logo negro entero';
+  const baseName = (i: Item) => i.name.replace(/ · pack 2x35$/, '').replace(/ · Logo [^·]*$/i, '');
+  const nameOf = (i: Item) => isDrop(i) ? i.name : `${baseName(i)} · ${logoOf(i)}`;
   const first = (n: string) => String(n || '').trim().split(/\s+/)[0];
   const qtyOf = (o: Order) => o.items.reduce((a, i) => a + i.qty, 0);
   const isLate = (o: Order) => kind(o) === 'charge' && Date.now() - Date.parse(o.created_at) > 24 * 36e5;
@@ -399,7 +407,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   const gLine = (i: Item) =>
-    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(i.name))}${late(i) ? ' <span class="pd-late">sale 28 dic</span>' : ''}</span></li>`;
+    `<li><span class="pd-size">${esc(i.size)}</span><span>${i.qty > 1 ? `<b>${i.qty}×</b> ` : ''}${esc(short(isDrop(i) ? i.name : baseName(i)))}${isDrop(i) ? '' : ` <span class="pd-logo ${i.product_id.endsWith('-mono') ? 'mono' : 'cl'}">${logoOf(i)}</span>`}${late(i) ? ' <span class="pd-late">sale 28 dic</span>' : ''}</span></li>`;
   const garments = (o: Order) => [['drop', dropItems(o)], ['col', colItems(o)]]
     .filter(([, l]) => (l as Item[]).length)
     .map(([k, l]) => `<li class="pd-ghead ${k}">${MIX[k as string]}</li>` + (l as Item[]).map(gLine).join('')).join('');
@@ -451,7 +459,7 @@ import Layout from '../layouts/Layout.astro';
       let total = 0;
       for (const o of list) for (const i of o.items) {
         if ((k === 'drop') !== isDrop(i)) continue;
-        const name = i.name.replace(/ · pack 2x35$/, '');
+        const name = nameOf(i);
         const r = m.get(name) || {};
         const c = r[i.size] || { n: 0, late: late(i) };
         c.n += i.qty; r[i.size] = c; m.set(name, r); total += i.qty;
@@ -474,7 +482,7 @@ import Layout from '../layouts/Layout.astro';
   // ---------- Todos ----------
   function row(o: Order) {
     const k = kind(o);
-    const what = o.items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${short(i.name)} (${i.size})`).join(', ');
+    const what = o.items.map((i) => `${i.qty > 1 ? `${i.qty}× ` : ''}${short(nameOf(i))} (${i.size})`).join(', ');
     const hist = [
       `Pedido ${when(o.created_at)}`,
       o.paid_at && `pagado ${when(o.paid_at)}`,
@@ -591,7 +599,7 @@ import Layout from '../layouts/Layout.astro';
     const crow = new Map<string, Record<string, number>>();
     for (const o of live) for (const it of o.items) {
       if (isDrop(it)) continue;
-      const n = it.name.replace(/ · pack 2x35$/, '');
+      const n = nameOf(it);
       const r = crow.get(n) || {};
       r[it.size] = (r[it.size] || 0) + it.qty;
       crow.set(n, r);
