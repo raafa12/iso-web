@@ -9,7 +9,7 @@ const XMAS_OUT = Date.parse('2026-12-21T00:00:00+01:00');
 const XMAS_SANT = Date.parse('2026-12-24T00:00:00+01:00');
 // Tallas en stock que llegan antes de Navidad (mismo dato que XMAS_EARLY_SIZES en src/lib/shop.ts)
 const XMAS_EARLY = {
-  'tee-black': ['S', 'M', 'L', 'XL'], 'tee-white': ['S', 'M', 'L', 'XL'], 'tee-grey': ['M', 'L'],
+  'tee-black': ['XS', 'S', 'M', 'L', 'XL'], 'tee-white': ['S', 'M', 'L', 'XL'], 'tee-grey': ['M', 'L'],
   'hoodie-grey': ['M', 'L', 'XL'], 'hoodie-black': ['M', 'L'],
 };
 const classicEarly = (id = '', size = '') =>

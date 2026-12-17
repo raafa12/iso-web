@@ -48,11 +48,11 @@ export function packDiscount(lines: { id: string; price: number; qty: number }[]
 }
 
 // Básicos y Navidad (dic 2026), según el stock que hay (tallas que llegan antes de Navidad):
-// camiseta negra y blanca S–XL (XS no hay), gris M/L, sudadera gris M/L/XL, negra M/L. El resto sale desde el 28 dic.
+// camiseta negra XS–XL, blanca S–XL (XS no hay), gris M/L, sudadera gris M/L/XL, negra M/L. El resto sale desde el 28 dic.
 // (Mismo dato en netlify/lib/order-mail.js → classicEarly y en src/pages/pedidos.astro → late)
 export const XMAS_LAST_DAY = "21 dic";
 export const XMAS_EARLY_SIZES: Record<string, string[]> = {
-  "tee-black": ["S", "M", "L", "XL"], "tee-white": ["S", "M", "L", "XL"], "tee-grey": ["M", "L"],
+  "tee-black": ["XS", "S", "M", "L", "XL"], "tee-white": ["S", "M", "L", "XL"], "tee-grey": ["M", "L"],
   "hoodie-grey": ["M", "L", "XL"], "hoodie-black": ["M", "L"],
 };
 // Stock real (tabla classic_stock en Supabase, lo carga src/lib/classicStock.ts). Hasta que llega, la tabla de arriba.

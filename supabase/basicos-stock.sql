@@ -21,7 +21,7 @@ grant select on public.classic_stock to anon, authenticated;
 -- Stock de partida (17 dic): lo que hay + el pedido de Billingham que llega el martes 22, menos lo del drop.
 -- Camiseta blanca: pon las unidades por talla en /pedidos (hasta entonces cuentan como "hay").
 insert into public.classic_stock (item, size, stock) values
-  ('tee-black', 'XS', 0), ('tee-black', 'S', 8), ('tee-black', 'M', 21), ('tee-black', 'L', 12), ('tee-black', 'XL', 5),
+  ('tee-black', 'XS', 4), ('tee-black', 'S', 8), ('tee-black', 'M', 21), ('tee-black', 'L', 12), ('tee-black', 'XL', 5),
   ('tee-white', 'XS', 0), ('tee-white', 'S', null), ('tee-white', 'M', null), ('tee-white', 'L', null), ('tee-white', 'XL', null),
   ('tee-grey', 'XS', 0), ('tee-grey', 'S', 0), ('tee-grey', 'M', 1), ('tee-grey', 'L', 3), ('tee-grey', 'XL', 0),
   ('hoodie-grey', 'S', 0), ('hoodie-grey', 'M', 3), ('hoodie-grey', 'L', 4), ('hoodie-grey', 'XL', 3), ('hoodie-grey', '2XL', 0),
