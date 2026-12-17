@@ -47,9 +47,11 @@ export function Gallery({
   badge = null,
   className = "",
   labels = ["delante", "detrás"],
+  start = null,
 }: {
   shots: string[]; // fotos de producto (delante, detrás)
   labels?: string[];
+  start?: string | null; // foto con la que se abre (la de portada); si no, la primera
   photos: Foto[];
   name: string;
   badge?: string | null;
@@ -73,12 +75,13 @@ export function Gallery({
   const touched = useRef(false);
   useEffect(() => {
     touched.current = false;
-    setActive(0);
-    const reset = () => { if (!touched.current) strip.current?.scrollTo({ left: 0 }); };
+    const s = Math.max(0, start ? items.findIndex((it) => it.src === start) : 0);
+    setActive(Math.max(0, order.indexOf(s)));
+    const reset = () => { if (!touched.current) strip.current?.scrollTo({ left: s ? figs.current[s]?.offsetLeft ?? 0 : 0 }); };
     reset();
     const t1 = setTimeout(reset, 120), t2 = setTimeout(reset, 450);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [key]);
+  }, [key, start]);
   function onScroll() {
     const el = strip.current;
     if (!el) return;

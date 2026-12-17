@@ -147,6 +147,9 @@ export default function CollectionReact({
 
   const item = current != null ? items[current] : null;
   const photos = usePhotos(item?.id);
+  // Viene de la portada de la web: la ficha se abre en la foto de portada de la prenda (no en la primera)
+  const [coverStart, setCoverStart] = useState<string | null>(null);
+  const coverSrc = item && coverStart === item.id ? photos.find((p) => p.cover)?.src ?? null : null;
 
   // El perchero de la home pide abrir una prenda con esta misma ficha
   useEffect(() => {
@@ -174,9 +177,11 @@ export default function CollectionReact({
 
   // Enlace compartido (/p/<id> → /collection?p=<id>): abre esa prenda directamente
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("p");
+    const qs = new URLSearchParams(location.search);
+    const id = qs.get("p");
     const i = id ? items.findIndex((it) => it.id === id) : -1;
     if (i >= 0) {
+      if (qs.has("portada")) setCoverStart(items[i].id);
       setCurrent(i);
       setSide("front");
       setSize(null);
@@ -325,7 +330,7 @@ export default function CollectionReact({
             </button>
 
             {photos.length > 0 || item.back ? (
-              <Gallery className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "Agotado" : isClassic(item.id) ? "New" : null} />
+              <Gallery start={coverSrc} className="cl-gallery" shots={[frontOf(item), item.back].filter(Boolean) as string[]} photos={photos} name={`${item.model.name} ${item.color}`} badge={!canBuy(item.id) ? "Agotado" : isClassic(item.id) ? "New" : null} />
             ) : (
             <div className="ps-media cl-ps-media" onPointerDown={onDown} onPointerUp={onUp}>
               {!canBuy(item.id) ? <span className="ps-badge big">Agotado</span> : isClassic(item.id) && <span className="ps-badge big new">New</span>}

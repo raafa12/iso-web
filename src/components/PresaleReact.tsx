@@ -237,12 +237,17 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
   const item = current != null ? items[current] : null;
   const preview = usePreview();
   const photos = usePhotos(item?.id);
+  // Viene de la portada de la web: la ficha se abre en la foto de portada de la prenda (no en la primera)
+  const [coverStart, setCoverStart] = useState<string | null>(null);
+  const coverSrc = item && coverStart === item.id ? photos.find((p) => p.cover)?.src ?? null : null;
 
   // Enlace compartido (/p/<id> → /drop001?p=<id>): abre esa prenda directamente
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("p");
+    const qs = new URLSearchParams(location.search);
+    const id = qs.get("p");
     const i = id ? items.findIndex((it) => it.id === id) : -1;
     if (i >= 0) {
+      if (qs.has("portada")) setCoverStart(items[i].id);
       setCurrent(i);
       setSide(firstSide(items[i]));
       setSize(null);
@@ -406,6 +411,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                   : { shots: [item.back, item.front].filter(Boolean) as string[], labels: ["detrás", "delante"] })}
                 photos={photos}
                 name={item.name}
+                start={coverSrc}
               />
             ) : (
             <div className={`ps-media${veiled ? " is-veiled" : ""}`} onPointerDown={onDown} onPointerUp={onUp}>

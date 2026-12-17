@@ -102,7 +102,7 @@ const STAGE = [
 
     <!-- Escaparate del drop: una prenda cada vez, con las unidades que quedan (ordenador a la derecha, móvil debajo) -->
     <div class="hx-stage only-open" data-stage>
-      <a class="st-frame" href={`/drop001?p=${STAGE[0].id}`} data-st-link aria-label="Ver la prenda">
+      <a class="st-frame" href={`/drop001?p=${STAGE[0].id}&portada`} data-st-link aria-label="Ver la prenda">
         {STAGE.map((c, i) => (
           <img class={`st-img${i === 0 ? " on" : ""}`} src={`/home/vit-${c.id}.webp?v=4`} alt={c.name} width="800" height="1000" decoding="async" fetchpriority={i === 0 ? "high" : "low"} data-i={i} />
         ))}
@@ -240,7 +240,7 @@ const STAGE = [
         stock.textContent = stockText(left);
         bar.style.transform = `scaleX(${stockPct(left) / 100})`;
         st.classList.toggle("is-low", left != null && left <= 15);
-        link.href = `/drop001?p=${b.dataset.id}`;
+        link.href = `/drop001?p=${b.dataset.id}&portada`;
       };
       const show = (k: number) => {
         if (k === i && imgs[k].classList.contains("on")) return paint();

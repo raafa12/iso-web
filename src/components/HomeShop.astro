@@ -23,7 +23,7 @@ const BASICS = [
   </header>
   <div class="hs-grid four">
     {DROP.map((p) => (
-      <a class="hs-card" href={`/drop001?p=${p.id}`} data-stock-id={p.id}>
+      <a class="hs-card" href={`/drop001?p=${p.id}&portada`} data-stock-id={p.id}>
         <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" /></span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
         <span class="hs-stock"><span class="hs-dot"></span><span data-stock-text>Unidades limitadas</span></span>
@@ -42,7 +42,7 @@ const BASICS = [
   </header>
   <div class="hs-grid five">
     {BASICS.map((p) => (
-      <a class="hs-card light" href={`/collection?p=${p.id}`}>
+      <a class="hs-card light" href={`/collection?p=${p.id}&portada`}>
         <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
       </a>
