@@ -3,13 +3,13 @@
 import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b, box, esc, eur, prettyPhone, env } from './email.js';
 
 // Navidad 2026: el drop y las camisetas básicas llegan antes del 25 (fuera de Santander, si se pide antes del 21;
-// en Santander, hasta el 23). Las sudaderas básicas, menos la gris S/L/XL y la negra M/L, salen a partir del 28.
+// en Santander, hasta el 23). Las sudaderas básicas, menos la gris S/M/L/XL y la negra M/L, salen a partir del 28.
 // (Mismo dato en src/lib/shop.ts → classicBeforeXmas)
 const XMAS_OUT = Date.parse('2026-12-21T00:00:00+01:00');
 const XMAS_SANT = Date.parse('2026-12-24T00:00:00+01:00');
 const classicEarly = (id = '', size = '') =>
   id.startsWith('iso-classic-tee') ||
-  (id.startsWith('iso-classic-hoodie-grey') && ['S', 'L', 'XL'].includes(size)) ||
+  (id.startsWith('iso-classic-hoodie-grey') && ['S', 'M', 'L', 'XL'].includes(size)) ||
   (id.startsWith('iso-classic-hoodie-black') && ['M', 'L'].includes(size));
 export function etaText(order, now = Date.now()) {
   const items = order.items || [];
