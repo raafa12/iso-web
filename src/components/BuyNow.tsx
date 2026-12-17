@@ -8,7 +8,7 @@ import ExpressPay from "./ExpressPay";
 import BizumSheet from "./BizumSheet";
 import "./buy-now.css";
 import PayButtons, { ApplePayPreview, type PickMethod } from "./PayButtons";
-import { STRIPE_ENABLED, eur, isDemo } from "../lib/shop";
+import { STRIPE_ENABLED, eur, isDemo, packDiscount } from "../lib/shop";
 
 export type BuyLine = { id: string; name: string; size: string; price: number; was?: number; image: string };
 
@@ -25,7 +25,7 @@ export default function BuyNow({
   onAddToCart: () => void;
   added?: boolean;
 }) {
-  const total = eur(line.price * qty);
+  const total = eur(line.price * qty - packDiscount([{ id: line.id, price: line.price, qty }]));
   const [bizum, setBizum] = useState(false);
   const demo = isDemo(); // vista de prueba (?demo): se ven todos los pagos aunque Stripe no esté activado
   const card = STRIPE_ENABLED || demo;

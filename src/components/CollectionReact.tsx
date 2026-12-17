@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useClassicsOpen } from "./useClassics";
 import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
-import { STRIPE_ENABLED, canBuy, eur, isClassic } from "../lib/shop";
+import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee } from "../lib/shop";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
@@ -345,6 +345,9 @@ export default function CollectionReact({
                 <p className="ps-big-price">{eur(item.model.price_cents)}</p>
               </div>
               <p className="ps-desc">{item.model.description}</p>
+              {isClassicTee(item.id) && canBuy(item.id) && (
+                <p className="ps-pack"><b>2 por 35 €</b> · Llévate 2 camisetas básicas por 35 €. Se aplica solo en el carrito.</p>
+              )}
 
               {siblings.length > 1 && (
                 <div className="ps-field">
@@ -443,7 +446,7 @@ export default function CollectionReact({
               </ul>
               <ShareWhatsApp id={item.id} name={`${item.model.name} · ${item.color}`} price={eur(item.model.price_cents)} />
               <ProductDetails key={item.id} id={item.id} />
-              <ShippingReturns />
+              <ShippingReturns id={item.id} />
               <MoreProducts
                 currentId={item.id}
                 here="collection"

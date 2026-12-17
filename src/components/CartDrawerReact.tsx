@@ -27,6 +27,10 @@ import {
   shippingFor,
   deliveryOf,
   DEFAULT_DELIVERY,
+  packDiscount,
+  isClassicTee,
+  isClassic,
+  classicBeforeXmas,
   type Delivery,
   type Payment,
 } from "../lib/shop";
@@ -231,7 +235,9 @@ export default function CartDrawerReact() {
 
   const [delivery, setDelivery] = useState<Delivery>(DEFAULT_DELIVERY);
   const shipping = shippingFor(customer.postal_code, delivery);
-  const total = subtotal + shipping;
+  const packOff = packDiscount(cart);
+  const teeUnits = cart.filter((i) => isClassicTee(i.id)).reduce((n, i) => n + i.qty, 0);
+  const total = subtotal - packOff + shipping;
   const hasPresale = cart.some((i) => isPresaleId(i.id));
   const set = (k: keyof typeof customer) => (e: React.ChangeEvent<HTMLInputElement>) => setCustomer({ ...customer, [k]: e.target.value });
 
@@ -318,6 +324,7 @@ export default function CartDrawerReact() {
       ...cart.map((i) => `• ${i.name} (talla ${i.size}) x${i.qty} — ${eur(i.price * i.qty)}`),
       "",
       `Subtotal: ${eur(subtotal)}`,
+      ...(packOff ? [`Pack 2 camisetas: −${eur(packOff)}`] : []),
       `Envío: ${customer.postal_code.trim().length === 5 ? (shipping ? `${eur(shipping)} (${delivery === "punto" ? "punto de recogida" : "a domicilio"})` : delivery === "recogida" && !isSantander(customer.postal_code) ? "gratis (recogida en Santander)" : "gratis") : "—"}`,
       `Total: ${eur(total)}`,
       `Pago: ${PAY_LABEL[payment]}`,
@@ -404,7 +411,13 @@ export default function CartDrawerReact() {
               {saved > 0 && (
                 <p className="cart-saved">Te ahorras <b>{eur(saved)}</b> con el acceso prioritario</p>
               )}
-              {cart.length > 0 && <DeliverySteps />}
+              {packOff > 0 && (
+                <p className="cart-saved">Pack 2 camisetas por 35 €: <b>−{eur(packOff)}</b></p>
+              )}
+              {teeUnits % 2 === 1 && (
+                <p className="cart-pack-hint">Añade otra camiseta básica y te llevas las 2 por <b>35 €</b>.</p>
+              )}
+              {cart.length > 0 && <DeliverySteps late={cart.some((i) => isClassic(i.id) && !classicBeforeXmas(i.id, i.size))} />}
               <p className="cart-shipping-note">Envío gratis en Santander.</p>
               {cart.length > 0 && (
                 <div className="cart-paybtns">
@@ -458,6 +471,7 @@ export default function CartDrawerReact() {
             <div className="cart-totals">
               <div><span>Subtotal</span><span>{eur(subtotal)}</span></div>
               {saved > 0 && <div className="saved"><span>Acceso prioritario</span><span>−{eur(saved)}</span></div>}
+              {packOff > 0 && <div className="saved"><span>Pack 2 camisetas</span><span>−{eur(packOff)}</span></div>}
               <div>
                 <span>Envío</span>
                 <span>{customer.postal_code.trim().length === 5 ? (shipping ? eur(shipping) : isSantander(customer.postal_code) ? "Gratis" : "Gratis · recogida") : "—"}</span>

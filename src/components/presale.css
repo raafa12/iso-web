@@ -707,3 +707,5 @@
 
 /* Básicos recién abiertos: "New" en el mismo sitio que antes ponía "Agotado" */
 .ps-badge.new { background: var(--accent); color: #0b0d10; }
+.ps-pack { margin: 0.7rem 0 0; padding: 0.55rem 0.75rem; border: 1px solid rgba(126, 200, 227, 0.35); border-radius: 10px; font-size: 0.86rem; color: var(--white-dim); }
+.ps-pack b { color: #7ec8e3; }

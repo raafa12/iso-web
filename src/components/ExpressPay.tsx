@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { PaymentRequest } from "@stripe/stripe-js";
 import "./cart-drawer.css";
-import { ORDER_ERRORS, SHIPPING_CENTS, DELIVERY, isSantander } from "../lib/shop";
+import { ORDER_ERRORS, SHIPPING_CENTS, DELIVERY, isSantander, packDiscount, PACK_LABEL } from "../lib/shop";
 
 const PK = import.meta.env.PUBLIC_STRIPE_KEY as string | undefined;
 
@@ -38,10 +38,13 @@ export default function ExpressPay({
   };
 
   cartRef.current = cart;
-  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const sub = () => cartRef.current.reduce((s, i) => s + i.price * i.qty, 0);
-  const items = () =>
-    cartRef.current.map((i) => ({ label: `${i.name} · ${i.size}${i.qty > 1 ? ` x${i.qty}` : ""}`, amount: i.price * i.qty }));
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0) - packDiscount(cart);
+  const sub = () => cartRef.current.reduce((s, i) => s + i.price * i.qty, 0) - packDiscount(cartRef.current);
+  const items = () => {
+    const off = packDiscount(cartRef.current);
+    const list = cartRef.current.map((i) => ({ label: `${i.name} · ${i.size}${i.qty > 1 ? ` x${i.qty}` : ""}`, amount: i.price * i.qty }));
+    return off ? [...list, { label: PACK_LABEL, amount: -off }] : list;
+  };
   // Santander: gratis. Fuera: a domicilio o punto de recogida InPost
   const FREE = { id: "mano", label: "Envío gratis en Santander", detail: "Gratis", amount: 0 };
   const HOME = { id: "domicilio", label: "A domicilio", detail: "Te llega a casa", amount: DELIVERY.domicilio.cents };

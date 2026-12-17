@@ -23,6 +23,7 @@ import {
   shippingFor,
   deliveryOf,
   DEFAULT_DELIVERY,
+  packDiscount,
   type Delivery,
 } from "../lib/shop";
 
@@ -63,7 +64,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
     [],
   );
 
-  const subtotal = line.price * qty;
+  const subtotal = line.price * qty - packDiscount([{ id: line.id, price: line.price, qty }]);
   const [delivery, setDelivery] = useState<Delivery>(DEFAULT_DELIVERY);
   const shipping = shippingFor(c.postal_code, delivery);
   const total = subtotal + shipping;

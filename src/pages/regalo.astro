@@ -1,0 +1,111 @@
+---
+// Tarjeta regalo: la manda el correo de confirmación para regalar la prenda el día 25 aunque llegue después.
+// /regalo?p=iso-classic-tee-black,isolation-not-like-them&para=Lucía&de=Rafa
+// Solo lleva las prendas (sin datos del pedido). Se puede escribir "Para" y "De", imprimir o compartir.
+import Layout from '../layouts/Layout.astro';
+import { ISOLATION_DROP, ISO_CLASSICS } from '../data/isolation-drop';
+
+const ITEMS = Object.fromEntries(
+  [...ISOLATION_DROP, ...ISO_CLASSICS].map((p) => [
+    p.id,
+    { name: p.name, color: p.color ?? '', img: p.image_url },
+  ]),
+);
+---
+
+<Layout title="ISO — Tienes un regalo" description="Una tarjeta regalo de ISO" noindex={true}>
+  <main class="rg">
+    <article class="rg-card" aria-label="Tarjeta regalo de ISO">
+      <img class="rg-logo" src="/logocami-nav.png" alt="ISO" width="96" />
+      <p class="rg-kicker">● Un regalo de ISO</p>
+      <h1>Tienes<br />un regalo.</h1>
+      <div class="rg-items" data-items></div>
+      <p class="rg-text">Está de camino. <b>Te llega en unos días.</b></p>
+      <div class="rg-names">
+        <label>Para <input data-para maxlength="30" placeholder="nombre" /></label>
+        <label>De <input data-de maxlength="30" placeholder="nombre" /></label>
+      </div>
+      <p class="rg-foot">isowear.es · Diseñado en Santander</p>
+    </article>
+
+    <div class="rg-actions">
+      <button type="button" class="rg-btn" data-share>Enviar por WhatsApp</button>
+      <button type="button" class="rg-btn ghost" data-print>Imprimir</button>
+      <p class="rg-hint">Escribe para quién es y de quién, y mándalo o imprímelo para darlo el día 25.</p>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .rg { min-height: 100vh; display: grid; justify-items: center; align-content: center; gap: 1.6rem; padding: 2.5rem var(--pad); background: var(--bg); color: var(--white); }
+  .rg-card { width: min(100%, 420px); display: grid; justify-items: center; text-align: center; padding: 2rem 1.6rem 1.4rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; background: radial-gradient(120% 80% at 50% 0%, rgba(126, 200, 227, 0.14), transparent 60%), #0d0d0d; }
+  .rg-logo { display: block; height: auto; margin-bottom: 1.4rem; }
+  .rg-kicker { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.74rem; color: var(--accent); margin-bottom: 0.7rem; }
+  h1 { font-family: var(--font-display); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(2.6rem, 11vw, 3.6rem); line-height: 0.9; letter-spacing: -0.02em; margin-bottom: 1.2rem; }
+  .rg-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-bottom: 1.1rem; }
+  .rg-items :global(.rg-item) { width: 130px; display: grid; justify-items: center; gap: 0.35rem; }
+  .rg-items :global(.rg-item img) { width: 120px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)); }
+  .rg-items :global(.rg-item span) { font-size: 0.78rem; color: var(--white-dim); line-height: 1.3; }
+  .rg-text { color: var(--white-dim); line-height: 1.5; margin-bottom: 1.2rem; }
+  .rg-text b { color: var(--white); }
+  .rg-names { width: 100%; display: grid; gap: 0.55rem; margin-bottom: 1.3rem; }
+  .rg-names label { display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-display); font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem; color: var(--muted-light); }
+  .rg-names input { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.3); color: var(--white); font: 600 1.05rem var(--font-body, inherit); padding: 0.2rem 0; text-transform: none; letter-spacing: 0; }
+  .rg-names input:focus { outline: none; border-bottom-color: var(--accent); }
+  .rg-foot { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light); }
+  .rg-actions { width: min(100%, 420px); display: grid; gap: 0.6rem; }
+  .rg-btn { width: 100%; background: var(--accent); color: #071820; border: 0; padding: 0.95rem 1.4rem; font: 900 italic 0.95rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+  .rg-btn.ghost { background: transparent; color: var(--white); border: 1px solid rgba(255, 255, 255, 0.3); }
+  .rg-hint { font-size: 0.82rem; color: var(--muted-light); text-align: center; line-height: 1.5; }
+  @media print {
+    @page { margin: 12mm; }
+    :global(body) { background: #fff !important; }
+    :global(header), :global(footer), :global(nav), .rg-actions { display: none !important; }
+    .rg { min-height: 0; padding: 0; background: #fff; }
+    .rg-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rg-names input { border-bottom-color: rgba(255, 255, 255, 0.5); }
+    .rg-names input::placeholder { color: transparent; }
+  }
+</style>
+
+<script define:vars={{ ITEMS }}>
+  const params = new URLSearchParams(location.search);
+  const ids = (params.get('p') || '')
+    .split(',')
+    .map((s) => s.trim().replace(/-mono$/, ''))
+    .filter((id, i, a) => ITEMS[id] && a.indexOf(id) === i)
+    .slice(0, 4);
+  const box = document.querySelector('[data-items]');
+  if (!ids.length) box.remove();
+  for (const id of ids) {
+    const it = ITEMS[id];
+    const el = document.createElement('div');
+    el.className = 'rg-item';
+    const img = document.createElement('img');
+    img.src = it.img; img.alt = it.name; img.loading = 'eager';
+    const span = document.createElement('span');
+    span.textContent = it.color && it.name.startsWith('ISO Classic') ? `${it.name} · ${it.color}` : it.name;
+    el.append(img, span);
+    box.append(el);
+  }
+  const para = document.querySelector('[data-para]');
+  const de = document.querySelector('[data-de]');
+  para.value = (params.get('para') || '').slice(0, 30);
+  de.value = (params.get('de') || '').slice(0, 30);
+  const link = () => {
+    const q = new URLSearchParams();
+    if (ids.length) q.set('p', ids.join(','));
+    if (para.value.trim()) q.set('para', para.value.trim());
+    if (de.value.trim()) q.set('de', de.value.trim());
+    return `${location.origin}/regalo?${q}`;
+  };
+  document.querySelector('[data-print]').addEventListener('click', () => window.print());
+  document.querySelector('[data-share]').addEventListener('click', async () => {
+    const url = link();
+    const text = `${para.value.trim() ? `${para.value.trim()}, t` : 'T'}ienes un regalo de ISO 🎁`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Tienes un regalo', text, url }); return; }
+    } catch { return; }
+    location.href = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
+  });
+</script>

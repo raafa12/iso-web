@@ -16,7 +16,7 @@ export const WHATSAPP = "34690342138";
 export const STRIPE_ENABLED = import.meta.env.PUBLIC_STRIPE_ENABLED === "1";
 // Clásicos (camisetas y sudaderas con el logo): se ven siempre y se pueden comprar desde CLASSICS_OPEN_AT
 // (bajo pedido, con los mismos envíos y plazos que el drop). En Supabase tienen que estar active = true.
-export const CLASSICS_OPEN_AT = Date.parse("2099-01-01T00:00:00+01:00");  // apertura manual: se cambia cuando Rafa lo diga
+export const CLASSICS_OPEN_AT = Date.parse("2026-12-17T00:00:00+01:00");  // abiertos el 17 dic 2026 (apertura manual)
 declare const __BUILD_TIME__: number;
 // Primera pintura = lo que había al generar la web; después de montar, la hora real (ver liveClassics)
 let classicsLive = __BUILD_TIME__ >= CLASSICS_OPEN_AT;
@@ -29,6 +29,35 @@ export const refreshClassics = () => {
 };
 export const CLASSICS_ON_SALE = classicsLive; // valor al cargar (para listas que no se repintan)
 export const isClassic = (id: string) => id.startsWith("iso-classic");
+export const isClassicTee = (id: string) => id.startsWith("iso-classic-tee");
+
+// Pack básicos: cada 2 camisetas básicas, 35 € (17,50 € cada una). Mismo cálculo que place_order en Supabase:
+// se recorren las líneas en orden y las primeras unidades (en pares) van a 17,50 €.
+export const PACK_TEE_CENTS = 1750;
+export const PACK_LABEL = "Pack 2 camisetas básicas por 35 €";
+export function packDiscount(lines: { id: string; price: number; qty: number }[]) {
+  const tees = lines.filter((l) => isClassicTee(l.id)).reduce((n, l) => n + l.qty, 0);
+  let left = Math.floor(tees / 2) * 2, off = 0;
+  for (const l of lines) {
+    if (!isClassicTee(l.id) || left <= 0) continue;
+    const k = Math.min(left, l.qty);
+    off += k * Math.max(0, l.price - PACK_TEE_CENTS);
+    left -= k;
+  }
+  return off;
+}
+
+// Básicos y Navidad (dic 2026): las camisetas y las sudaderas grises S/L/XL llegan antes de Navidad;
+// el resto de sudaderas sale a partir del 28 de diciembre.
+export const XMAS_LAST_DAY = "21 dic";
+export const classicBeforeXmas = (id: string, size?: string) =>
+  isClassicTee(id) || (id.startsWith("iso-classic-hoodie-grey") && (!size || ["S", "L", "XL"].includes(size)));
+export const classicEtaText = (id: string) =>
+  isClassicTee(id)
+    ? `Te llega antes de Navidad si lo pides antes del ${XMAS_LAST_DAY} (en Santander, hasta el 23).`
+    : id.startsWith("iso-classic-hoodie-grey")
+      ? `En S, L y XL te llega antes de Navidad si la pides antes del ${XMAS_LAST_DAY} (en Santander, hasta el 23). El resto de tallas sale a partir del 28 de diciembre.`
+      : "La preparamos bajo pedido y sale a partir del 28 de diciembre.";
 // Excepciones que sí se pueden comprar aunque los clásicos estén parados (pruebas)
 export const CLASSICS_TEST_IDS: string[] = [];
 // ¿Esta prenda se puede comprar ahora? (las variantes "-mono" cuentan como su prenda)

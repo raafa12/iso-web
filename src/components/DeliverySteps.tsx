@@ -3,13 +3,13 @@ import "./delivery.css";
 // En diciembre (hasta el 20) promete la entrega antes de Navidad; el resto del año, en unos días.
 const fmt = (d: Date) => d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "");
 
-export default function DeliverySteps() {
+export default function DeliverySteps({ late = false }: { late?: boolean }) {
   const now = new Date();
   const xmas = now.getMonth() === 11 && now.getDate() <= 20;
   const steps = [
     { icon: "bag", when: `Hoy, ${fmt(now)}`, what: "Pedido" },
     { icon: "press", when: "Preparación", what: "" },
-    { icon: "box", when: xmas ? "Antes del 25 dic" : "En 3–5 días", what: "Entrega" },
+    { icon: "box", when: late ? "Sale desde el 28 dic" : xmas ? "Antes del 25 dic" : "En 3–5 días", what: late ? "Sudaderas básicas" : "Entrega" },
   ];
   const ICONS: Record<string, string> = {
     bag: "M6 7h12l-1 13H7L6 7Zm3 0V6a3 3 0 0 1 6 0v1",

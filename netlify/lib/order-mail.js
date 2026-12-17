@@ -2,6 +2,30 @@
 
 import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b, box, esc, eur, prettyPhone, env } from './email.js';
 
+// Navidad 2026: el drop y las camisetas básicas llegan antes del 25 (fuera de Santander, si se pide antes del 21;
+// en Santander, hasta el 23). Las sudaderas básicas, menos las grises S/L/XL, salen a partir del 28.
+const XMAS_OUT = Date.parse('2026-12-21T00:00:00+01:00');
+const XMAS_SANT = Date.parse('2026-12-24T00:00:00+01:00');
+const classicEarly = (id = '', size = '') =>
+  id.startsWith('iso-classic-tee') || (id.startsWith('iso-classic-hoodie-grey') && ['S', 'L', 'XL'].includes(size));
+export function etaText(order, now = Date.now()) {
+  const items = order.items || [];
+  const sant = deliveryOf(order) === 'mano' || deliveryOf(order) === 'recogida';
+  const inTime = now < (sant ? XMAS_SANT : XMAS_OUT);
+  const drop = items.some((it) => it.presale);
+  const cl = items.filter((it) => !it.presale);
+  const late = cl.filter((it) => !classicEarly(it.product_id, it.size));
+  const early = cl.length - late.length;
+  if (!inTime) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
+  const parts = [];
+  if (drop || early) parts.push(late.length ? `${drop && !early ? 'Las prendas del drop te llegan' : 'El resto te llega'} antes de Navidad.` : 'Tu pedido te llega antes de Navidad.');
+  if (late.length) parts.unshift(`${late.length === cl.length && !drop ? 'Tu pedido sale' : 'Las sudaderas básicas salen'} a partir del 28 de diciembre.`);
+  return parts.join(' ');
+}
+// Tarjeta regalo: solo las prendas en la URL (sin datos del pedido)
+export const giftUrl = (order) =>
+  `${SITE}/regalo?p=${[...new Set((order.items || []).map((it) => String(it.product_id || '').replace(/-mono$/, '')).filter(Boolean))].join(',')}`;
+
 const PAY = { bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso', tarjeta: 'Tarjeta / Apple Pay' };
 // Forma de envío (pedidos antiguos sin "delivery": se deduce del importe)
 const DLV = { mano: 'Santander', recogida: 'Recogida en Santander', punto: 'Punto de recogida InPost', domicilio: 'A domicilio' };
@@ -44,9 +68,9 @@ export function renderCustomer(order) {
   const first = String(order.name || '').trim().split(/\s+/)[0];
   const paid = order.status === 'pagado';
   const subject = `Pedido ${order.code} ${paid ? 'confirmado' : 'recibido'}`;
-  const presale = order.has_presale
-    ? p(`Las prendas del ${b('drop')} te llegan antes de Navidad. Te avisamos por correo cuando salgan.`)
-    : p('Tu pedido te llega antes de Navidad. Te avisamos por correo cuando salga.');
+  const presale =
+    p(`${etaText(order)} Te avisamos por correo cuando salga.`) +
+    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">¿Es un regalo?</span><br><br>Te hemos preparado una tarjeta para regalarlo el día 25 aunque llegue después. Escribe para quién es y mándala por WhatsApp o imprímela.<br><br><a href="${giftUrl(order)}" style="color:${C.accent};font-weight:bold;">Abrir la tarjeta regalo →</a>`);
   const body =
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
@@ -66,6 +90,9 @@ ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(o
     howToPay(order).replace(/<[^>]+>/g, ''),
     '',
     `Envío a: ${order.name}, ${order.address}, ${order.postal_code} ${order.city}`,
+    '',
+    etaText(order),
+    `¿Es un regalo? Tarjeta para regalarlo el día 25: ${giftUrl(order)}`,
   ].join('\n');
 
   return {
@@ -111,9 +138,7 @@ const STATUS_MAIL = {
     title: 'Pagado.',
     body:
       p(`${hi(o)}hemos recibido tu pago de ${b(eur(o.total_cents))}. Tu pedido ${b(o.code)} está confirmado.`) +
-      p(o.has_presale
-        ? `Las prendas del ${b('drop')} te llegan antes de Navidad. Te escribimos cuando salgan.`
-        : 'Te llega antes de Navidad. Te escribimos cuando salga.'),
+      p(`${etaText(o)} Te escribimos cuando salga.`),
   }),
   enviado: (o) => ({
     subject: `Tu pedido ${o.code} va en camino`,
