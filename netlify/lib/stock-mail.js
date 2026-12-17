@@ -4,7 +4,7 @@
 import { SITE, layout, sendEmail, p, b, button, esc, sb } from './email.js';
 
 export function renderStockBack({ productId, productName }) {
-  const link = `${SITE}/collection?p=${encodeURIComponent(productId)}&utm_source=email&utm_medium=stock`;
+  const link = `${SITE}/coleccion?p=${encodeURIComponent(productId)}&utm_source=email&utm_medium=stock`;
   const subject = `Ha vuelto: ${productName} 🏀`;
   const body =
     p(`La ${b(esc(productName))} vuelve a estar disponible. Te avisamos porque nos lo pediste.`) +

@@ -174,7 +174,7 @@ export default function CollectionReact({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modalOnly]);
 
-  // Enlace compartido (/p/<id> → /collection?p=<id>): abre esa prenda directamente
+  // Enlace compartido (/p/<id> → /coleccion?p=<id>): abre esa prenda directamente
   useEffect(() => {
     const qs = new URLSearchParams(location.search);
     const id = qs.get("p");

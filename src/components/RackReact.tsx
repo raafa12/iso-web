@@ -496,7 +496,7 @@ export default function RackReact({ products: initial, title = "El Perchero", pr
     setAdded(false);
   }
 
-  // Mismo id y nombre que en /collection (tienen que coincidir con supabase/tienda.sql)
+  // Mismo id y nombre que en /coleccion (tienen que coincidir con supabase/tienda.sql)
   function lineFor(p: (typeof products)[number], sz: string) {
     const withLogo = Boolean(p.image_mono_url);
     const isMono = Boolean(monoIds[p.id]) && withLogo;

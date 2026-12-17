@@ -42,13 +42,13 @@ const BASICS = [
   </header>
   <div class="hs-grid five">
     {BASICS.map((p) => (
-      <a class="hs-card light" href={`/collection?p=${p.id}&portada`}>
+      <a class="hs-card light" href={`/coleccion?p=${p.id}&portada`}>
         <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
       </a>
     ))}
   </div>
-  <a class="hs-cta alt" href="/collection">Ver los básicos <span aria-hidden="true">→</span></a>
+  <a class="hs-cta alt" href="/coleccion">Ver los básicos <span aria-hidden="true">→</span></a>
 </section>
 
 <script>

@@ -23,7 +23,7 @@ import Footer from '../components/Footer.astro';
     <div id="perchero">
       <div class="bx-head only-basicos">
         <h2>El perchero.</h2>
-        <a href="/collection">Ver todos <span aria-hidden="true">→</span></a>
+        <a href="/coleccion">Ver todos <span aria-hidden="true">→</span></a>
       </div>
       <RackReact client:visible products={RACK_ORDER} title="" />
       <CollectionReact client:load models={CLASSIC_MODELS} shippingCents={PRESALE.shippingCents} modalOnly />

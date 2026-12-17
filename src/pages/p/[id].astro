@@ -1,7 +1,7 @@
 ---
 // Enlace para compartir una prenda: /p/<id>
 // WhatsApp lee el título y la foto de aquí (vista previa) y la persona que lo abre
-// va directa a la prenda en /collection o /drop001.
+// va directa a la prenda en /coleccion o /drop001.
 import { ISO_CLASSICS, ISOLATION_DROP, PRESALE } from "../../data/isolation-drop";
 
 export function getStaticPaths() {
@@ -9,7 +9,7 @@ export function getStaticPaths() {
   return [
     ...ISO_CLASSICS.map((p) => ({
       params: { id: p.id },
-      props: { title: `${p.name} · ${p.color}`, price: eur(p.price_cents), to: `/collection?p=${p.id}`, desc: p.description },
+      props: { title: `${p.name} · ${p.color}`, price: eur(p.price_cents), to: `/coleccion?p=${p.id}`, desc: p.description },
     })),
     ...ISOLATION_DROP.map((p) => ({
       params: { id: p.id },

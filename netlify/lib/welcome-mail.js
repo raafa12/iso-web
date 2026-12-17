@@ -22,7 +22,7 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
 
   if (source === 'stock') {
     // Clásico sin stock: solo se le avisará cuando vuelva esa prenda
-    const back = `${SITE}/collection?p=${encodeURIComponent(productId)}&utm_source=email&utm_medium=aviso-stock`;
+    const back = `${SITE}/coleccion?p=${encodeURIComponent(productId)}&utm_source=email&utm_medium=aviso-stock`;
     subject = `Te avisamos cuando vuelva 🏀`;
     kicker = 'Aviso de stock';
     title = 'Apuntado.';

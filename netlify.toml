@@ -20,6 +20,20 @@
   status = 301
   force = true
 
+# La colección se llama /coleccion. Los enlaces antiguos (/collection, con ?p=… de correos y enlaces compartidos)
+# siguen funcionando: redirigen con los mismos parámetros.
+[[redirects]]
+  from = "/collection"
+  to = "/coleccion"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/collection/"
+  to = "/coleccion"
+  status = 301
+  force = true
+
 # Enlace corto para enseñar la web destapada con las fotos nuevas (socios, pruebas).
 # Los chats a veces cortan el ?reveal&fotos; así no hay nada que cortar.
 # Va a /drop, que tiene la vista previa del drop para WhatsApp y redirige a la web destapada.
