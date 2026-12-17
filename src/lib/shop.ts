@@ -47,14 +47,18 @@ export function packDiscount(lines: { id: string; price: number; qty: number }[]
   return off;
 }
 
-// Básicos y Navidad (dic 2026), según el stock que hay: todas las camisetas, la sudadera gris en M/L/XL
-// y la negra en M/L llegan antes de Navidad; el resto de sudaderas sale a partir del 28 de diciembre.
-// (Mismo dato en netlify/lib/order-mail.js → classicEarly)
+// Básicos y Navidad (dic 2026), según el stock que hay (tallas que llegan antes de Navidad):
+// camiseta negra y blanca S–XL (XS no hay), gris M/L, sudadera gris M/L/XL, negra M/L. El resto sale desde el 28 dic.
+// (Mismo dato en netlify/lib/order-mail.js → classicEarly y en src/pages/pedidos.astro → late)
 export const XMAS_LAST_DAY = "21 dic";
-const XMAS_HOODIE_SIZES: Record<string, string[]> = { grey: ["M", "L", "XL"], black: ["M", "L"] };
-const hoodieEarly = (id: string) => XMAS_HOODIE_SIZES[id.replace("iso-classic-hoodie-", "").replace(/-mono$/, "")] ?? [];
+export const XMAS_EARLY_SIZES: Record<string, string[]> = {
+  "tee-black": ["S", "M", "L", "XL"], "tee-white": ["S", "M", "L", "XL"], "tee-grey": ["M", "L"],
+  "hoodie-grey": ["M", "L", "XL"], "hoodie-black": ["M", "L"],
+};
+const earlySizes = (id: string) => XMAS_EARLY_SIZES[id.replace("iso-classic-", "").replace(/-mono$/, "")] ?? [];
+const hoodieEarly = earlySizes;
 export const classicBeforeXmas = (id: string, size?: string) =>
-  isClassicTee(id) || (id.startsWith("iso-classic-hoodie") && (size ? hoodieEarly(id).includes(size) : hoodieEarly(id).length > 0));
+  size ? earlySizes(id).includes(size) : earlySizes(id).length > 0;
 // Aviso al elegir talla en la ficha: "antes" / "después" de Navidad (null cuando ya no aplica)
 export function classicSizeXmas(id: string, size: string, now = Date.now()): { early: boolean; text: string } | null {
   if (now >= Date.parse("2026-12-24T00:00:00+01:00")) return null;
@@ -63,10 +67,8 @@ export function classicSizeXmas(id: string, size: string, now = Date.now()): { e
   return { early, text: now >= Date.parse("2026-12-21T00:00:00+01:00") ? "Llega antes de Navidad en Santander" : "Llega antes de Navidad" };
 }
 export const classicEtaText = (id: string) =>
-  isClassicTee(id)
-    ? `Te llega antes de Navidad si lo pides antes del ${XMAS_LAST_DAY} (en Santander, hasta el 23).`
-    : hoodieEarly(id).length
-      ? `En ${hoodieEarly(id).join(", ").replace(/, ([^,]*)$/, " y $1")} te llega antes de Navidad si la pides antes del ${XMAS_LAST_DAY} (en Santander, hasta el 23). El resto de tallas sale a partir del 28 de diciembre.`
+  hoodieEarly(id).length
+      ? `En ${hoodieEarly(id).join(", ").replace(/, ([^,]*)$/, " y $1")} te llega antes de Navidad si ${isClassicTee(id) ? "lo" : "la"} pides antes del ${XMAS_LAST_DAY} (en Santander, hasta el 23). El resto de tallas sale a partir del 28 de diciembre.`
       : "La preparamos bajo pedido y sale a partir del 28 de diciembre.";
 // Excepciones que sí se pueden comprar aunque los clásicos estén parados (pruebas)
 export const CLASSICS_TEST_IDS: string[] = [];

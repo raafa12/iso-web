@@ -210,6 +210,7 @@ import Layout from '../layouts/Layout.astro';
 </style>
 
 <script>
+  import { classicBeforeXmas } from "../lib/shop";
   type Item = { product_id: string; name: string; size: string; qty: number; price_cents: number; presale: boolean };
   type Order = {
     code: string; created_at: string; name: string; email: string; phone: string | null; address: string; city: string;
@@ -276,12 +277,9 @@ import Layout from '../layouts/Layout.astro';
   const mixOf = (o: Order) => (dropItems(o).length ? (colItems(o).length ? 'mix' : 'drop') : 'col');
   const MIX: Record<string, string> = { drop: 'Drop 001', col: 'Colección', mix: 'Drop + Colección' };
   const mixTag = (o: Order) => `<span class="pd-k ${mixOf(o)}">${MIX[mixOf(o)]}</span>`;
-  // Básicos que salen desde el 28 dic (mismo dato que src/lib/shop.ts y netlify/lib/order-mail.js)
+  // Básicos que salen desde el 28 dic (tallas en src/lib/shop.ts → XMAS_EARLY_SIZES)
   const XMAS_ON = Date.now() < Date.parse('2026-12-28T00:00:00+01:00');
-  const late = (i: Item) => XMAS_ON && !isDrop(i) && !(
-    i.product_id.startsWith('iso-classic-tee') ||
-    (i.product_id.startsWith('iso-classic-hoodie-grey') && ['M', 'L', 'XL'].includes(i.size)) ||
-    (i.product_id.startsWith('iso-classic-hoodie-black') && ['M', 'L'].includes(i.size)));
+  const late = (i: Item) => XMAS_ON && !isDrop(i) && !classicBeforeXmas(i.product_id, i.size);
   const hasLate = (o: Order) => o.items.some(late);
   // Logo de los básicos: sale del código de la prenda (…-mono = logo de un color), no del nombre
   const logoOf = (i: Item) => !i.product_id.endsWith('-mono') ? 'Logo clásico'

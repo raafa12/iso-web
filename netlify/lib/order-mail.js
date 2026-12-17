@@ -7,10 +7,13 @@ import { SITE, WHATSAPP, BIZUM_PHONE, PAYPAL_URL, C, F, layout, sendEmail, p, b,
 // (Mismo dato en src/lib/shop.ts → classicBeforeXmas)
 const XMAS_OUT = Date.parse('2026-12-21T00:00:00+01:00');
 const XMAS_SANT = Date.parse('2026-12-24T00:00:00+01:00');
+// Tallas en stock que llegan antes de Navidad (mismo dato que XMAS_EARLY_SIZES en src/lib/shop.ts)
+const XMAS_EARLY = {
+  'tee-black': ['S', 'M', 'L', 'XL'], 'tee-white': ['S', 'M', 'L', 'XL'], 'tee-grey': ['M', 'L'],
+  'hoodie-grey': ['M', 'L', 'XL'], 'hoodie-black': ['M', 'L'],
+};
 const classicEarly = (id = '', size = '') =>
-  id.startsWith('iso-classic-tee') ||
-  (id.startsWith('iso-classic-hoodie-grey') && ['M', 'L', 'XL'].includes(size)) ||
-  (id.startsWith('iso-classic-hoodie-black') && ['M', 'L'].includes(size));
+  (XMAS_EARLY[id.replace('iso-classic-', '').replace(/-mono$/, '')] || []).includes(size);
 export function etaText(order, now = Date.now()) {
   const items = order.items || [];
   const sant = deliveryOf(order) === 'mano' || deliveryOf(order) === 'recogida';
@@ -22,7 +25,7 @@ export function etaText(order, now = Date.now()) {
   if (!inTime) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];
   if (drop || early) parts.push(late.length ? `${drop && !early ? 'Las prendas del drop te llegan' : 'El resto te llega'} antes de Navidad.` : 'Tu pedido te llega antes de Navidad.');
-  if (late.length) parts.unshift(`${late.length === cl.length && !drop ? 'Tu pedido sale' : 'Las sudaderas básicas salen'} a partir del 28 de diciembre.`);
+  if (late.length) parts.unshift(`${late.length === cl.length && !drop ? 'Tu pedido sale' : (late.every((it) => (it.product_id || '').includes('hoodie')) ? 'Las sudaderas básicas salen' : late.length === 1 ? 'La prenda que no está en stock sale' : 'Las prendas que no están en stock salen')} a partir del 28 de diciembre.`);
   return parts.join(' ');
 }
 

@@ -9,7 +9,7 @@ export default function DeliverySteps({ late = false }: { late?: boolean }) {
   const steps = [
     { icon: "bag", when: `Hoy, ${fmt(now)}`, what: "Pedido" },
     { icon: "press", when: "Preparación", what: "" },
-    { icon: "box", when: late ? "Sale desde el 28 dic" : xmas ? "Antes del 25 dic" : "En 3–5 días", what: late ? "Sudaderas básicas" : "Entrega" },
+    { icon: "box", when: late ? "Sale desde el 28 dic" : xmas ? "Antes del 25 dic" : "En 3–5 días", what: late ? "Algunas prendas" : "Entrega" },
   ];
   const ICONS: Record<string, string> = {
     bag: "M6 7h12l-1 13H7L6 7Zm3 0V6a3 3 0 0 1 6 0v1",
