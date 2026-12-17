@@ -23,4 +23,6 @@ export function stockText(left: number | undefined): string {
   return left === 1 ? "¡Solo queda una!" : `Últimas ${left} unidades`;
 }
 // Barra: lo que queda sobre las 25 de cada prenda, un poco más corta para que se note la prisa
-export const stockPct = (left: number | undefined) => (left == null ? 100 : Math.max(4, Math.min(100, (left / 25) * 100 * 0.7)));
+// (y aún más corta en las que ya van por "Quedan pocas" / "Últimas unidades", 15 o menos)
+export const stockPct = (left: number | undefined) =>
+  left == null ? 100 : Math.max(4, Math.min(100, (left / 25) * 100 * (left <= 15 ? 0.55 : 0.7)));
