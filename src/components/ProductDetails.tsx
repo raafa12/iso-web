@@ -51,7 +51,6 @@ export function ShippingReturns({ presale = false, id = "" }: { presale?: boolea
       <details className="sg-acc pd-acc pd-acc-next">
         <summary><span>Envíos</span>{chevron}</summary>
         <div className="pd-text">
-          <p>🎁 <b>¿Es un regalo?</b> Con el pedido te mandamos una tarjeta regalo para darla el día 25, aunque la prenda llegue después.</p>
           <p><b>Envío gratis en Santander.</b> Resto de España: gratis si lo recoges en Santander, 3,99 € en punto de recogida InPost o 4,99 € a domicilio.</p>
           {!presale && isClassic(id) ? (
             <p>{classicEtaText(id)}</p>

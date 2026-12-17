@@ -22,9 +22,6 @@ export function etaText(order, now = Date.now()) {
   if (late.length) parts.unshift(`${late.length === cl.length && !drop ? 'Tu pedido sale' : 'Las sudaderas básicas salen'} a partir del 28 de diciembre.`);
   return parts.join(' ');
 }
-// Tarjeta regalo: solo las prendas en la URL (sin datos del pedido)
-export const giftUrl = (order) =>
-  `${SITE}/regalo?p=${[...new Set((order.items || []).map((it) => String(it.product_id || '').replace(/-mono$/, '')).filter(Boolean))].join(',')}`;
 
 const PAY = { bizum: 'Bizum', paypal: 'PayPal', contrarreembolso: 'Contrarreembolso', tarjeta: 'Tarjeta / Apple Pay' };
 // Forma de envío (pedidos antiguos sin "delivery": se deduce del importe)
@@ -69,8 +66,7 @@ export function renderCustomer(order) {
   const paid = order.status === 'pagado';
   const subject = `Pedido ${order.code} ${paid ? 'confirmado' : 'recibido'}`;
   const presale =
-    p(`${etaText(order)} Te avisamos por correo cuando salga.`) +
-    box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">¿Es un regalo?</span><br><br>Te hemos preparado una tarjeta para regalarlo el día 25 aunque llegue después. Escribe para quién es y mándala por WhatsApp o imprímela.<br><br><a href="${giftUrl(order)}" style="color:${C.accent};font-weight:bold;">Abrir la tarjeta regalo →</a>`);
+    p(`${etaText(order)} Te avisamos por correo cuando salga.`);
   const body =
     p(`${first ? `${esc(first)}, gracias` : 'Gracias'} por tu pedido. Aquí tienes el resumen.`) +
     itemsTable(order) +
@@ -92,7 +88,6 @@ ${esc(order.name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(o
     `Envío a: ${order.name}, ${order.address}, ${order.postal_code} ${order.city}`,
     '',
     etaText(order),
-    `¿Es un regalo? Tarjeta para regalarlo el día 25: ${giftUrl(order)}`,
   ].join('\n');
 
   return {

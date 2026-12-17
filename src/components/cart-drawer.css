@@ -389,5 +389,3 @@
 .cart-totals .saved span:last-child { color: #e0614f; }
 .cart-pack-hint { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--white-dim, #bdb7ad); }
 .cart-pack-hint b { color: #7ec8e3; }
-.cart-gift { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--white-dim, #bdb7ad); }
-.cart-gift b { color: var(--white, #f2ede5); }
