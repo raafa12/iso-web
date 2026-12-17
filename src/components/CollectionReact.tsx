@@ -213,11 +213,20 @@ export default function CollectionReact({
     if (size && !items[n].sizes.includes(size)) setSize(null);
     setCurrent(n);
     setAdded(false);
+    toPhoto();
   }
+  // En el móvil, al cambiar el logo o el color se sube a la foto para ver la prenda con el cambio
+  const toPhoto = () => {
+    if (!matchMedia("(max-width: 900px)").matches) return;
+    requestAnimationFrame(() =>
+      document.querySelectorAll(".ps-modal, .ps-sheet").forEach((el) => el.scrollTo({ top: 0, behavior: "smooth" })),
+    );
+  };
   function pickLogo(m: boolean) {
     if (!item) return;
     setMonoIds((prev) => ({ ...prev, [item.id]: m }));
     setSide("front");
+    toPhoto();
   }
 
   useEffect(() => {
