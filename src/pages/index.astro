@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import HeroISO from '../components/HeroISO.astro';
-import HomeDuo from '../components/HomeDuo.astro';
+import HomeShop from '../components/HomeShop.astro';
 import TournamentRecap from '../components/TournamentRecap.astro';
 import About from '../components/About.astro';
 import RackReact from '../components/RackReact.tsx';
@@ -19,7 +19,7 @@ import Footer from '../components/Footer.astro';
   <Navbar bar="scroll" />
   <main>
     <HeroISO />
-    <HomeDuo />
+    <HomeShop />
     <div id="perchero">
       <div class="bx-head only-basicos">
         <h2>El perchero.</h2>
@@ -37,7 +37,7 @@ import Footer from '../components/Footer.astro';
 <style>
   .bx-head {
     display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap;
-    max-width: var(--max, 1280px); margin: 0 auto; padding: clamp(3rem, 7vw, 5rem) var(--pad, 1.25rem) 0;
+    max-width: var(--max-w, 1280px); margin: 0 auto; padding: clamp(3rem, 7vw, 5rem) var(--pad, 1.25rem) 0;
   }
   .bx-head h2 {
     margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 900; text-transform: uppercase;

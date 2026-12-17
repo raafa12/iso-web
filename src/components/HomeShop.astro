@@ -1,0 +1,122 @@
+---
+// Portada, debajo del hero: lo que queda del drop (con las unidades en directo) y los básicos.
+// Todas las prendas salen sobre la misma camiseta/sudadera (public/home/vit-*.webp).
+const DROP = [
+  { id: "isolation-not-like-them", name: "Not Like Them", kind: "Camiseta", price: "24,99 €" },
+  { id: "isolation-isolate-yourself", name: "Isolate Yourself", kind: "Camiseta", price: "24,99 €" },
+  { id: "isolation-if-you-miss-her", name: "If You Miss Her", kind: "Camiseta", price: "24,99 €" },
+  { id: "isolation-drip-hoodie", name: "Drip Hoodie", kind: "Sudadera", price: "39,99 €" },
+];
+const BASICS = [
+  { id: "iso-classic-tee-black", name: "Classic Tee", color: "Negra", price: "19,99 €" },
+  { id: "iso-classic-tee-white", name: "Classic Tee", color: "Blanca", price: "19,99 €" },
+  { id: "iso-classic-tee-grey", name: "Classic Tee", color: "Gris", price: "19,99 €" },
+  { id: "iso-classic-hoodie-black", name: "Classic Hoodie", color: "Negra", price: "34,99 €" },
+  { id: "iso-classic-hoodie-grey", name: "Classic Hoodie", color: "Gris", price: "34,99 €" },
+];
+---
+
+<section class="hs hs-drop only-open" aria-labelledby="hs-drop-t">
+  <header class="hs-head">
+    <p class="hs-kick"><span class="hs-live"></span>Drop 001 · Isolation</p>
+    <h2 id="hs-drop-t">Últimas unidades.</h2>
+    <p class="hs-sub">25 de cada una y no vuelven. Te llega antes de Navidad.</p>
+  </header>
+  <div class="hs-grid four">
+    {DROP.map((p) => (
+      <a class="hs-card" href={`/drop001?p=${p.id}`} data-stock-id={p.id}>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
+        <span class="hs-meta">{p.kind}</span>
+        <span class="hs-stock"><span class="hs-dot"></span><span data-stock-text>Unidades limitadas</span></span>
+        <span class="hs-bar"><i data-stock-bar></i></span>
+      </a>
+    ))}
+  </div>
+  <a class="hs-cta" href="/drop001">Ver el drop <span aria-hidden="true">→</span></a>
+</section>
+
+<section class="hs hs-basics only-basicos" aria-labelledby="hs-bas-t">
+  <header class="hs-head">
+    <p class="hs-kick"><span class="hs-new">New</span>Básicos · Siempre disponibles</p>
+    <h2 id="hs-bas-t">Los básicos.</h2>
+    <p class="hs-sub">El logo de ISO en camiseta y sudadera. <b>2&nbsp;camisetas por 35&nbsp;€.</b></p>
+  </header>
+  <div class="hs-grid five">
+    {BASICS.map((p) => (
+      <a class="hs-card light" href={`/collection?p=${p.id}`}>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
+        <span class="hs-meta">{p.color}</span>
+      </a>
+    ))}
+  </div>
+  <a class="hs-cta alt" href="/collection">Ver los básicos <span aria-hidden="true">→</span></a>
+</section>
+
+<script>
+  import { dropStock, stockText, stockPct } from "../lib/dropStock";
+  dropStock().then((s) => {
+    document.querySelectorAll<HTMLElement>("[data-stock-id]").forEach((card) => {
+      const left = s[card.dataset.stockId || ""];
+      const t = card.querySelector<HTMLElement>("[data-stock-text]");
+      const b = card.querySelector<HTMLElement>("[data-stock-bar]");
+      if (t) t.textContent = stockText(left);
+      if (b) b.style.transform = `scaleX(${stockPct(left) / 100})`;
+      card.classList.toggle("is-low", left != null && left <= 15);
+      card.classList.toggle("is-out", left === 0);
+    });
+  });
+</script>
+
+<style>
+  .hs { max-width: var(--max-w, 1280px); margin: 0 auto; padding: clamp(3.5rem, 8vw, 6rem) var(--pad, 1.25rem) 0; }
+  .hs-head { margin-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+  .hs-kick { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.7rem; font: 700 0.72rem var(--font-display); letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+  .hs-live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: hs-pulse 1.8s infinite; }
+  @keyframes hs-pulse { 0% { box-shadow: 0 0 0 0 rgba(126, 200, 227, 0.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(126, 200, 227, 0); } }
+  .hs-new { background: var(--accent); color: #0b0d10; padding: 0.22rem 0.42rem; font-size: 0.62rem; letter-spacing: 0.14em; }
+  .hs h2 { margin: 0 0 0.6rem; font: 900 italic clamp(2.4rem, 6vw, 4.4rem)/0.9 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; }
+  .hs-sub { margin: 0; color: var(--white-dim); max-width: 46ch; line-height: 1.5; }
+  .hs-sub b { color: var(--accent); }
+
+  .hs-grid { display: grid; gap: clamp(0.7rem, 1.6vw, 1.1rem); }
+  .hs-grid.four { grid-template-columns: repeat(4, 1fr); }
+  .hs-grid.five { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 900px) {
+    .hs-grid.four { grid-template-columns: repeat(2, 1fr); }
+    /* básicos en el móvil: fila que se desliza con el dedo */
+    .hs-grid.five { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--pad, 1.25rem)); padding: 0 var(--pad, 1.25rem); }
+    .hs-grid.five::-webkit-scrollbar { display: none; }
+    .hs-grid.five .hs-card { flex: 0 0 44%; scroll-snap-align: start; }
+  }
+
+  .hs-card { display: grid; gap: 0.35rem; text-decoration: none; color: var(--white); }
+  .hs-img {
+    display: block; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(60% 50% at 50% 45%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03)), #121417;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .hs-card.light .hs-img { background: #e9e7e2; border-color: transparent; }
+  .hs-img img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hs-card:hover .hs-img img { transform: translateY(-6px) scale(1.03); }
+  .hs-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-top: 0.45rem; }
+  .hs-row b { font: 800 italic 1.02rem var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+  .hs-price { font: 800 italic 0.98rem var(--font-display); color: var(--accent); white-space: nowrap; }
+  .hs-meta { font-size: 0.8rem; color: var(--muted-light); }
+  .hs-stock { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--white-dim); }
+  .hs-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .hs-bar { display: block; height: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .hs-bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(1); transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hs-card.is-low .hs-stock { color: #ff8a7a; }
+  .hs-card.is-low .hs-dot, .hs-card.is-low .hs-bar i { background: #ff6b57; }
+  .hs-card.is-out { opacity: 0.55; }
+
+  .hs-cta {
+    display: block; width: fit-content; margin: clamp(1.4rem, 3vw, 2rem) auto 0; padding: 0.95rem 2.2rem;
+    background: var(--accent); color: #071820; text-decoration: none;
+    font: 900 italic 0.95rem var(--font-display); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .hs-cta.alt { background: var(--white); color: #0b0d10; }
+  @media (max-width: 600px) { .hs-cta { width: 100%; text-align: center; box-sizing: border-box; } }
+</style>
