@@ -30,6 +30,7 @@ on conflict (item, size) do nothing;
 
 -- Las prendas de pedidos de básicos ya hechos (no cancelados) se descuentan una sola vez del stock de partida
 create table if not exists public.classic_stock_seeded (at timestamptz default now());
+alter table public.classic_stock_seeded enable row level security;  -- solo uso interno: sin políticas, nadie la lee desde la web
 do $seed$
 begin
   if not exists (select 1 from public.classic_stock_seeded) then
