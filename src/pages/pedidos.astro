@@ -542,8 +542,9 @@ import Layout from '../layouts/Layout.astro';
       ${tile('Últimos 7 días', eur(sum(week)), pl(week.length, 'pedido', 'pedidos'))}
       ${tile('Por cobrar', eur(sum(pend)), pl(pend.length, 'pedido', 'pedidos'))}
       ${tile('Ticket medio', paid.length ? eur(Math.round(sum(paid) / paid.length)) : '—')}
-      ${tile('Drop 001', eur(lines(paid, true)), pl(units(paid, true), 'prenda', 'prendas'), 'drop')}
-      ${tile('Colección', eur(lines(paid, false)), pl(units(paid, false), 'prenda', 'prendas'), 'col')}
+      ${tile('Drop 001', eur(lines(paid, true)), `${pl(units(paid, true), 'prenda', 'prendas')} · sin envío`, 'drop')}
+      ${tile('Colección', eur(lines(paid, false)), `${pl(units(paid, false), 'prenda', 'prendas')} · sin envío`, 'col')}
+      ${tile('Envíos', eur(paid.reduce((s, o) => s + (o.shipping_cents || 0), 0)), `${pl(paid.filter((o) => o.shipping_cents).length, 'pedido', 'pedidos')} con envío · drop + colección + envíos = cobrado`, 'wide')}
     </div>`;
 
     // Por forma de pago: cobrado, pendiente y peso de cada una
