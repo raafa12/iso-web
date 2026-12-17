@@ -57,6 +57,7 @@ export function ShippingReturns({ presale = false, id = "" }: { presale?: boolea
           ) : (
             <p>{presale ? "Las prendas del drop salen" : "Lo preparamos bajo pedido"} para que te llegue <b>antes de Navidad</b>.</p>
           )}
+          <p><a href="/envios" target="_blank">Plazos y precios de envío</a></p>
         </div>
       </details>
       <details className="sg-acc pd-acc pd-acc-next">

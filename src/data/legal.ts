@@ -17,6 +17,7 @@ export const LEGAL_UPDATED = "4 de diciembre de 2026";
 export const LEGAL_LINKS = [
   { href: "/aviso-legal", label: "Aviso legal" },
   { href: "/privacidad", label: "Privacidad" },
+  { href: "/envios", label: "Envíos" },
   { href: "/condiciones", label: "Condiciones de venta" },
   { href: "/cookies", label: "Cookies" },
 ];

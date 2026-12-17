@@ -1,0 +1,71 @@
+---
+// Envíos: precio (igual para todo) y plazos, separados por Drop 001 y Colección (básicos).
+// Las tallas de sudadera que llegan antes de Navidad salen de src/lib/shop.ts (XMAS_HOODIE_SIZES).
+import LegalPage from "../components/LegalPage.astro";
+import { PRESALE } from "../data/isolation-drop";
+import { XMAS_HOODIE_SIZES } from "../lib/shop";
+
+const fmt = (c: number) => (c / 100).toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+const HOODIE_SIZES = ["S", "M", "L", "XL", "2XL"];
+const list = (a: string[]) => a.join(", ").replace(/, ([^,]*)$/, " y $1");
+const hoodies = [
+  ["Sudadera Sport Grey", XMAS_HOODIE_SIZES.grey],
+  ["Sudadera negra", XMAS_HOODIE_SIZES.black],
+].map(([name, early]) => ({
+  name: name as string,
+  early: list(early as string[]),
+  late: list(HOODIE_SIZES.filter((s) => !(early as string[]).includes(s))),
+}));
+---
+
+<LegalPage title="Envíos" intro="Cuánto cuesta el envío y cuándo te llega. El precio es el mismo para todo; los plazos cambian entre el Drop 001 y la colección.">
+  <h2>Precio del envío</h2>
+  <table>
+    <thead><tr><th>Dónde</th><th>Precio</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>Santander</b> (39001 a 39012)</td><td><b>Gratis</b></td><td>Te lo llevamos nosotros.</td></tr>
+      <tr><td><b>Recogida en Santander</b></td><td><b>Gratis</b></td><td>Para pedidos de fuera. Te escribimos cuando esté listo.</td></tr>
+      <tr><td>Punto InPost</td><td>{fmt(PRESALE.pickupCents)}</td><td>Tienda o taquilla cerca de tu casa.</td></tr>
+      <tr><td>A domicilio</td><td>{fmt(PRESALE.shippingCents)}</td><td>Resto de España peninsular y Baleares.</td></tr>
+    </tbody>
+  </table>
+  <p>Para Canarias, Ceuta y Melilla escríbenos antes de comprar. Si mezclas prendas del drop y de la colección, pagas <b>un solo envío</b>.</p>
+
+  <h2>Drop 001 · Isolation</h2>
+  <div class="legal-card">
+    <p><b>Unidades limitadas.</b> Se venden por orden de pedido hasta que se agotan.</p>
+  </div>
+  <ul>
+    <li><b>Antes de Navidad</b> si lo pides hasta el <b>20 de diciembre</b>. En Santander y con recogida en Santander, hasta el <b>23</b>.</li>
+    <li>Después de esas fechas, lo preparamos en <b>24-48 h</b> y suele llegar en <b>5-7 días hábiles</b>.</li>
+  </ul>
+
+  <h2>Colección · Básicos</h2>
+  <div class="legal-card">
+    <p><b>Bajo pedido.</b> Estampamos cada prenda cuando la pides, con el logo que elijas.</p>
+  </div>
+  <p>Cuándo te llega en Navidad, según la prenda y la talla:</p>
+  <table>
+    <thead><tr><th>Prenda</th><th>Antes de Navidad</th><th>Sale desde el 28 dic</th></tr></thead>
+    <tbody>
+      <tr><td>Camisetas (negra, blanca y gris)</td><td>Todas las tallas</td><td>—</td></tr>
+      {hoodies.map((h) => <tr><td>{h.name}</td><td>{h.early}</td><td>{h.late}</td></tr>)}
+    </tbody>
+  </table>
+  <ul>
+    <li>"Antes de Navidad" vale para pedidos hasta el <b>20 de diciembre</b>. En Santander y con recogida en Santander, hasta el <b>23</b>.</li>
+    <li>Al elegir la talla en la ficha ves si llega antes o después de Navidad. La fecha concreta te la mandamos en el correo del pedido.</li>
+    <li>Si en un mismo pedido hay prendas que llegan antes y otras que salen desde el 28, te mandamos cada una cuando esté lista, sin pagar más envío.</li>
+    <li>Fuera de Navidad, lo preparamos en <b>24-48 h</b> y suele llegar en <b>5-7 días hábiles</b>.</li>
+  </ul>
+
+  <h2>Seguimiento</h2>
+  <ul>
+    <li>Te avisamos por correo cuando tu pedido sale. Si va a un punto InPost, te llega su aviso con el punto y el código.</li>
+    <li>Si hay un retraso, te avisamos. Si no lo recibes en <b>30 días</b> desde la compra, puedes cancelarlo y te devolvemos todo.</li>
+    <li>Al recibir el paquete, revisa que está bien. Si ves algún daño, díselo al transportista y escríbenos.</li>
+  </ul>
+
+  <h2>Devoluciones</h2>
+  <p>Tienes <b>14 días</b> desde que te llega para devolverlo, también en las prendas del drop. Todos los detalles en las <a href="/condiciones">condiciones de venta</a>. Dudas: <a href="https://wa.me/34690342138" target="_blank" rel="noopener noreferrer">WhatsApp</a> o <a href="mailto:hola@isowear.es">hola@isowear.es</a>.</p>
+</LegalPage>
