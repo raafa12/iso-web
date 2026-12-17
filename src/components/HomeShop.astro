@@ -20,12 +20,11 @@ const BASICS = [
   <header class="hs-head">
     <p class="hs-kick"><span class="hs-live"></span>Drop 001 · Isolation</p>
     <h2 id="hs-drop-t">Últimas unidades.</h2>
-    <p class="hs-sub">25 de cada una y no vuelven. Te llega antes de Navidad.</p>
   </header>
   <div class="hs-grid four">
     {DROP.map((p) => (
       <a class="hs-card" href={`/drop001?p=${p.id}`} data-stock-id={p.id}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=2`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" /></span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
         <span class="hs-meta">{p.kind}</span>
         <span class="hs-stock"><span class="hs-dot"></span><span data-stock-text>Unidades limitadas</span></span>
@@ -45,7 +44,7 @@ const BASICS = [
   <div class="hs-grid five">
     {BASICS.map((p) => (
       <a class="hs-card light" href={`/collection?p=${p.id}`}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=2`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
         <span class="hs-meta">{p.color}</span>
       </a>
