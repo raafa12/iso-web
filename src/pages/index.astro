@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import HeroISO from '../components/HeroISO.astro';
+import HomeDuo from '../components/HomeDuo.astro';
 import TournamentRecap from '../components/TournamentRecap.astro';
 import About from '../components/About.astro';
 import RackReact from '../components/RackReact.tsx';
@@ -18,10 +19,10 @@ import Footer from '../components/Footer.astro';
   <Navbar bar="scroll" />
   <main>
     <HeroISO />
+    <HomeDuo />
     <div id="perchero">
       <div class="bx-head only-basicos">
-        <span class="bx-new">New</span>
-        <h2>Los básicos, ya a la venta. <span class="bx-pack">2 camisetas por 35 €</span></h2>
+        <h2>El perchero.</h2>
         <a href="/collection">Ver todos <span aria-hidden="true">→</span></a>
       </div>
       <RackReact client:visible products={RACK_ORDER} title="" />
