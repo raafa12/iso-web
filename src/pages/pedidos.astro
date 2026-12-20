@@ -215,6 +215,7 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
   import { classicBeforeXmas } from "../lib/shop";
+  import { piezasDe, tierOf } from "../data/dtf-fichas";
   type Item = { product_id: string; name: string; size: string; qty: number; price_cents: number; presale: boolean; early?: boolean };
   type CStock = { item: string; size: string; stock: number | null };
   type Order = {
@@ -346,6 +347,40 @@ import Layout from '../layouts/Layout.astro';
     // Al entrar, se abre la pestaña donde hay trabajo
     if (!tab) tab = count('charge') ? 'cobrar' : count('ship') ? 'enviar' : 'todos';
     render();
+  }
+
+  // Pedido DTF: piezas que hacen falta para los pedidos sin enviar, según la ficha (src/data/dtf-fichas.ts)
+  function dtfRows() {
+    const m = new Map<string, { nombre: string; donde: string; color: string; medida: string; confirmar?: string; listo: number; sinCobrar: number; tallas: Record<string, number> }>();
+    for (const o of orders) {
+      const k0 = kind(o);
+      if (k0 !== 'ship' && k0 !== 'charge') continue;   // sin enviar (fuera: pagos con tarjeta sin terminar)
+      const ready = k0 === 'ship';
+      for (const it of o.items) for (const pz of piezasDe(it.product_id, it.size)) {
+        const t = tierOf(it.size);
+        const k = `${pz.key}|${pz.medida[t]}`;
+        const r = m.get(k) || { nombre: pz.nombre, donde: pz.donde, color: pz.color, medida: pz.medida[t], confirmar: pz.confirmar, listo: 0, sinCobrar: 0, tallas: {} };
+        if (ready) r.listo += it.qty; else r.sinCobrar += it.qty;
+        r.tallas[it.size] = (r.tallas[it.size] || 0) + it.qty;
+        m.set(k, r);
+      }
+    }
+    return [...m.values()].sort((a, b) => a.nombre.localeCompare(b.nombre) || a.medida.localeCompare(b.medida));
+  }
+  function dtfText() {
+    const rows = dtfRows();
+    return `PEDIDO DTF ISO · ${new Date().toLocaleString('es-ES')}\n(pedidos sin enviar: cobrados/listos + sin cobrar)\n\n` +
+      rows.map((r) => `- ${r.nombre} · ${r.donde} · ${r.color} · ${r.medida}: ${r.listo} listos + ${r.sinCobrar} sin cobrar (${Object.entries(r.tallas).map(([z, n]) => `${z}×${n}`).join(' ')})${r.confirmar ? ` · CONFIRMAR: ${r.confirmar}` : ''}`).join('\n');
+  }
+  function dtfBlock() {
+    const rows = dtfRows();
+    if (!rows.length) return '';
+    return `<div class="pd-block"><h3>Pedido DTF</h3>
+      <p style="font-size:.86rem;color:var(--white-dim);line-height:1.5;margin-bottom:.7rem">Piezas para los pedidos sin enviar, con la medida de la ficha según la talla (XS–S / M–2XL). Réstale lo que ya tengas impreso.</p>
+      <div class="wrap"><table><thead><tr><th>Pieza</th><th>Medida</th><th>Listos</th><th>Sin cobrar</th></tr></thead><tbody>${
+        rows.map((r) => `<tr><td>${esc(r.nombre)}<br><small style="color:var(--muted-light)">${esc(r.donde)} · ${esc(r.color)}${r.confirmar ? ` · <b style="color:#e8d27a">confirmar</b>` : ''}</small></td><td>${esc(r.medida)}</td><td class="tot">${r.listo}</td><td>${r.sinCobrar}</td></tr>`).join('')
+      }</tbody></table></div>
+      <button type="button" class="pd-btn" data-dtfcopy style="margin-top:.8rem">Copiar para Claude</button></div>`;
   }
 
   // Stock de básicos (prenda lisa por color y talla; el logo da igual). Cada pedido descuenta solo.
@@ -687,7 +722,7 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
+    return stats + dtfBlock() + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -833,6 +868,10 @@ import Layout from '../layouts/Layout.astro';
     if (!d.classList?.contains('pd-row')) return;
     d.open ? open.add(d.dataset.code!) : open.delete(d.dataset.code!);
   }, true);
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-dtfcopy]')) return;
+    navigator.clipboard.writeText(dtfText()).then(() => toast('Copiado: pégamelo en el chat'), () => toast('No se pudo copiar', true));
+  });
   document.addEventListener('change', (e) => {
     const inp = (e.target as HTMLElement).closest<HTMLInputElement>('[data-cs]');
     if (inp) saveCStock(inp);
