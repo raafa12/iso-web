@@ -28,14 +28,14 @@ export const FICHAS_DROP: Record<string, Pieza[]> = {
   "isolation-not-like-them": [
     { key: "nlt_texto", nombre: "NOT LIKE THEM", donde: "Delante", color: "blanco entero", medida: { peq: "25 cm ancho", gra: "25 cm ancho" } },
     { key: "nlt_ovejas", nombre: "Ovejas", donde: "Espalda", color: "blanco entero", medida: { peq: "29 × 34,8 cm", gra: "29 × 34,8 cm" } },
-    { key: "nlt_logo", nombre: "Logo ISO bajo las ovejas", donde: "Espalda, debajo de las ovejas", color: "blanco entero", medida: { peq: "9 cm ancho", gra: "9 cm ancho" }, confirmar: "¿con la frase BASKETBALL CLOTHING BRAND o solo ISO como el del pecho?" },
+    { key: "nlt_logo", nombre: "Logo ISO bajo las ovejas", donde: "Espalda, debajo de las ovejas", color: "blanco entero", medida: { peq: "9 cm ancho (con frase, huecos abiertos)", gra: "9 cm ancho (con frase, huecos abiertos)" } },
   ],
   "isolation-isolate-yourself": [
     pechoISO("blanco"),
     { key: "iso_espalda", nombre: "Isolate Yourself (espalda)", donde: "Espalda", color: "blanco entero", medida: { peq: "1 pieza, 36 cm alto (figura 21 cm)", gra: "2 piezas: texto 27,4 × 14,9 + figura 29,4 cm alto" } },
   ],
   "isolation-if-you-miss-her": [
-    { key: "miss_her", nombre: "If you miss her, call for an ISO", donde: "Espalda", color: "blanco entero", medida: { peq: "28 cm ancho", gra: "28 cm ancho" }, confirmar: "¿se queda en 28 cm o la subimos en M–2XL?" },
+    { key: "miss_her", nombre: "If you miss her, call for an ISO", donde: "Espalda", color: "blanco entero", medida: { peq: "28 cm ancho", gra: "28 cm ancho" }, confirmar: "medida de M–2XL: la dice Rafa al hacer el pedido" },
   ],
   "isolation-drip-hoodie": [
     pechoISO("blanco"),
@@ -48,10 +48,9 @@ export function fichaBasico(productId: string): Pieza[] {
   const mono = productId.endsWith("-mono");
   const black = productId.includes("-black");
   const tinta = black ? "blanco" : "negro";
-  if (productId.startsWith("iso-classic-hoodie")) {
-    return [{ key: `iso_pecho_9cm_${tinta}${mono ? "" : "_azul"}`, nombre: "Logo ISO sudadera básica", donde: "Delante, pecho", color: mono ? `${tinta} entero` : `${tinta} con balón azul`, medida: { peq: "9 cm ancho", gra: "9 cm ancho" }, confirmar: "¿logo de 9 cm en el pecho o grande como la camiseta?" }];
-  }
-  return [{ key: `clasico_30cm_${tinta}${mono ? "" : "_azul"}`, nombre: "Logo clásico camiseta básica", donde: "Delante, todo el pecho", color: mono ? `${tinta} entero` : `${tinta} con balón azul`, medida: { peq: "30 cm ancho", gra: "30 cm ancho" }, confirmar: "¿en XS–S también 30 cm o algo menos?" }];
+  // Camiseta y sudadera básicas: logo ISO clásico grande en el pecho (dic 2026: 30 cm en M–2XL, algo menos en XS–S)
+  const prenda = productId.startsWith("iso-classic-hoodie") ? "sudadera" : "camiseta";
+  return [{ key: `clasico_${tinta}${mono ? "" : "_azul"}`, nombre: `Logo clásico ${prenda} básica`, donde: "Delante, pecho", color: mono ? `${tinta} entero` : `${tinta} con balón azul`, medida: { peq: "26 cm ancho", gra: "30 cm ancho" } }];
 }
 
 // Etiqueta de cuello con la talla (todas las prendas): blanca en prendas negras, negra en blancas y grises
