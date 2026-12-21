@@ -35,7 +35,7 @@ export const FICHAS_DROP: Record<string, Pieza[]> = {
     { key: "iso_espalda", nombre: "Isolate Yourself (espalda)", donde: "Espalda", color: "blanco entero", medida: { peq: "1 pieza, 36 cm alto (figura 21 cm)", gra: "2 piezas: texto 27,4 × 14,9 + figura 29,4 cm alto" } },
   ],
   "isolation-if-you-miss-her": [
-    { key: "miss_her", nombre: "If you miss her, call for an ISO", donde: "Delante, ~8 cm bajo el cuello", color: "blanco + tachón rojo en HER", medida: { peq: "30 × 20,8 cm", gra: "33 × 22,9 cm" } },
+    { key: "miss_her", nombre: "If you miss her, call for an ISO", donde: "Delante, ~8 cm bajo el cuello", color: "blanco + tachón rojo en HER", medida: { peq: "27 cm ancho (las del pedido anterior)", gra: "33 × 22,9 cm" } },
   ],
   "isolation-drip-hoodie": [
     pechoISO("blanco"),
