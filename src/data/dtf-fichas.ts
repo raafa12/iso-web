@@ -39,7 +39,7 @@ export const FICHAS_DROP: Record<string, Pieza[]> = {
   ],
   "isolation-drip-hoodie": [
     pechoISO("blanco"),
-    { key: "drip", nombre: "ISO goteante", donde: "Espalda", color: "blanco entero", medida: { peq: "30 cm ancho", gra: "32 cm ancho" } },
+    { key: "drip", nombre: "ISO goteante", donde: "Espalda", color: "blanco entero", medida: { peq: "30 cm ancho", gra: "34 cm ancho" } },
   ],
 };
 
