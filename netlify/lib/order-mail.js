@@ -148,7 +148,10 @@ const STATUS_MAIL = {
     title: 'En camino.',
     body:
       p(`${hi(o)}tu pedido ${b(o.code)} ya ha salido hacia ${b(`${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}`)}.`) +
-      p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}`)}.`) +
+      (handSlot(o)
+        ? p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}, ${handSlot(o)}`)}.`) +
+          p(`¿No vas a estar en casa a esa hora? <a href="${notHomeLink(o)}" style="color:${C.accent};font-weight:bold;">Avísanos por WhatsApp</a> y lo cuadramos.`)
+        : p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}`)}.`)) +
       (o.tracking
         ? box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Seguimiento</span><br><br>${
             /^https?:\/\//.test(o.tracking) ? `<a href="${esc(o.tracking)}" style="color:${C.text};">${esc(o.tracking)}</a>` : b(esc(o.tracking))
@@ -190,6 +193,16 @@ function nextDay(from) {
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).replace(',', '');
 }
+
+// Reparto en mano en Santander: franja horaria según el día en que se marca como enviado (hora de Madrid)
+const HAND_SLOTS = { '2026-12-22': 'entre las 9:00 y las 11:00' };
+function handSlot(o) {
+  if (deliveryOf(o) !== 'mano') return null;
+  const day = new Date(o.shipped_at ? Date.parse(o.shipped_at) : Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  return HAND_SLOTS[day] || null;
+}
+const notHomeLink = (o) =>
+  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hola! Soy ${String(o.name || '').trim().split(/\s+/)[0] || ''} (pedido ${o.code}). Mañana entre las 9:00 y las 11:00 no voy a estar en casa, ¿lo podemos cuadrar?`)}`;
 
 function hi(o) {
   const first = String(o.name || '').trim().split(/\s+/)[0];
