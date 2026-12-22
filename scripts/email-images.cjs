@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..');
 const FONTS = path.join(ROOT, 'public/fonts');
 const OUT = path.join(ROOT, 'public/email/t');
 
-const TITLES = ['Estás dentro.', 'Apuntado.', 'Tienes buen ojo.', 'Isolation.', 'Pagado.', 'En camino.', 'Cancelado.', 'Falta el pago.', 'Ha vuelto.', 'Te queda 1 hora.'];
+const TITLES = ['Estás dentro.', 'Apuntado.', 'Tienes buen ojo.', 'Isolation.', 'Pagado.', 'En camino.', 'Cancelado.', 'Falta el pago.', 'Ha vuelto.', 'Te queda 1 hora.', 'Entregado.'];
 const BUTTONS = ['Ver el drop', 'Entrar con mi precio', 'Ver la web', 'Ver la cuenta atrás', 'Ver la colección', 'Comprar ahora'];
 
 const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

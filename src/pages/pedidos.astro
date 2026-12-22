@@ -128,6 +128,8 @@ import Layout from '../layouts/Layout.astro';
   .pd-tagline.hand { background: rgba(126, 200, 227, 0.15); color: var(--accent); }
   .pd-note { margin-bottom: 0.9rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--c-charge); background: rgba(240, 179, 90, 0.08); color: var(--white); font-size: 0.92rem; }
   .pd-task-actions { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+  .pd-task-actions.two { grid-template-columns: 1fr 1fr auto; }
+  .pd-btn.big.done { background: transparent; color: var(--white); border: 1px solid var(--accent); }
   .pd-task-more { display: flex; gap: 1rem; margin-top: 0.6rem; flex-wrap: wrap; }
 
   /* Lista para preparar */
@@ -517,8 +519,9 @@ import Layout from '../layouts/Layout.astro';
         <b>${esc(o.name)}</b><br>${esc(o.address)}<br>${esc(o.postal_code)} ${esc(o.city)}${o.phone ? `<br>${esc(o.phone)}` : ''}
         <button type="button" class="pd-copy" data-copy="${esc(addrText(o))}">copiar</button>
       </div>
-      <div class="pd-task-actions">
+      <div class="pd-task-actions two">
         <button type="button" class="pd-btn big" data-act="enviado" data-code="${o.code}">📦 Enviado</button>
+        <button type="button" class="pd-btn big done" data-act="entregado" data-code="${o.code}">✅ Entregado</button>
         ${link ? `<a class="pd-btn wa" href="${link}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
       </div>
       <div class="pd-task-more">
@@ -694,8 +697,8 @@ import Layout from '../layouts/Layout.astro';
 
     const legend = `<div class="pd-block"><h3>Cómo funciona</h3><ul>
       <li><i class="dot charge"></i><span><b>Por cobrar</b> · Bizum o PayPal. Compruebas el dinero y le das a <b>Ya ha pagado</b>.</span></li>
-      <li><i class="dot ship"></i><span><b>Por enviar</b> · pagado. Lo preparas, lo entregas y le das a <b>Enviado</b>. Los de tarjeta y Apple Pay llegan aquí solos.</span></li>
-      <li><i class="dot sent"></i><span><b>Enviado</b> · cuando lo tenga, márcalo como <b>Entregado</b> en Todos.</span></li>
+      <li><i class="dot ship"></i><span><b>Por enviar</b> · pagado. Si lo mandas por mensajería, dale a <b>Enviado</b> (le llega «En camino»). Si se lo das en mano, dale a <b>Entregado</b> (le llega «Entregado»). Los de tarjeta y Apple Pay llegan aquí solos.</span></li>
+      <li><i class="dot sent"></i><span><b>Enviado</b> · cuando lo tenga, márcalo como <b>Entregado</b> en Todos y le llega el correo.</span></li>
       <li><i class="dot wait"></i><span><b>Pago sin terminar</b> · abrió el pago con tarjeta y no lo acabó. Se cancela solo a las 2 h.</span></li>
       <li><i class="dot cancel"></i><span><b>Cancelado</b> · el stock vuelve solo. Si estaba cobrado con tarjeta, devuélvelo en Stripe.</span></li>
     </ul></div>`;

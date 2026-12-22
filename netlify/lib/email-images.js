@@ -50,6 +50,11 @@ export const EMAIL_IMAGES = {
       "src": "/email/t/t-te-queda-1-hora.png",
       "w": 354,
       "h": 66
+    },
+    "Entregado.": {
+      "src": "/email/t/t-entregado.png",
+      "w": 256,
+      "h": 66
     }
   },
   "buttons": {

@@ -3,7 +3,7 @@
 //   GET                                   -> pedidos + stock de la preventa
 //   POST { code, status: "pagado" }       -> marca pagado y manda "Pago recibido"
 //   POST { code, status: "enviado", tracking? } -> marca enviado y manda "En camino"
-//   POST { code, status: "entregado" }    -> solo cambia el estado
+//   POST { code, status: "entregado" }    -> marca entregado y manda "Entregado"
 //   POST { code, status: "cancelado" }    -> cancela, devuelve el stock y manda "Cancelado"
 //   POST { code, status: "recordatorio" } -> manda otra vez el recordatorio de pago
 //   POST { ..., silent: true }            -> cambia el estado sin mandar correo
@@ -160,7 +160,7 @@ export default async (req) => {
 
     order = await get();
     let email = 'no';
-    if (!body.silent && ['pagado', 'enviado', 'cancelado'].includes(status)) {
+    if (!body.silent && ['pagado', 'enviado', 'entregado', 'cancelado'].includes(status)) {
       try {
         email = await sendStatusEmail(order, status);
       } catch (e) {

@@ -148,12 +148,22 @@ const STATUS_MAIL = {
     title: 'En camino.',
     body:
       p(`${hi(o)}tu pedido ${b(o.code)} ya ha salido hacia ${b(`${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}`)}.`) +
+      p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}`)}.`) +
       (o.tracking
         ? box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Seguimiento</span><br><br>${
             /^https?:\/\//.test(o.tracking) ? `<a href="${esc(o.tracking)}" style="color:${C.text};">${esc(o.tracking)}</a>` : b(esc(o.tracking))
           }`)
         : '') +
       (o.payment === 'contrarreembolso' ? p(`Recuerda tener ${b(eur(o.total_cents))} en efectivo para cuando llegue.`) : '') +
+      p('Gracias por apoyar a ISO. Si lo subes a redes, etiquétanos en @isowear_.'),
+  }),
+  entregado: (o) => ({
+    subject: `Tu pedido ${o.code} ya es tuyo`,
+    kicker: 'Pedido entregado',
+    title: 'Entregado.',
+    body:
+      p(`${hi(o)}tu pedido ${b(o.code)} ya está en tus manos. Esperamos que lo disfrutes.`) +
+      p('Si algo no te queda bien, tienes 14 días para cambiarlo o devolverlo: responde a este correo y lo vemos.') +
       p('Gracias por apoyar a ISO. Si lo subes a redes, etiquétanos en @isowear_.'),
   }),
   cancelado: (o) => ({
@@ -174,9 +184,24 @@ const STATUS_MAIL = {
   }),
 };
 
+// Entrega prevista = el día siguiente a marcarlo como enviado (hora de Madrid): "miércoles 23 de diciembre"
+function nextDay(from) {
+  const d = new Date(from ? Date.parse(from) : Date.now());
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).replace(',', '');
+}
+
 function hi(o) {
   const first = String(o.name || '').trim().split(/\s+/)[0];
   return first ? `${esc(first)}, ` : '';
+}
+
+export function renderStatusEmail(order, kind) {
+  const make = STATUS_MAIL[kind];
+  if (!make) return null;
+  const m = make(order);
+  const body = m.body.replace(/(<p[^>]*>)([a-záéíóú])/, (_, tag, ch) => (hi(order) ? tag + ch : tag + ch.toUpperCase()));
+  return { ...m, html: layout({ subject: m.subject, preheader: m.subject, kicker: m.kicker, title: m.title, body }) };
 }
 
 export async function sendStatusEmail(order, kind) {
