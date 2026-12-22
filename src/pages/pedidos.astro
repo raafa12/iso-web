@@ -123,7 +123,8 @@ import Layout from '../layouts/Layout.astro';
   .pd-stat.col { border-left: 3px solid var(--accent); }
   .pd-addr { background: var(--surface); padding: 0.75rem 0.9rem; margin-bottom: 0.9rem; font-size: 0.92rem; line-height: 1.5; color: var(--white-dim); position: relative; }
   .pd-addr b { color: var(--white); }
-  .pd-addr .pd-copy { position: absolute; top: 0.6rem; right: 0.6rem; }
+  .pd-addr .pd-addr-btns { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; gap: 0.35rem; }
+  .pd-addr .pd-addr-btns .pd-copy { margin-left: 0; text-decoration: none; display: inline-block; line-height: 1.4; }
   .pd-tagline { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.15rem 0.45rem; margin-bottom: 0.35rem; background: var(--border); color: var(--white-dim); }
   .pd-tagline.hand { background: rgba(126, 200, 227, 0.15); color: var(--accent); }
   .pd-note { margin-bottom: 0.9rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--c-charge); background: rgba(240, 179, 90, 0.08); color: var(--white); font-size: 0.92rem; }
@@ -517,7 +518,10 @@ import Layout from '../layouts/Layout.astro';
       <div class="pd-addr">
         <span class="pd-tagline${hand ? ' hand' : ''}">${hand ? 'Santander · envío gratis' : `${dlvName(o)} · ${eur(o.shipping_cents)}`}</span><br>
         <b>${esc(o.name)}</b><br>${esc(o.address)}<br>${esc(o.postal_code)} ${esc(o.city)}${o.phone ? `<br>${esc(o.phone)}` : ''}
-        <button type="button" class="pd-copy" data-copy="${esc(addrText(o))}">copiar</button>
+        <span class="pd-addr-btns">
+          <a class="pd-copy" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${o.address}, ${o.postal_code} ${o.city}`)}" target="_blank" rel="noopener">mapa</a>
+          <button type="button" class="pd-copy" data-copy="${esc(addrText(o))}">copiar</button>
+        </span>
       </div>
       <div class="pd-task-actions two">
         <button type="button" class="pd-btn big" data-act="enviado" data-code="${o.code}">📦 Enviado</button>
