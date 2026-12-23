@@ -506,7 +506,7 @@ import Layout from '../layouts/Layout.astro';
     // Reparto en mano: franja del mensaje de WhatsApp (cámbiala aquí si repartís a otra hora)
     const HAND_WINDOW = 'hoy entre las 17:00 y las 20:00';
     const msg = hand
-      ? `¡Hola ${first(o.name)}! Soy Rafa de ISO 🏀 Tu pedido ${o.code} lo repartimos ${HAND_WINDOW} en ${o.address}, ${o.postal_code} ${o.city}. Si no vas a estar, dínoslo. ¡Gracias!`
+      ? `Tu pedido ${o.code} de ISO 🏀 lo repartimos ${HAND_WINDOW} en ${o.address}, ${o.postal_code} ${o.city}. Si no vas a estar, dínoslo. ¡Gracias!`
       : `¡Hola ${first(o.name)}! Soy Rafa de ISO 🏀 Tu pedido ${o.code} ya está listo. Te lo enviamos hoy, te paso el seguimiento en cuanto lo tenga.`;
     const link = wa(o, msg);
     return `<article class="pd-task ship">

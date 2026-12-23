@@ -75,7 +75,7 @@ export default async (req) => {
   }
 
   // El aviso de la preventa (y el de stock) solo pide el correo
-  if (!name && !source.startsWith('preventa') && !stockOnly) {
+  if (!name && !source.startsWith('preventa') && !source.startsWith('lista') && !stockOnly) {
     return new Response(JSON.stringify({ error: 'Falta el nombre' }), { status: 400 });
   }
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

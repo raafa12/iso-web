@@ -1,0 +1,381 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="ISO — Lista exclusiva"
+  description="La lista de quienes ya tienen una prenda ISO: te enteras antes que nadie de los próximos drops."
+>
+  <main class="priority">
+    <div class="glow" aria-hidden="true"></div>
+
+    <a href="/" class="brand" aria-label="ISO — inicio">
+      <img src="/logo-white-nav.png" alt="ISO" class="brand-logo" />
+    </a>
+
+    <div class="content">
+      <p class="eyebrow">
+        <span class="line" aria-hidden="true"></span>
+        Gracias por confiar en ISO
+      </p>
+
+      <h1 class="headline">
+        <span class="outline">Ya eres</span><br />
+        <span class="outline">de ISO.</span>
+      </h1>
+
+      <p class="sub">
+        Te metemos en nuestra <strong>lista exclusiva</strong>: solo para quien ya tiene una prenda ISO. Te enteras <strong>antes que nadie</strong> de los próximos drops y tienes acceso antes de que se abran a todo el mundo.
+      </p>
+
+      <form id="waitlist-form" class="form" novalidate>
+        <!-- Honeypot anti-spam, oculto para humanos -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" />
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" name="email" required autocomplete="email" placeholder="tucorreo@email.com" />
+        </label>
+
+        <button type="submit" class="submit-btn">
+          <span class="btn-label">Entrar en la lista →</span>
+        </button>
+
+        <p class="privacy-note">
+          Al apuntarte, aceptas que usemos tu email solo para avisarte de los drops de ISO. Nunca lo compartimos y puedes darte de baja cuando quieras.
+        </p>
+
+        <p id="form-error" class="form-error" hidden></p>
+      </form>
+
+      <div id="success" class="success" hidden>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <h2>¡Estás en la lista!</h2>
+        <p>Te escribimos antes que a nadie cuando salga el próximo drop. Revisa tu correo.</p>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .priority {
+    min-height: 100dvh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem var(--pad) 3.5rem;
+    overflow: hidden;
+  }
+
+  .glow {
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140%;
+    max-width: 900px;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .brand {
+    position: relative;
+    z-index: 1;
+    margin-bottom: clamp(2rem, 6vw, 3.5rem);
+  }
+
+  .brand-logo {
+    height: 30px;
+    width: auto;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .line {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .headline {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(3rem, 13vw, 4.5rem);
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .outline {
+    color: var(--white);
+  }
+
+  .sub {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--white-dim);
+    margin-bottom: 1.5rem;
+    max-width: 34ch;
+  }
+
+  .sub strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .counter {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted-light);
+    border: 1px solid var(--border-light);
+    padding: 0.5rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .counter span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Form */
+  .form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    text-align: left;
+  }
+
+  .form[hidden] {
+    display: none;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .field span {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 0.85rem 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .field input::placeholder {
+    color: var(--muted-light);
+  }
+
+  .field input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .field input:invalid.touched {
+    border-color: #d97757;
+  }
+
+  .sizes {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .size-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    transition: all 0.15s;
+    touch-action: manipulation;
+  }
+
+  .size-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 1.05rem 1.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--accent-dark);
+    border: 1px solid var(--accent);
+    margin-top: 0.5rem;
+    transition: background 0.2s, transform 0.15s;
+    touch-action: manipulation;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-dim);
+  }
+  .submit-btn:active {
+    transform: translateY(1px);
+  }
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .form-error {
+    font-size: 0.78rem;
+    color: #d97757;
+    text-align: center;
+  }
+
+  .privacy-note {
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--muted-light);
+    text-align: center;
+  }
+
+  /* Success state */
+  .success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0;
+  }
+
+  .success[hidden] {
+    display: none;
+  }
+
+  .success svg {
+    color: var(--accent);
+  }
+
+  .success h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: 2rem;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+
+  .success p {
+    font-size: 0.9rem;
+    color: var(--white-dim);
+    line-height: 1.6;
+    max-width: 30ch;
+  }
+</style>
+
+<script>
+  const form = document.getElementById('waitlist-form') as HTMLFormElement;
+  const successEl = document.getElementById('success') as HTMLElement;
+  const errorEl = document.getElementById('form-error') as HTMLElement;
+
+
+
+  const params = new URLSearchParams(window.location.search);
+  const source = 'lista-' + (params.get('src') || 'paquete');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+
+    const formData = new FormData(form);
+    const payload = {
+      email: formData.get('email'),
+      website: formData.get('website'), // honeypot
+      source,
+    };
+
+    const submitBtn = form.querySelector<HTMLButtonElement>('.submit-btn')!;
+    const label = submitBtn.querySelector('.btn-label')!;
+    const originalLabel = label.textContent;
+    submitBtn.disabled = true;
+    label.textContent = 'Enviando...';
+
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorEl.textContent = data.error || 'Algo ha ido mal. Inténtalo de nuevo.';
+        errorEl.hidden = false;
+        submitBtn.disabled = false;
+        label.textContent = originalLabel;
+        return;
+      }
+
+      form.hidden = true;
+      successEl.hidden = false;
+    } catch {
+      errorEl.textContent = 'No hemos podido conectar. Comprueba tu conexión e inténtalo de nuevo.';
+      errorEl.hidden = false;
+      submitBtn.disabled = false;
+      label.textContent = originalLabel;
+    }
+  });
+</script>
