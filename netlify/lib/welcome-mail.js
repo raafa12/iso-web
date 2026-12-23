@@ -34,15 +34,16 @@ export function renderWelcome({ email, name = '', source = 'web', productName = 
     text = `Apuntado.\nEn cuanto la ${productName} vuelva a estar disponible, te escribimos.\n\n${back}\n\nCall for an ISO.`;
     unsub = null;
   } else if (source.startsWith('lista')) {
-    // QR de la hoja que va dentro de los pedidos: lista exclusiva de clientes
-    subject = 'Estás en la lista 🏀';
-    kicker = 'Lista exclusiva';
-    title = 'Estás dentro.';
+    // QR de la tarjeta que va dentro de los pedidos: la familia ISO
+    subject = 'Bienvenido a la familia 🏀';
+    kicker = 'Familia ISO';
+    title = 'Bienvenido a la familia.';
     body =
-      p(`Gracias por confiar en ISO. Ya estás en nuestra ${b('lista exclusiva')}: te escribimos ${b('antes que a nadie')} cuando salga el próximo drop, con acceso antes de que se abra a todo el mundo.`) +
+      p('Gracias por estar desde el principio.') +
+      p(`Ya formas parte de la ${b('familia de ISO')}: tendrás ${b('acceso prioritario')} a futuros lanzamientos y eventos exclusivos de la marca.`) +
       button('Ver la web', SITE) +
       p(b('Call for an ISO.'), 'margin-top:24px;');
-    text = `Estás dentro.\nYa estás en nuestra lista exclusiva: te escribimos antes que a nadie cuando salga el próximo drop.\n\n${SITE}\n\nCall for an ISO.`;
+    text = `Bienvenido a la familia.\nGracias por estar desde el principio. Tendrás acceso prioritario a futuros lanzamientos y eventos exclusivos de ISO.\n\n${SITE}\n\nCall for an ISO.`;
   } else if (now < Date.parse(PRESALE_REVEAL)) {
     // Modo incógnita (antes del anuncio): ni fecha, ni nombre del drop, ni modelos
     subject = 'Estás dentro 🏀';

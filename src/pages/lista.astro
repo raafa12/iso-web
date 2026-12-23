@@ -9,47 +9,45 @@ import Layout from '../layouts/Layout.astro';
   <main class="priority">
     <div class="glow" aria-hidden="true"></div>
 
-    <a href="/" class="brand" aria-label="ISO — inicio">
-      <img src="/logo-white-nav.png" alt="ISO" class="brand-logo" />
-    </a>
-
     <div class="content">
-      <h1 class="headline">
-        <span>You are not<br />one of them…</span>
-        <span>You are one of us</span>
-      </h1>
-
-      <p class="eyebrow">Bienvenido a la familia</p>
-
-      <p class="sub">
-        Ya tienes tu ISO. Ahora entra en la <strong>lista exclusiva</strong> de la familia: te enteras <strong>antes que nadie</strong> de los próximos drops y tienes acceso antes de que se abran a todo el mundo.
-      </p>
+      <h1 class="headline">Gracias por estar desde el principio.</h1>
 
       <form id="waitlist-form" class="form" novalidate>
         <!-- Honeypot anti-spam, oculto para humanos -->
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" />
 
         <label class="field">
-          <span>Email</span>
+          <span>Correo</span>
           <input type="email" name="email" required autocomplete="email" placeholder="tucorreo@email.com" />
         </label>
 
         <button type="submit" class="submit-btn">
-          <span class="btn-label">Entrar en la lista →</span>
+          <span class="btn-label">Entrar en la familia →</span>
         </button>
-
-        <p class="privacy-note">
-          Al apuntarte, aceptas que usemos tu email solo para avisarte de los drops de ISO. Nunca lo compartimos y puedes darte de baja cuando quieras.
-        </p>
 
         <p id="form-error" class="form-error" hidden></p>
       </form>
 
+      <p class="sub">
+        Introduce tu correo y pasarás a formar parte de la <strong>familia de ISO</strong>. Tendrás <strong>acceso prioritario</strong> a futuros lanzamientos y eventos exclusivos de la marca.
+      </p>
+
+      <p class="secret">No lo compartas.</p>
+
       <div id="success" class="success" hidden>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        <h2>Ya eres uno de los nuestros.</h2>
-        <p>Te escribimos antes que a nadie cuando salga el próximo drop. Revisa tu correo.</p>
+        <h2>Ya eres de la familia.</h2>
+        <p>Tendrás acceso prioritario a los próximos lanzamientos y eventos de ISO. Revisa tu correo.</p>
       </div>
+
+      <div class="signoff">
+        <p class="eyebrow">Bienvenido a la familia</p>
+        <a href="/" aria-label="ISO — inicio"><img src="/logo-white-nav.png" alt="ISO" class="brand-logo" /></a>
+      </div>
+
+      <p class="privacy-note">
+        Usamos tu correo solo para avisarte de lanzamientos y eventos de ISO. Nunca lo compartimos y puedes darte de baja cuando quieras.
+      </p>
     </div>
   </main>
 </Layout>
@@ -124,15 +122,28 @@ import Layout from '../layouts/Layout.astro';
     font-weight: 700;
     font-stretch: 62.5%;
     font-size: clamp(2rem, 9.6vw, 3.2rem);
-    white-space: nowrap;
     text-transform: uppercase;
     line-height: 1.08;
     color: #f4f1ea;
+    margin: clamp(2.5rem, 10vh, 5rem) 0 2rem;
+    max-width: 12ch;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .secret {
+    font-family: 'Noto Serif Display', Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #f4f1ea;
+    margin: 0 0 3rem;
+  }
+
+  .signoff {
     display: flex;
     flex-direction: column;
-    gap: 0.9em;
-    margin: 0.5rem 0 2.2rem;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 2.5rem;
   }
 
   .sub {
@@ -170,6 +181,7 @@ import Layout from '../layouts/Layout.astro';
     flex-direction: column;
     gap: 1.1rem;
     text-align: left;
+    margin-bottom: 1.75rem;
   }
 
   .form[hidden] {
