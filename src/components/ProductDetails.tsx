@@ -55,7 +55,7 @@ export function ShippingReturns({ presale = false, id = "" }: { presale?: boolea
           {!presale && isClassic(id) ? (
             <p>{classicEtaText(id)}</p>
           ) : (
-            <p>{presale ? "Las prendas del drop salen" : "Lo preparamos bajo pedido"} para que te llegue <b>antes de Navidad</b>.</p>
+            <p>Lo preparamos bajo pedido y te llega en unos días.</p>
           )}
         </div>
       </details>

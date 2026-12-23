@@ -23,9 +23,11 @@ export function etaText(order, now = Date.now()) {
   // "early" lo decide place_order con el stock real (classic_stock); pedidos antiguos: tabla fija
   const late = cl.filter((it) => (typeof it.early === 'boolean' ? !it.early : !classicEarly(it.product_id, it.size)));
   const early = cl.length - late.length;
-  if (!inTime) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
+  // 23 dic 2026: el drop deja de prometer Navidad; sus prendas van como los básicos bajo pedido ("en unos días")
+  if (!inTime || !early) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];
-  if (drop || early) parts.push(late.length ? `${drop && !early ? 'Las prendas del drop te llegan' : 'El resto te llega'} antes de Navidad.` : 'Tu pedido te llega antes de Navidad.');
+  parts.push(late.length || drop ? 'Las básicas en stock te llegan antes de Navidad.' : 'Tu pedido te llega antes de Navidad.');
+  if (drop && !late.length) parts.push('Las del drop, en unos días.');
   if (late.length) parts.unshift(`${late.length === cl.length && !drop ? 'Tu pedido sale' : (late.every((it) => (it.product_id || '').includes('hoodie')) ? 'Las sudaderas básicas salen' : late.length === 1 ? 'La prenda que no está en stock sale' : 'Las prendas que no están en stock salen')} a partir del 28 de diciembre.`);
   return parts.join(' ');
 }

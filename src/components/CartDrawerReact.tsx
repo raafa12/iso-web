@@ -517,7 +517,6 @@ export default function CartDrawerReact() {
               )}
               {order.payment === "contrarreembolso" && <p>Pagas <b>{eur(order.total)}</b> en efectivo cuando te llegue el pedido.</p>}
               {order.payment !== "contrarreembolso" && <p>Tu pedido queda reservado 24 horas mientras se completa el pago.</p>}
-              {order.presale && <p>Las prendas del drop te llegan antes de Navidad.</p>}
             </div>
             <a className="cart-checkout-btn cart-wa" href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText(order))}`} target="_blank" rel="noopener noreferrer">
               Avisar por WhatsApp

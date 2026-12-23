@@ -496,7 +496,6 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
 
 
               <ul className="ps-notes">
-                <li>Recíbelo <b>antes de Navidad</b></li>
                 <li><b>Envío gratis</b> en Santander</li>
               </ul>
               <ShareWhatsApp id={item.id} name={item.name} price={eur(item.price_cents)} />
