@@ -14,18 +14,15 @@ import Layout from '../layouts/Layout.astro';
     </a>
 
     <div class="content">
-      <p class="eyebrow">
-        <span class="line" aria-hidden="true"></span>
-        Gracias por confiar en ISO
-      </p>
-
       <h1 class="headline">
-        <span class="outline">Ya eres</span><br />
-        <span class="outline">de ISO.</span>
+        <span>You are not<br />one of them…</span>
+        <span>You are one of us</span>
       </h1>
 
+      <p class="eyebrow">Bienvenido a la familia</p>
+
       <p class="sub">
-        Te metemos en nuestra <strong>lista exclusiva</strong>: solo para quien ya tiene una prenda ISO. Te enteras <strong>antes que nadie</strong> de los próximos drops y tienes acceso antes de que se abran a todo el mundo.
+        Ya tienes tu ISO. Ahora entra en la <strong>lista exclusiva</strong> de la familia: te enteras <strong>antes que nadie</strong> de los próximos drops y tienes acceso antes de que se abran a todo el mundo.
       </p>
 
       <form id="waitlist-form" class="form" novalidate>
@@ -50,7 +47,7 @@ import Layout from '../layouts/Layout.astro';
 
       <div id="success" class="success" hidden>
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        <h2>¡Estás en la lista!</h2>
+        <h2>Ya eres uno de los nuestros.</h2>
         <p>Te escribimos antes que a nadie cuando salga el próximo drop. Revisa tu correo.</p>
       </div>
     </div>
@@ -58,7 +55,16 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
+  @font-face {
+    font-family: 'Noto Serif Display';
+    font-weight: 100 900;
+    font-stretch: 62.5% 100%;
+    font-display: swap;
+    src: url('/fonts/noto-serif-display-latin-standard.woff2') format('woff2-variations');
+  }
+
   .priority {
+    background: radial-gradient(120% 70% at 20% 85%, #1d4f8a 0%, #0c2a52 38%, #061a33 70%, #040f1f 100%);
     min-height: 100dvh;
     position: relative;
     display: flex;
@@ -76,7 +82,7 @@ import Layout from '../layouts/Layout.astro';
     width: 140%;
     max-width: 900px;
     aspect-ratio: 1;
-    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 65%);
+    background: radial-gradient(circle, rgba(126, 200, 227, 0.12) 0%, transparent 60%);
     pointer-events: none;
   }
 
@@ -103,37 +109,30 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 1rem;
-  }
-
-  .line {
-    display: inline-block;
-    width: 1.5rem;
-    height: 1px;
-    background: var(--accent);
-  }
-
-  .headline {
     font-family: var(--font-display);
     font-weight: 900;
     font-style: italic;
-    font-size: clamp(3rem, 13vw, 4.5rem);
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-    margin-bottom: 1.5rem;
+    color: var(--white);
+    margin-bottom: 1.25rem;
   }
 
-  .outline {
-    color: var(--white);
+  .headline {
+    font-family: 'Noto Serif Display', Georgia, serif;
+    font-weight: 700;
+    font-stretch: 62.5%;
+    font-size: clamp(2rem, 9.6vw, 3.2rem);
+    white-space: nowrap;
+    text-transform: uppercase;
+    line-height: 1.08;
+    color: #f4f1ea;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9em;
+    margin: 0.5rem 0 2.2rem;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   }
 
   .sub {
@@ -201,8 +200,8 @@ import Layout from '../layouts/Layout.astro';
 
   .field input {
     width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border-light);
+    background: rgba(4, 15, 31, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--white);
     font-family: var(--font-body);
     font-size: 0.95rem;
