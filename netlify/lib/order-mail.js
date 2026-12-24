@@ -149,11 +149,12 @@ const STATUS_MAIL = {
     kicker: 'Pedido enviado',
     title: 'En camino.',
     body:
-      p(`${hi(o)}tu pedido ${b(o.code)} ya ha salido hacia ${b(`${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}`)}.`) +
       (handSlot(o)
-        ? p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}, ${handSlot(o)}`)}.`) +
+        ? p(`${hi(o)}tu pedido ${b(o.code)} ya ha salido hacia ${b(`${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}`)}.`) +
+          p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}, ${handSlot(o)}`)}.`) +
           p(`¿No vas a estar en casa a esa hora? <a href="${notHomeLink(o)}" style="color:${C.accent};font-weight:bold;">Avísanos por WhatsApp</a> y lo cuadramos.`)
-        : p(`Entrega prevista: ${b(`mañana, ${nextDay(o.shipped_at)}`)}.`)) +
+        : p(`${hi(o)}tu pedido ${b(o.code)} ya va en camino. Te llega en ${b('2 días laborables')} a la dirección que nos indicaste: ${b(`${esc(o.address)}, ${esc(o.postal_code)} ${esc(o.city)}`)}.`) +
+          p(`Entrega prevista: ${b(workDays(o.shipped_at, 2))}.`)) +
       (o.tracking
         ? box(`<span style="font-family:${F.body};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${C.accent};font-weight:bold;">Seguimiento</span><br><br>${
             /^https?:\/\//.test(o.tracking) ? `<a href="${esc(o.tracking)}" style="color:${C.text};">${esc(o.tracking)}</a>` : b(esc(o.tracking))
@@ -193,6 +194,20 @@ const STATUS_MAIL = {
 function nextDay(from) {
   const d = new Date(from ? Date.parse(from) : Date.now());
   d.setUTCDate(d.getUTCDate() + 1);
+  return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).replace(',', '');
+}
+
+// Entrega prevista a N días laborables (sin fines de semana ni festivos nacionales), hora de Madrid
+const HOLIDAYS = ['12-25', '01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08'];
+function workDays(from, n) {
+  const d = new Date(from ? Date.parse(from) : Date.now());
+  const ymd = (x) => x.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  while (n > 0) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const wd = new Date(ymd(d) + 'T12:00:00Z').getUTCDay();
+    if (wd === 0 || wd === 6 || HOLIDAYS.includes(ymd(d).slice(5))) continue;
+    n--;
+  }
   return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' }).replace(',', '');
 }
 
