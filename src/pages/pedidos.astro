@@ -761,7 +761,7 @@ import Layout from '../layouts/Layout.astro';
     if (status === 'recordatorio' && !confirm(`¿Mandar a ${o.email} un recordatorio de pago por email?`)) return;
     if (status === 'borrar' && !confirm(`¿Borrar para siempre el pedido de ${o.name} (${code})?\nNo se puede deshacer.`)) return;
     if (status === 'enviado') {
-      const t = prompt(`Pedido de ${o.name} enviado.\n\nSi va por mensajería, pega el número o enlace de seguimiento. Si lo entregas en mano, déjalo vacío.`, o.tracking || '');
+      const t = prompt(`Pedido de ${o.name} enviado.\n\nSeguimiento (opcional): si quieres, pega el número o enlace. Si no, déjalo vacío y dale a OK.`, o.tracking || '');
       if (t === null) return;
       tracking = t;
     }
