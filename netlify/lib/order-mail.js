@@ -24,6 +24,8 @@ export function etaText(order, now = Date.now()) {
   const late = cl.filter((it) => (typeof it.early === 'boolean' ? !it.early : !classicEarly(it.product_id, it.size)));
   const early = cl.length - late.length;
   // 23 dic 2026: el drop deja de prometer Navidad; sus prendas van como los básicos bajo pedido ("en unos días")
+  // Desde el 24 dic 2026: mismo plazo para todo, 3–5 días laborables (igual que la web, src/lib/eta.ts)
+  if (now >= Date.parse('2026-12-24T00:00:00+01:00')) return 'Lo preparamos bajo pedido y te llega en 3–5 días laborables.';
   if (!inTime || !early) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];
   parts.push(late.length || drop ? 'Las básicas en stock te llegan antes de Navidad.' : 'Tu pedido te llega antes de Navidad.');

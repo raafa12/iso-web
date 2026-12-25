@@ -9,6 +9,7 @@ import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
 import DropFirst from "./DropFirst";
+import EtaLine from "./EtaLine";
 import NotifyForm from "./NotifyForm";
 import { usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import "./presale.css";
@@ -431,6 +432,8 @@ export default function CollectionReact({
                   <button type="button" onClick={() => setQty((q) => Math.min(5, q + 1))} aria-label="Una más" disabled={qty >= 5}>+</button>
                 </div>
               </div>
+
+              {canBuy(item.id) && <EtaLine />}
 
               {!canBuy(item.id) ? (
                 <>

@@ -1,5 +1,5 @@
 import { useClassicStock } from "../lib/classicStock";
-import DeliverySteps from "./DeliverySteps";
+import EtaLine from "./EtaLine";
 import { useClassicsOpen } from "./useClassics";
 import DeliveryPick from "./DeliveryPick";
 import { useEffect, useRef, useState } from "react";
@@ -30,8 +30,6 @@ import {
   DEFAULT_DELIVERY,
   packDiscount,
   isClassicTee,
-  isClassic,
-  classicBeforeXmas,
   type Delivery,
   type Payment,
 } from "../lib/shop";
@@ -419,8 +417,7 @@ export default function CartDrawerReact() {
               {teeUnits % 2 === 1 && (
                 <p className="cart-pack-hint">Añade otra camiseta básica y te llevas las 2 por <b>35 €</b>.</p>
               )}
-              {cart.length > 0 && <DeliverySteps late={cart.some((i) => isClassic(i.id) && !classicBeforeXmas(i.id, i.size))} />}
-              <p className="cart-shipping-note">Envío gratis en Santander.</p>
+              {cart.length > 0 ? <EtaLine compact /> : <p className="cart-shipping-note">Envío gratis en Santander.</p>}
               {cart.length > 0 && (
                 <div className="cart-paybtns">
                   <PayButtons

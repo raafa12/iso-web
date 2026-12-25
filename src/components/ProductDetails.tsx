@@ -3,7 +3,7 @@
 //   Sudadera: Gildan Heavy Blend 18500 (50/50 algodón/poliéster, 271 g/m²)
 // Antes de que abra la preventa, las prendas del drop salen con interrogaciones.
 import "./size-guide.css";
-import { isClassic, classicEtaText } from "../lib/shop";
+import { ETA_MIN, ETA_MAX } from "../lib/eta";
 
 type Kind = "tee" | "hoodie";
 
@@ -42,7 +42,7 @@ export default function ProductDetails({ id, veiled = false }: { id: string; vei
 }
 
 // Desplegables "Envíos" y "Devoluciones" debajo de Detalles
-export function ShippingReturns({ presale = false, id = "" }: { presale?: boolean; id?: string }) {
+export function ShippingReturns(_: { presale?: boolean; id?: string }) {
   const chevron = (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
   );
@@ -52,11 +52,7 @@ export function ShippingReturns({ presale = false, id = "" }: { presale?: boolea
         <summary><span>Envíos</span>{chevron}</summary>
         <div className="pd-text">
           <p><b>Envío gratis en Santander.</b> Resto de España: gratis si lo recoges en Santander, 3,99 € en punto de recogida InPost o 4,99 € a domicilio.</p>
-          {!presale && isClassic(id) ? (
-            <p>{classicEtaText(id)}</p>
-          ) : (
-            <p>Lo preparamos bajo pedido y te llega en unos días.</p>
-          )}
+          <p>Lo preparamos bajo pedido y sale por Correos: te llega en <b>{ETA_MIN}–{ETA_MAX} días laborables</b> desde que haces el pedido. Cuando sale te mandamos un correo con la fecha de entrega.</p>
         </div>
       </details>
       <details className="sg-acc pd-acc pd-acc-next">

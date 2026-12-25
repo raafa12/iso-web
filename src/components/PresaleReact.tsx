@@ -5,6 +5,7 @@ import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
 import MoreProducts from "./MoreProducts";
 import ProductDetails, { ShippingReturns } from "./ProductDetails";
+import EtaLine from "./EtaLine";
 import { usePreview, usePhotos, useCardPhoto, useCoverPhoto, Gallery } from "./SheetPhotos";
 import { captureVip, vipActive, listPrice, vipCents } from "../lib/vip";
 import { PRESALE } from "../data/isolation-drop";
@@ -479,6 +480,8 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                   <button type="button" onClick={() => setQty((q) => Math.min(maxQty, q + 1))} aria-label="Una más" disabled={qty >= maxQty}>+</button>
                 </div>
               </div>
+
+              {phase === "open" && !soldOut && <EtaLine />}
 
               {phase === "open" && size && !soldOut ? (
                 <BuyNow
