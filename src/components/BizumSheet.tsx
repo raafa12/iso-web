@@ -4,6 +4,7 @@
 //   3) "Ya lo he hecho": confeti y confirmación
 // Desde una web no se puede abrir Bizum directamente (cada banco tiene su app),
 // así que se lo dejamos todo listo para copiar y pegar.
+import { track } from "../lib/track";
 import DeliveryPick from "./DeliveryPick";
 import { vipParam } from "../lib/vip";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -138,6 +139,7 @@ export default function BizumSheet({ line, qty, onClose }: { line: Line; qty: nu
         keepalive: true,
       }).catch(() => {});
       window.dispatchEvent(new CustomEvent("iso-order-placed"));
+      track("Purchase", { code: data.code, ids: [line.id], value_cents: data.total_cents, num: qty });
       setOrder({ code: data.code, total: data.total_cents });
       setStep("pagar");
       sheet.current?.scrollTo({ top: 0 });

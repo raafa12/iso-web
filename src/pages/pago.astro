@@ -55,6 +55,13 @@ import { WHATSAPP } from '../lib/shop';
   sec.querySelectorAll('[data-code]').forEach((el) => (el.textContent = code));
   // Comprueba el pago con Stripe (marca el pedido como pagado y manda los correos si hacía falta)
   if (state === 'ok' && /^ISO-[0-9A-F]{5}$/.test(code)) {
+    // Píxel de Meta (solo si aceptó cookies): cuenta la compra con lo que dejó guardado el carrito
+    // (DOMContentLoaded: el píxel se carga al final de la página)
+    document.addEventListener('DOMContentLoaded', () => { try {
+      const d = JSON.parse(localStorage.getItem('iso_pending_purchase') || 'null');
+      localStorage.removeItem('iso_pending_purchase');
+      if (window.fbq) window.fbq('track', 'Purchase', { content_ids: d && d.code === code ? d.ids : [], content_type: 'product', currency: 'EUR', value: d && d.code === code ? d.value_cents / 100 : 0, num_items: d && d.num }, { eventID: code + '-Purchase' });
+    } catch (e) {} });
     fetch('/api/pago-express', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

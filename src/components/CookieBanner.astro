@@ -1,0 +1,60 @@
+---
+// Aviso de cookies: solo aparece si hay píxel configurado (META_PIXEL_ID).
+// "Rechazar" y "Aceptar" con el mismo peso (lo exige la AEPD). La elección se guarda en iso_consent.
+import { META_PIXEL_ID } from "../lib/track";
+---
+{META_PIXEL_ID && (
+  <>
+    <div id="cookie-banner" class="ck" role="dialog" aria-live="polite" aria-label="Cookies" hidden>
+      <p>
+        Usamos cookies de Meta (Instagram) para saber si nuestros anuncios funcionan y enseñárselos a quien le pueden interesar.
+        Solo si nos dejas. <a href="/cookies">Más info</a>
+      </p>
+      <div class="ck-btns">
+        <button type="button" data-ck="no">Rechazar</button>
+        <button type="button" data-ck="si">Aceptar</button>
+      </div>
+    </div>
+    <script is:inline define:vars={{ PIXEL: META_PIXEL_ID }}>
+      (function () {
+        var KEY = 'iso_consent';
+        var get = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+        var banner = document.getElementById('cookie-banner');
+        function loadPixel() {
+          if (window.fbq) return;
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          window.fbq('init', PIXEL);
+          window.fbq('track', 'PageView');
+        }
+        function choose(v) {
+          try { localStorage.setItem(KEY, v); } catch (e) {}
+          banner.hidden = true;
+          if (v === 'si') loadPixel();
+          else if (window.fbq) {
+            // Retira el permiso: borra las cookies de Meta y recarga sin píxel
+            document.cookie = '_fbp=; Max-Age=0; path=/; domain=.isowear.es';
+            document.cookie = '_fbc=; Max-Age=0; path=/; domain=.isowear.es';
+            location.reload();
+          }
+        }
+        banner.querySelectorAll('[data-ck]').forEach(function (b) {
+          b.addEventListener('click', function () { choose(b.getAttribute('data-ck')); });
+        });
+        window.ISOConsent = { open: function () { banner.hidden = false; } };
+        var c = get();
+        if (c === 'si') loadPixel();
+        else if (c !== 'no') banner.hidden = false;
+      })();
+    </script>
+  </>
+)}
+
+<style>
+  .ck { position: fixed; z-index: 9999; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: 0 auto; background: #141414; border: 1px solid #2c2c2c; color: #ece7df; padding: 14px 16px; font-family: var(--font-body, sans-serif); font-size: 0.85rem; line-height: 1.4; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .ck[hidden] { display: none; }
+  .ck p { margin: 0 0 12px; }
+  .ck a { color: #7ec8e3; }
+  .ck-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ck-btns button { font: inherit; font-weight: 600; padding: 11px 10px; cursor: pointer; border: 1px solid #ece7df; background: transparent; color: #ece7df; }
+  .ck-btns button:hover { background: #ece7df; color: #111; }
+</style>

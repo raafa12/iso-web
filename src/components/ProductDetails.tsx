@@ -21,7 +21,11 @@ function rows(id: string): [string, string][] {
   ];
 }
 
+import { track } from "../lib/track";
+import { useEffect as useEffectTrack } from "react";
+
 export default function ProductDetails({ id, veiled = false }: { id: string; veiled?: boolean }) {
+  useEffectTrack(() => { if (id) track("ViewContent", { ids: [id] }); }, [id]);
   const list = rows(id);
   return (
     <details className="sg-acc pd-acc">

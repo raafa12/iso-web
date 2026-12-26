@@ -3,6 +3,7 @@
 //   - Apple Pay / Google Pay (Stripe): abre el monedero directamente
 //   - Bizum: abre la hoja de Bizum
 //   - Contrarreembolso y tarjeta: lo meten en el carrito y abren el formulario con ese pago ya elegido
+import { rememberPurchase } from "../lib/track";
 import { useState } from "react";
 import ExpressPay from "./ExpressPay";
 import BizumSheet from "./BizumSheet";
@@ -46,7 +47,10 @@ export default function BuyNow({
             <ExpressPay
               cart={[{ ...line, qty }]}
               orText={null}
-              onPaid={(code) => (location.href = `/pago?estado=ok&code=${code}`)}
+              onPaid={(code) => {
+                rememberPurchase({ code, ids: [line.id], value_cents: line.price * qty - packDiscount([{ id: line.id, price: line.price, qty }]), num: qty });
+                location.href = `/pago?estado=ok&code=${code}`;
+              }}
             />
           ) : demo ? <ApplePayPreview /> : null
         }

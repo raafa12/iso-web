@@ -1,5 +1,6 @@
 import { useClassicStock } from "../lib/classicStock";
 import EtaLine from "./EtaLine";
+import { track, rememberPurchase } from "../lib/track";
 import { useClassicsOpen } from "./useClassics";
 import DeliveryPick from "./DeliveryPick";
 import { useEffect, useRef, useState } from "react";
@@ -138,6 +139,7 @@ export default function CartDrawerReact() {
 
   function addToCart(item: NewCartItem, qty: number = 1) {
     if (!canBuy(item.id)) return;
+    track("AddToCart", { ids: [item.id], value_cents: item.price * qty, num: qty });
     const items = getStoredCart();
     const existing = items.find((i) => i.id === item.id && i.size === item.size);
     if (existing) {
@@ -241,6 +243,11 @@ export default function CartDrawerReact() {
   const hasPresale = cart.some((i) => isPresaleId(i.id));
   const set = (k: keyof typeof customer) => (e: React.ChangeEvent<HTMLInputElement>) => setCustomer({ ...customer, [k]: e.target.value });
 
+  useEffect(() => {
+    if (view === "checkout" && cartRef.current.length)
+      track("InitiateCheckout", { ids: cartRef.current.map((i) => i.id), value_cents: cartRef.current.reduce((n, i) => n + i.price * i.qty, 0), num: cartRef.current.reduce((n, i) => n + i.qty, 0) });
+  }, [view]);
+
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     if (cart.length === 0 || sending) return;
@@ -293,12 +300,14 @@ export default function CartDrawerReact() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code: data.code }),
         }).then((r) => r.json()).catch(() => null);
+        rememberPurchase({ code: data.code, ids: cart.map((i) => i.id), value_cents: data.total_cents ?? total, num: cart.reduce((n, i) => n + i.qty, 0) });
         persist([]);
         window.dispatchEvent(new CustomEvent("iso-order-placed"));
         location.href = pay?.url ?? `/pago?estado=error&code=${data.code}`;
         return;
       }
       setOrder({ code: data.code, total: data.total_cents, payment, lines, presale: hasPresale });
+      track("Purchase", { code: data.code, ids: cart.map((i) => i.id), value_cents: data.total_cents, num: cart.reduce((n, i) => n + i.qty, 0) });
       // Correo de confirmación al cliente + aviso a ISO (si falla, el pedido ya está hecho)
       fetch("/api/pedido", {
         method: "POST",
@@ -428,6 +437,7 @@ export default function CartDrawerReact() {
                           cart={cart}
                           orText={null}
                           onPaid={(code) => {
+                            rememberPurchase({ code, ids: cart.map((i) => i.id), value_cents: total, num: cart.reduce((n, i) => n + i.qty, 0) });
                             persist([]);
                             window.dispatchEvent(new CustomEvent("iso-order-placed"));
                             location.href = `/pago?estado=ok&code=${code}`;

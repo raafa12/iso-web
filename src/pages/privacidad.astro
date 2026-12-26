@@ -1,6 +1,8 @@
 ---
 import LegalPage from "../components/LegalPage.astro";
 import { SELLER as S } from "../data/legal";
+import { META_PIXEL_ID } from "../lib/track";
+const PIXEL = !!META_PIXEL_ID;
 ---
 
 <LegalPage title="Política de privacidad" intro="Qué datos recogemos, para qué los usamos, cuánto tiempo los guardamos y cómo puedes ejercer tus derechos.">
@@ -48,6 +50,7 @@ import { SELLER as S } from "../data/legal";
     <li><b>Stripe</b>: pagos con tarjeta, Apple Pay y Google Pay.</li>
     <li><b>La empresa de transporte</b> que entrega tu pedido: nombre, dirección y teléfono.</li>
   </ul>
+  {PIXEL && <p><b>Meta</b> (Instagram y Facebook): solo si aceptas las cookies de Meta, recibe qué haces en la web (prendas que ves, carrito y compras, con su importe) para medir nuestros anuncios. La base es tu <b>consentimiento</b>, que puedes retirar en la <a href="/cookies">política de cookies</a>.</p>}
   <p>Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo (por ejemplo, en Estados Unidos). En ese caso lo hacen con las garantías que exige el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo aprobadas por la Comisión Europea.</p>
   <p>También comunicaremos datos a la Administración (por ejemplo, Hacienda) cuando la ley lo exija.</p>
 
