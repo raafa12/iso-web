@@ -1,7 +1,7 @@
 // Píxel de Meta (Instagram/Facebook): solo se carga si la visita acepta las cookies
 // (aviso en src/components/CookieBanner.astro). Sin aceptar, track() no hace nada.
 // El ID del píxel es público (sale en el código de cualquier web que lo use).
-export const META_PIXEL_ID = "";
+export const META_PIXEL_ID = "1069753469485284";
 
 type Ev = "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase";
 interface Data { ids: string[]; value_cents?: number; num?: number; code?: string }
