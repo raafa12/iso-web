@@ -39,7 +39,7 @@ interface Props {
 type Phase = "soon" | "open" | "closed";
 const FEW_STOCK = 15; // de 15 a 11: "Quedan pocas unidades" (en rojo)
 const LOW_STOCK = 10; // de 10 a 6: "Últimas unidades"
-const LAST_STOCK = 5; // de 5 a 2: "Solo quedan N"; 1: "¡Solo queda una!" (punto que parpadea)
+const LAST_STOCK = 5; // de 5 a 2: "Quedan N"; 1: "Queda 1" (punto que parpadea)
 // Texto y clase del aviso de unidades (tarjeta y ficha)
 function stockLabel(left: number | null, veiled = false, opensIn: string | null = null): { text: string; cls: string } {
   if (left === 0) return { text: "Agotado", cls: " out" };
@@ -47,7 +47,7 @@ function stockLabel(left: number | null, veiled = false, opensIn: string | null 
   if (left == null || left > FEW_STOCK) return { text: "Unidades limitadas", cls: "" };
   if (left > LOW_STOCK) return { text: "Quedan pocas unidades", cls: " low" };
   if (left > LAST_STOCK) return { text: "Últimas unidades", cls: " low" };
-  return { text: left === 1 ? "¡Solo queda una!" : `Solo quedan ${left}`, cls: " low last" };
+  return { text: left === 1 ? "Queda 1" : `Quedan ${left}`, cls: " low last" };
 }
 
 
