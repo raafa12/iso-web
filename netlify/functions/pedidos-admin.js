@@ -74,6 +74,21 @@ export default async (req) => {
       return json({ ok: true, row: (await r.json())[0] });
     }
 
+    // Unidades del drop que quedan (p. ej. una venta fuera de la web)
+    if (body.action === 'drop-stock') {
+      const pid = String(body.product_id || '');
+      const n = Number(body.stock);
+      if (!/^isolation-[a-z0-9-]+$/.test(pid)) return json({ error: 'Prenda no válida' }, 400);
+      if (!Number.isInteger(n) || n < 0 || n > 999) return json({ error: 'Unidades no válidas' }, 400);
+      const r = await fetch(`${url}/rest/v1/presale_stock?product_id=eq.${encodeURIComponent(pid)}`, {
+        method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ stock: n }),
+      });
+      if (!r.ok) throw new Error(`presale_stock ${r.status}: ${await r.text()}`);
+      const [row] = await r.json();
+      if (!row) return json({ error: 'No existe esa prenda' }, 404);
+      return json({ ok: true, row });
+    }
+
     // Último aviso a la lista: "tu precio acaba hoy a las 20:00"
     if (body.action === 'ultimo-aviso') {
       const ends = await vipEndsAt();

@@ -190,6 +190,9 @@ import Layout from '../layouts/Layout.astro';
   .pd-block td.tot { font-weight: 700; color: var(--accent); }
   .pd-block .zero { color: var(--muted); }
   .pd-block .wrap { overflow-x: auto; }
+  .pd-dstock { width: 2.4rem; padding: 0.3rem 0.2rem; text-align: center; background: var(--bg); color: var(--white); border: 1px solid var(--border); font: inherit; font-variant-numeric: tabular-nums; }
+  .pd-dstock:focus { outline: none; border-color: var(--accent); }
+  .pd-dstock.out { color: #e8d27a; border-color: rgba(232, 210, 122, 0.5); }
   .pd-cstock input { width: 2.2rem; padding: 0.35rem 0.2rem; text-align: center; background: var(--bg); color: var(--white); border: 1px solid var(--border); font: inherit; font-variant-numeric: tabular-nums; }
   .pd-cstock input:focus { outline: none; border-color: var(--accent); }
   .pd-cstock input.out { color: #e8d27a; border-color: rgba(232, 210, 122, 0.5); }
@@ -421,6 +424,20 @@ import Layout from '../layouts/Layout.astro';
       inp.classList.toggle('out', stock === 0);
       toast(`${CITEMS.find((c) => c[0] === item)![1]} ${size}: ${stock === null ? 'sin contar' : stock}`);
     } catch (e) { toast(e instanceof Error ? e.message : 'Error', true); }
+  }
+
+  async function saveDStock(inp: HTMLInputElement) {
+    const id = inp.dataset.ds!;
+    const n = Number(inp.value.trim());
+    const prev = stock.find((s) => s.product_id === id);
+    if (!Number.isInteger(n) || n < 0) { toast('Pon un número', true); if (prev) inp.value = String(prev.stock); return; }
+    if (!prev || prev.stock === n) return;
+    try {
+      await api('POST', { action: 'drop-stock', product_id: id, stock: n });
+      prev.stock = n;
+      inp.classList.toggle('out', n === 0);
+      toast(`${short(prev.name)}: quedan ${n}`);
+    } catch (e) { toast(e instanceof Error ? e.message : 'Error', true); inp.value = String(prev.stock); }
   }
 
   function logout() {
@@ -675,13 +692,13 @@ import Layout from '../layouts/Layout.astro';
       SIZES.forEach((z) => (totals[z] = (totals[z] || 0) + (r.sizes[z] || 0)));
       const s = st.get(id);
       return `<tr><td>${esc(short(r.name))}</td>${SIZES.map((z) => `<td class="${r.sizes[z] ? '' : 'zero'}">${r.sizes[z] || 0}</td>`).join('')}
-        <td class="tot">${tot}</td><td>${r.paid}</td><td>${s ? s.stock : '—'}</td></tr>`;
+        <td class="tot">${tot}</td><td>${r.paid}</td><td>${s ? `<input inputmode="numeric" class="pd-dstock${s.stock === 0 ? ' out' : ''}" data-ds="${esc(id)}" value="${s.stock}" />` : '—'}</td></tr>`;
     }).join('');
     const all = SIZES.reduce((a, z) => a + (totals[z] || 0), 0);
     const tally = rows.size ? `<div class="pd-block"><h3>Drop 001 · unidades por talla</h3><div class="wrap"><table>
-      <thead><tr><th>Modelo</th>${SIZES.map((z) => `<th>${z}</th>`).join('')}<th>Total</th><th>Pagadas</th><th>Quedan</th></tr></thead>
+      <thead><tr><th>Modelo</th>${SIZES.map((z) => `<th>${z}</th>`).join('')}<th>Total</th><th>Pagadas</th><th>Quedan ✎</th></tr></thead>
       <tbody>${body}<tr><td><b>Total</b></td>${SIZES.map((z) => `<td>${totals[z] || 0}</td>`).join('')}<td class="tot">${all}</td><td></td><td></td></tr></tbody>
-    </table></div></div>` : '';
+    </table></div><p style="font-size:.8rem;color:var(--white-dim);margin-top:.5rem">«Quedan» se puede cambiar (p. ej. si vendéis alguna fuera de la web). La web se actualiza sola.</p></div>` : '';
 
     // Colección: unidades por prenda y talla (para estampar)
     const crow = new Map<string, Record<string, number>>();
@@ -885,6 +902,8 @@ import Layout from '../layouts/Layout.astro';
   document.addEventListener('change', (e) => {
     const inp = (e.target as HTMLElement).closest<HTMLInputElement>('[data-cs]');
     if (inp) saveCStock(inp);
+    const dinp = (e.target as HTMLElement).closest<HTMLInputElement>('[data-ds]');
+    if (dinp) saveDStock(dinp);
   });
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
