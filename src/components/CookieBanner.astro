@@ -53,9 +53,9 @@ import { META_PIXEL_ID } from "../lib/track";
   .ck[hidden] { display: none; }
   @keyframes ck-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
   .ck-kicker { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-family: var(--font-display, sans-serif); font-weight: 900; font-style: italic; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: #7ec8e3; }
-  .ck-text { margin: 0 0 12px; font-size: 0.8rem; line-height: 1.4; letter-spacing: -0.005em; color: #cfc9c0; }
+  .ck-text { margin: 0 0 11px; font-size: min(0.84rem, 3vw); line-height: 1.4; letter-spacing: -0.01em; white-space: nowrap; color: #cfc9c0; }
   .ck-text a { color: #ece7df; text-underline-offset: 2px; }
-  @media (max-width: 385px) { .ck { left: 8px; right: 8px; padding-left: 12px; padding-right: 10px; } .ck-text { font-size: 0.76rem; letter-spacing: -0.01em; } }
+  @media (max-width: 385px) { .ck { left: 8px; right: 8px; padding-left: 12px; padding-right: 10px; } }
   .ck-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Mismo peso visual para las dos opciones (AEPD) */
   .ck-btns button { font: inherit; font-family: var(--font-display, sans-serif); font-weight: 800; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 8px; cursor: pointer; border: 1px solid #ece7df; background: transparent; color: #ece7df; transition: background .15s, color .15s; }
