@@ -5,13 +5,17 @@ import { META_PIXEL_ID } from "../lib/track";
 ---
 {META_PIXEL_ID && (
   <>
-    <div id="cookie-banner" class="ck" role="dialog" aria-live="polite" aria-label="Cookies" hidden>
-      <p>
-        Usamos cookies para saber si nuestros anuncios entran. El balón lo tienes tú. <a href="/cookies">Más info</a>
+    <div id="cookie-banner" class="ck" role="dialog" aria-live="polite" aria-labelledby="ck-title" hidden>
+      <p class="ck-kicker" id="ck-title">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5v19M5.3 5.3c3.6 3.2 3.6 10.2 0 13.4M18.7 5.3c-3.6 3.2-3.6 10.2 0 13.4"/></svg>
+        Tiempo muerto
+      </p>
+      <p class="ck-text">
+        Las cookies necesarias hacen que la web funcione. Las demás solo miden si nuestros anuncios entran. <a href="/cookies">Más info</a>
       </p>
       <div class="ck-btns">
-        <button type="button" data-ck="no">Rechazar</button>
-        <button type="button" data-ck="si">Aceptar</button>
+        <button type="button" data-ck="no">Solo necesarias</button>
+        <button type="button" data-ck="si">Aceptar todas</button>
       </div>
     </div>
     <script is:inline define:vars={{ PIXEL: META_PIXEL_ID }}>
@@ -49,11 +53,14 @@ import { META_PIXEL_ID } from "../lib/track";
 )}
 
 <style>
-  .ck { position: fixed; z-index: 9999; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: 0 auto; background: #141414; border: 1px solid #2c2c2c; color: #ece7df; padding: 14px 16px; font-family: var(--font-body, sans-serif); font-size: 0.85rem; line-height: 1.4; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .ck { position: fixed; z-index: 9999; left: 12px; right: 12px; bottom: 12px; max-width: 460px; margin: 0 auto; background: #0e0e0e; border: 1px solid #262626; border-left: 3px solid #7ec8e3; color: #ece7df; padding: 14px 16px 16px; font-family: var(--font-body, sans-serif); box-shadow: 0 12px 40px rgba(0,0,0,.55); animation: ck-in .35s ease-out; }
   .ck[hidden] { display: none; }
-  .ck p { margin: 0 0 12px; }
-  .ck a { color: #7ec8e3; }
+  @keyframes ck-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ck-kicker { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-family: var(--font-display, sans-serif); font-weight: 900; font-style: italic; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; color: #7ec8e3; }
+  .ck-text { margin: 0 0 14px; font-size: 0.84rem; line-height: 1.45; color: #cfc9c0; }
+  .ck-text a { color: #ece7df; text-underline-offset: 2px; }
   .ck-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .ck-btns button { font: inherit; font-weight: 600; padding: 11px 10px; cursor: pointer; border: 1px solid #ece7df; background: transparent; color: #ece7df; }
-  .ck-btns button:hover { background: #ece7df; color: #111; }
+  /* Mismo peso visual para las dos opciones (AEPD) */
+  .ck-btns button { font: inherit; font-family: var(--font-display, sans-serif); font-weight: 800; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 8px; cursor: pointer; border: 1px solid #ece7df; background: transparent; color: #ece7df; transition: background .15s, color .15s; }
+  .ck-btns button:hover, .ck-btns button:focus-visible { background: #ece7df; color: #0e0e0e; }
 </style>
