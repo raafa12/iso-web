@@ -118,7 +118,7 @@ export const PRESALE = {
   close: "2027-12-31T23:59:59+01:00", // sin cierre: se vende hasta que se acaben las unidades
   shipping: "Envío gratis en Santander",
   // ⬇︎ Único dato que falta: el teléfono del Bizum (9 cifras, con o sin espacios). Vacío = "te lo enviamos por WhatsApp".
-  bizumPhone: "601105483",
+  bizumPhone: "665137428",
   shippingCents: 499, // fuera de Santander, a domicilio
   pickupCents: 399, // fuera de Santander, punto de recogida InPost
   unitsPerItem: 25, // unidades por prenda (tiene que coincidir con supabase/preventa-isolation.sql)
