@@ -28,7 +28,7 @@ export const FICHAS_DROP: Record<string, Pieza[]> = {
   "isolation-not-like-them": [
     { key: "nlt_texto", nombre: "NOT LIKE THEM", donde: "Delante", color: "blanco entero", medida: { peq: "25 cm ancho", gra: "25 cm ancho" } },
     { key: "nlt_ovejas", nombre: "Ovejas", donde: "Espalda", color: "blanco entero", medida: { peq: "29 × 34,8 cm", gra: "29 × 34,8 cm" } },
-    { key: "nlt_logo", nombre: "Logo ISO bajo las ovejas", donde: "Espalda, debajo de las ovejas", color: "blanco entero", medida: { peq: "9 cm ancho (con frase, huecos abiertos)", gra: "9 cm ancho (con frase, huecos abiertos)" } },
+    { key: "nlt_logo", nombre: "Logo ISO bajo las ovejas", donde: "Espalda, debajo de las ovejas", color: "blanco entero", medida: { peq: "10 cm ancho (frase con el grosor de la camiseta, huecos abiertos)", gra: "10 cm ancho (frase con el grosor de la camiseta, huecos abiertos)" } },
   ],
   "isolation-isolate-yourself": [
     pechoISO("blanco"),
