@@ -22,6 +22,35 @@ import { vipLink, vipShort, vipEndsAt, lastCallTargets, sendLastCallOne, sendLas
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
+// Stripe real: saldo (disponible + entrante) y, de todos los movimientos, comisiones, devoluciones y lo pagado al banco
+async function stripeSummary() {
+  const k = (process.env.STRIPE_SECRET_KEY || '').trim();
+  if (!k) return null;
+  const get = (path) => fetch(`https://api.stripe.com/v1/${path}`, { headers: { Authorization: `Bearer ${k}` } }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`stripe ${r.status}`))));
+  try {
+    const bal = await get('balance');
+    const eurSum = (l) => (l || []).filter((x) => x.currency === 'eur').reduce((s, x) => s + x.amount, 0);
+    const out = { available: eurSum(bal.available), pending: eurSum(bal.pending), fees: 0, refunds: 0, payouts: 0, charges: 0 };
+    let after = null;
+    for (let page = 0; page < 20; page++) {
+      const r = await get(`balance_transactions?limit=100${after ? `&starting_after=${after}` : ''}`);
+      for (const t of r.data) {
+        if (t.currency !== 'eur') continue;
+        out.fees += t.fee;
+        if (t.type === 'charge' || t.type === 'payment') out.charges += t.amount;
+        else if (t.type === 'refund' || t.type === 'payment_refund') out.refunds += -t.amount;
+        else if (t.type === 'payout') out.payouts += -t.amount;
+      }
+      if (!r.has_more || !r.data.length) break;
+      after = r.data[r.data.length - 1].id;
+    }
+    return out;
+  } catch (e) {
+    console.error('stripeSummary', e);
+    return null;
+  }
+}
+
 const STATUSES = ['pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'];
 
 export default async (req) => {
@@ -33,15 +62,16 @@ export default async (req) => {
 
   try {
     if (req.method === 'GET') {
-      const [o, s, a, c, m] = await Promise.all([
+      const [o, s, a, c, m, st] = await Promise.all([
         fetch(`${url}/rest/v1/orders?select=*&order=created_at.desc&limit=1000`, { headers }),
         fetch(`${url}/rest/v1/presale_stock?select=product_id,name,initial,stock&order=product_id`, { headers }),
         fetch(`${url}/rest/v1/stock_alerts?select=product_id,product_name,kind,notified_at&limit=5000`, { headers }).catch(() => null),
         fetch(`${url}/rest/v1/classic_stock?select=item,size,stock`, { headers }).catch(() => null),
         fetch(`${url}/rest/v1/cash_moves?select=id,day,concept,who,source,amount_cents&order=day.asc,id.asc`, { headers }).catch(() => null),
+        stripeSummary(),
       ]);
       if (!o.ok) throw new Error(`orders ${o.status}: ${await o.text()}`);
-      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null, cash: m && m.ok ? await m.json() : null });
+      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null, cash: m && m.ok ? await m.json() : null, stripe: st });
     }
 
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);

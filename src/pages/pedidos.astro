@@ -189,7 +189,13 @@ import Layout from '../layouts/Layout.astro';
   .pd-caja-list button { background: none; border: 0; color: var(--muted-light); font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem; }
   .pd-caja-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
   .pd-caja-m { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.45rem; }
-  .pd-caja-m li { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; background: var(--bg); border: 1px solid var(--border); padding: 0.65rem 0.75rem; }
+  .pd-caja-m li { background: var(--bg); border: 1px solid var(--border); padding: 0.65rem 0.75rem; }
+  .pd-caja-m .row { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
+  .pd-caja-stripe { display: grid; gap: 0.2rem; margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed var(--border); font-size: 0.76rem; color: var(--muted-light); }
+  .pd-caja-stripe b { color: var(--white); }
+  .pd-caja-stripe i { font-style: normal; }
+  .pd-caja-stripe .ok { color: #7fd99a; }
+  .pd-caja-stripe .warn { color: #e8d27a; }
   .pd-caja-m b { display: block; font-size: 0.92rem; }
   .pd-caja-m small { display: block; font-size: 0.76rem; color: var(--muted-light); margin-top: 0.1rem; }
   .pd-caja-m strong { font: 800 italic 1.15rem var(--font-display); color: var(--accent); white-space: nowrap; }
@@ -348,6 +354,8 @@ import Layout from '../layouts/Layout.astro';
   let cstock: CStock[] | null = null;
   type Cash = { id: number; day: string; concept: string; who: string | null; source?: string | null; amount_cents: number };
   let cash: Cash[] | null = null;
+  type StripeSum = { available: number; pending: number; fees: number; refunds: number; payouts: number; charges: number };
+  let stripe: StripeSum | null = null;
   let tab: Tab | null = null;
   let filter = 'todos';
   let query = '';
@@ -379,6 +387,7 @@ import Layout from '../layouts/Layout.astro';
     alerts = data.alerts || [];
     cstock = data.classicStock;
     cash = data.cash;
+    stripe = data.stripe || null;
     // Al entrar, se abre la pestaña donde hay trabajo
     if (!tab) tab = count('charge') ? 'cobrar' : count('ship') ? 'enviar' : 'todos';
     render();
@@ -797,9 +806,20 @@ import Layout from '../layouts/Layout.astro';
       const outk = cash.filter((m) => srcOf(m) === k).reduce((s, m) => s + m.amount_cents, 0);
       return { k, inn, outk, left: inn - outk };
     }).filter((r) => r.inn || r.outk);
+    // Tarjeta: lo que de verdad hay en Stripe (le quita comisiones y devoluciones)
+    const sReal = stripe ? stripe.available + stripe.pending : null;
+    const stripeNote = (r: { k: string; left: number }) => {
+      if (r.k !== 'tarjeta' || !stripe || sReal === null) return '';
+      const diff = r.left - sReal;
+      return `<div class="pd-caja-stripe">
+        <span>En Stripe ahora <b>${eur(sReal)}</b> <i>(${eur(stripe.available)} disponible · ${eur(stripe.pending)} entrante)</i></span>
+        <span>Comisiones de Stripe ${eur(stripe.fees)}${stripe.refunds ? ` · devoluciones ${eur(stripe.refunds)}` : ''} · pagado al banco ${eur(stripe.payouts)}</span>
+        <span class="${Math.abs(diff - stripe.fees - stripe.refunds) <= 100 ? 'ok' : 'warn'}">${Math.abs(diff - stripe.fees - stripe.refunds) <= 100 ? '✓ Cuadra' : `Diferencia sin explicar: ${eur(diff - stripe.fees - stripe.refunds)}`}</span>
+      </div>`;
+    };
     const byMethod = `<ul class="pd-caja-m">${rowsM.map((r) => `<li>
-        <div><b>${SRC_LABEL[r.k]}</b><small>Lo tiene: ${HOLDER[r.k] ?? '—'}</small><small>${eur(r.inn)} cobrado${r.outk ? ` − ${eur(r.outk)} ya cobrado` : ''}</small></div>
-        <strong class="${r.left < 0 ? 'neg' : ''}">${eur(r.left)}</strong></li>`).join('')}</ul>`;
+        <div class="row"><div><b>${SRC_LABEL[r.k]}</b><small>Lo tiene: ${HOLDER[r.k] ?? '—'}</small><small>${eur(r.inn)} cobrado${r.outk ? ` − ${eur(r.outk)} ya cobrado` : ''}</small></div>
+        <strong class="${r.left < 0 ? 'neg' : ''}">${eur(r.left)}</strong></div>${stripeNote(r)}</li>`).join('')}</ul>`;
     const fday = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
     const today = new Date().toISOString().slice(0, 10);
     return `<div class="pd-block pd-caja"><h3>Caja</h3>
