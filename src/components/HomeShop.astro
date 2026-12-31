@@ -116,6 +116,8 @@ const BASICS = [
   .hs-img { position: relative; }
   .hs-img .hs-alt { position: absolute; inset: 0; object-fit: cover; opacity: 0; transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
   .hs-img .hs-alt.contain { object-fit: contain; }
+  /* Fotos de modelo (recortadas) sobre el mismo fondo claro que en la página del drop */
+  .hs-img .hs-alt:not(.contain) { background: #e7e6e2; object-position: 50% 100%; }
   /* Solo con ratón: en el móvil se queda la prenda */
   @media (hover: hover) and (pointer: fine) {
     .hs-card:hover .hs-img .hs-alt { opacity: 1; transform: none; }
