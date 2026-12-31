@@ -189,10 +189,10 @@ import Layout from '../layouts/Layout.astro';
   .pd-caja-list button { background: none; border: 0; color: var(--muted-light); font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem; }
   .pd-caja-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
   .pd-caja-m { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.45rem; }
-  .pd-caja-m li { background: var(--bg); border: 1px solid var(--border); padding: 0.65rem 0.75rem; }
+  .pd-block .pd-caja-m li { display: block; background: var(--bg); border: 1px solid var(--border); padding: 0.65rem 0.75rem; }
   .pd-caja-m .row { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; }
   .pd-caja-stripe { display: grid; gap: 0.2rem; margin-top: 0.55rem; padding-top: 0.5rem; border-top: 1px dashed var(--border); font-size: 0.76rem; color: var(--muted-light); }
-  .pd-caja-stripe b { color: var(--white); }
+  .pd-caja-stripe b { display: inline; color: var(--white); font-size: inherit; }
   .pd-caja-stripe i { font-style: normal; }
   .pd-caja-stripe .ok { color: #7fd99a; }
   .pd-caja-stripe .warn { color: #e8d27a; }
