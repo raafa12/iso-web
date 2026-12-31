@@ -36,7 +36,7 @@ const BASICS = [
   <div class="hs-grid four">
     {DROP.map((p) => (
       <a class="hs-card" href={`/drop001?p=${p.id}&portada`} data-stock-id={p.id}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" />
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=5`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" />
           {(() => { const h = hoverOf(p.id); return h && <img class={`hs-alt${h.contain ? " contain" : ""}`} src={h.src} alt="" aria-hidden="true" width="800" height="1000" loading="lazy" decoding="async" style={h.pos ? `object-position:${h.pos}` : undefined} />; })()}
         </span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
@@ -57,7 +57,7 @@ const BASICS = [
   <div class="hs-grid five">
     {BASICS.map((p) => (
       <a class="hs-card light" href={`/coleccion?p=${p.id}&portada`}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" />
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=5`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" />
           {(() => { const h = hoverOf(p.id); return h && <img class={`hs-alt${h.contain ? " contain" : ""}`} src={h.src} alt="" aria-hidden="true" width="800" height="1000" loading="lazy" decoding="async" style={h.pos ? `object-position:${h.pos}` : undefined} />; })()}
         </span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
