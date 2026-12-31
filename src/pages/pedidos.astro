@@ -188,8 +188,12 @@ import Layout from '../layouts/Layout.astro';
   .pd-caja-list em { display: block; font-style: normal; font-size: 0.76rem; color: var(--muted-light); }
   .pd-caja-list button { background: none; border: 0; color: var(--muted-light); font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem; }
   .pd-caja-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
-  .pd-caja-tab { margin-bottom: 0.9rem; }
-  .pd-caja-tab td.neg { color: #ff6b57; }
+  .pd-caja-m { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.45rem; }
+  .pd-caja-m li { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; background: var(--bg); border: 1px solid var(--border); padding: 0.65rem 0.75rem; }
+  .pd-caja-m b { display: block; font-size: 0.92rem; }
+  .pd-caja-m small { display: block; font-size: 0.76rem; color: var(--muted-light); margin-top: 0.1rem; }
+  .pd-caja-m strong { font: 800 italic 1.15rem var(--font-display); color: var(--accent); white-space: nowrap; }
+  .pd-caja-m strong.neg { color: #ff6b57; }
   .pd-caja-add select { background: var(--bg); color: var(--white); border: 1px solid var(--border); padding: 0.55rem 0.6rem; font: inherit; font-size: 0.86rem; }
   .pd-caja-add input { background: var(--bg); color: var(--white); border: 1px solid var(--border); padding: 0.55rem 0.6rem; font: inherit; font-size: 0.86rem; min-width: 0; }
   .pd-caja-add input[name=concept] { grid-column: 1 / -1; }
@@ -793,9 +797,9 @@ import Layout from '../layouts/Layout.astro';
       const outk = cash.filter((m) => srcOf(m) === k).reduce((s, m) => s + m.amount_cents, 0);
       return { k, inn, outk, left: inn - outk };
     }).filter((r) => r.inn || r.outk);
-    const byMethod = `<div class="wrap"><table class="pd-caja-tab"><thead><tr><th>Forma de pago</th><th>Lo tiene</th><th>Cobrado</th><th>Ya cobrado</th><th>Queda</th></tr></thead><tbody>
-      ${rowsM.map((r) => `<tr><td>${SRC_LABEL[r.k]}</td><td>${HOLDER[r.k] ?? '—'}</td><td>${eur(r.inn)}</td><td>${r.outk ? '− ' + eur(r.outk) : '—'}</td><td class="tot${r.left < 0 ? ' neg' : ''}">${eur(r.left)}</td></tr>`).join('')}
-      </tbody></table></div>`;
+    const byMethod = `<ul class="pd-caja-m">${rowsM.map((r) => `<li>
+        <div><b>${SRC_LABEL[r.k]}</b><small>Lo tiene: ${HOLDER[r.k] ?? '—'}</small><small>${eur(r.inn)} cobrado${r.outk ? ` − ${eur(r.outk)} ya cobrado` : ''}</small></div>
+        <strong class="${r.left < 0 ? 'neg' : ''}">${eur(r.left)}</strong></li>`).join('')}</ul>`;
     const fday = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
     const today = new Date().toISOString().slice(0, 10);
     return `<div class="pd-block pd-caja"><h3>Caja</h3>
