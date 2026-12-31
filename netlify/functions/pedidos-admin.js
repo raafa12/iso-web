@@ -33,14 +33,15 @@ export default async (req) => {
 
   try {
     if (req.method === 'GET') {
-      const [o, s, a, c] = await Promise.all([
+      const [o, s, a, c, m] = await Promise.all([
         fetch(`${url}/rest/v1/orders?select=*&order=created_at.desc&limit=1000`, { headers }),
         fetch(`${url}/rest/v1/presale_stock?select=product_id,name,initial,stock&order=product_id`, { headers }),
         fetch(`${url}/rest/v1/stock_alerts?select=product_id,product_name,kind,notified_at&limit=5000`, { headers }).catch(() => null),
         fetch(`${url}/rest/v1/classic_stock?select=item,size,stock`, { headers }).catch(() => null),
+        fetch(`${url}/rest/v1/cash_moves?select=id,day,concept,who,amount_cents&order=day.asc,id.asc`, { headers }).catch(() => null),
       ]);
       if (!o.ok) throw new Error(`orders ${o.status}: ${await o.text()}`);
-      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null });
+      return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null, cash: m && m.ok ? await m.json() : null });
     }
 
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -72,6 +73,26 @@ export default async (req) => {
       });
       if (!r.ok) throw new Error(`classic_stock ${r.status}: ${await r.text()}`);
       return json({ ok: true, row: (await r.json())[0] });
+    }
+
+    // Caja: apuntar o borrar lo que os habéis cobrado
+    if (body.action === 'cash-add') {
+      const concept = String(body.concept || '').trim().slice(0, 120);
+      const who = String(body.who || '').trim().slice(0, 40) || null;
+      const cents = Math.round(Number(String(body.amount).replace(',', '.')) * 100);
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(String(body.day || '')) ? body.day : new Date().toISOString().slice(0, 10);
+      if (!concept) return json({ error: 'Pon un concepto' }, 400);
+      if (!Number.isFinite(cents) || cents <= 0 || cents > 10_000_000) return json({ error: 'Importe no válido' }, 400);
+      const r = await fetch(`${url}/rest/v1/cash_moves`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ day, concept, who, amount_cents: cents }) });
+      if (!r.ok) throw new Error(`cash_moves ${r.status}: ${await r.text()}`);
+      return json({ ok: true, row: (await r.json())[0] });
+    }
+    if (body.action === 'cash-del') {
+      const id = Number(body.id);
+      if (!Number.isInteger(id)) return json({ error: 'Movimiento no válido' }, 400);
+      const r = await fetch(`${url}/rest/v1/cash_moves?id=eq.${id}`, { method: 'DELETE', headers });
+      if (!r.ok) throw new Error(`cash_moves ${r.status}: ${await r.text()}`);
+      return json({ ok: true });
     }
 
     // Unidades del drop que quedan (p. ej. una venta fuera de la web)

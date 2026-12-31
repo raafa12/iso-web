@@ -174,6 +174,25 @@ import Layout from '../layouts/Layout.astro';
   .pd-row-detail .pd-task-more { margin-top: 0.5rem; }
   .pd-more { display: block; width: 100%; margin-top: 0.4rem; background: none; border: 1px dashed var(--border-light); color: var(--white-dim); padding: 0.8rem; font: 600 0.9rem var(--font-body); cursor: pointer; }
 
+  /* Caja */
+  .pd-caja-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.9rem; }
+  .pd-caja-sum div { background: var(--bg); border: 1px solid var(--border); padding: 0.7rem 0.75rem; display: grid; gap: 0.2rem; }
+  .pd-caja-sum span { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-light); }
+  .pd-caja-sum b { font: 800 italic 1.2rem var(--font-display); }
+  .pd-caja-sum b.out { color: var(--white-dim); }
+  .pd-caja-sum .left { border-color: var(--accent); }
+  .pd-caja-sum .left b { color: var(--accent); }
+  .pd-caja-list { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.35rem; }
+  .pd-caja-list li { display: grid; grid-template-columns: 3.4rem 1fr auto auto; gap: 0.6rem; align-items: center; font-size: 0.86rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+  .pd-caja-list small { color: var(--muted-light); }
+  .pd-caja-list em { display: block; font-style: normal; font-size: 0.76rem; color: var(--muted-light); }
+  .pd-caja-list button { background: none; border: 0; color: var(--muted-light); font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem; }
+  .pd-caja-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+  .pd-caja-add input { background: var(--bg); color: var(--white); border: 1px solid var(--border); padding: 0.55rem 0.6rem; font: inherit; font-size: 0.86rem; min-width: 0; }
+  .pd-caja-add input[name=concept] { grid-column: 1 / -1; }
+  .pd-caja-add .pd-btn { grid-column: 1 / -1; }
+  @media (max-width: 420px) { .pd-caja-sum { grid-template-columns: 1fr 1fr; } .pd-caja-sum .left { grid-column: 1 / -1; } }
+
   /* Números */
   .pd-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 1.25rem; }
   .pd-stat { background: var(--surface2); border: 1px solid var(--border); padding: 0.9rem 1rem; }
@@ -320,6 +339,8 @@ import Layout from '../layouts/Layout.astro';
   let stock: Stock[] = [];
   let alerts: Alert[] = [];
   let cstock: CStock[] | null = null;
+  type Cash = { id: number; day: string; concept: string; who: string | null; amount_cents: number };
+  let cash: Cash[] | null = null;
   let tab: Tab | null = null;
   let filter = 'todos';
   let query = '';
@@ -350,6 +371,7 @@ import Layout from '../layouts/Layout.astro';
     stock = data.stock;
     alerts = data.alerts || [];
     cstock = data.classicStock;
+    cash = data.cash;
     // Al entrar, se abre la pestaña donde hay trabajo
     if (!tab) tab = count('charge') ? 'cobrar' : count('ship') ? 'enviar' : 'todos';
     render();
@@ -749,7 +771,43 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + dtfBlock() + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
+    return stats + cajaBlock(sum(paid)) + dtfBlock() + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
+  }
+
+  // Caja: cobrado en la web − lo que ya os habéis cobrado (repartido) = lo que queda guardado
+  function cajaBlock(cobrado: number) {
+    if (cash === null) return `<div class="pd-block"><h3>Caja</h3><p style="font-size:.88rem;color:var(--muted-light)">Falta crear la tabla: ejecuta <b>supabase/caja.sql</b> en Supabase.</p></div>`;
+    const out = cash.reduce((s, m) => s + m.amount_cents, 0);
+    const left = cobrado - out;
+    const fday = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    const today = new Date().toISOString().slice(0, 10);
+    return `<div class="pd-block pd-caja"><h3>Caja</h3>
+      <div class="pd-caja-sum">
+        <div><span>Cobrado en la web</span><b>${eur(cobrado)}</b></div>
+        <div><span>Ya cobrado por vosotros</span><b class="out">− ${eur(out)}</b></div>
+        <div class="left"><span>En caja</span><b>${eur(left)}</b></div>
+      </div>
+      ${cash.length ? `<ul class="pd-caja-list">${cash.map((m) => `<li><small>${fday(m.day)}</small><div><b>${esc(m.concept)}</b>${m.who ? `<em>${esc(m.who)}</em>` : ''}</div><strong>${eur(m.amount_cents)}</strong><button type="button" data-cashdel="${m.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>` : ''}
+      <form class="pd-caja-add" data-cashform>
+        <input name="concept" placeholder="Concepto (p. ej. Bizum semana 2)" required />
+        <input name="who" placeholder="Quién" list="pd-socios" />
+        <datalist id="pd-socios"><option value="Rafa"><option value="Mario"><option value="Rodrigo"></datalist>
+        <input name="amount" inputmode="decimal" placeholder="Importe €" required />
+        <input name="day" type="date" value="${today}" />
+        <button type="submit" class="pd-btn">Apuntar</button>
+      </form>
+    </div>`;
+  }
+  async function cashAdd(f: HTMLFormElement) {
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    try { await api('POST', { action: 'cash-add', ...d }); toast('Apuntado'); await load(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Error', true); }
+  }
+  async function cashDel(b: HTMLButtonElement) {
+    const m = cash?.find((x) => String(x.id) === b.dataset.cashdel);
+    if (!m || !confirm(`¿Borrar «${m.concept}» (${eur(m.amount_cents)})?`)) return;
+    try { await api('POST', { action: 'cash-del', id: m.id }); toast('Borrado'); await load(); }
+    catch (e) { toast(e instanceof Error ? e.message : 'Error', true); }
   }
 
   const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -899,6 +957,10 @@ import Layout from '../layouts/Layout.astro';
     if (!(e.target as HTMLElement).closest('[data-dtfcopy]')) return;
     navigator.clipboard.writeText(dtfText()).then(() => toast('Copiado: pégamelo en el chat'), () => toast('No se pudo copiar', true));
   });
+  document.addEventListener('submit', (e) => {
+    const f = (e.target as HTMLElement).closest<HTMLFormElement>('[data-cashform]');
+    if (f) { e.preventDefault(); cashAdd(f); }
+  });
   document.addEventListener('change', (e) => {
     const inp = (e.target as HTMLElement).closest<HTMLInputElement>('[data-cs]');
     if (inp) saveCStock(inp);
@@ -914,6 +976,8 @@ import Layout from '../layouts/Layout.astro';
     const chip = t.closest<HTMLButtonElement>('[data-filter]');
     if (chip) { filter = chip.dataset.filter!; shown = PAGE; render(); return; }
     if (t.closest('[data-more]')) { shown += PAGE; renderRows(); return; }
+    const cd = t.closest<HTMLButtonElement>('[data-cashdel]');
+    if (cd) { cashDel(cd); return; }
     const al = t.closest<HTMLButtonElement>('[data-alert]');
     if (al) { sendAlerts(al); return; }
     const w = t.closest<HTMLButtonElement>('[data-wipe]');
