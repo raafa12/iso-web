@@ -1,24 +1,25 @@
-// Plazo de entrega de la web: preparación bajo pedido + Correos = 3–5 días laborables
-// (sin fines de semana ni festivos nacionales). Mismo plazo para el drop y la colección.
-// (El correo de "enviado" calcula los 2 días laborables de Correos en netlify/lib/order-mail.js)
-export const ETA_MIN = 3;
-export const ETA_MAX = 5;
-const HOLIDAYS = ["12-25", "01-01", "01-06", "05-01", "08-15", "10-12", "11-01", "12-06", "12-08"];
-const md = (d: Date) => `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-export function addWorkDays(from: Date, n: number): Date {
-  const d = new Date(from);
-  while (n > 0) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() === 0 || d.getDay() === 6 || HOLIDAYS.includes(md(d))) continue;
-    n--;
-  }
-  return d;
+// Plazo de entrega que se enseña al elegir talla (y color en los básicos), y en el carrito.
+// Hasta REYES_UNTIL, las combinaciones de REYES llegan antes de Reyes; el resto, en 5 a 7 días.
+// Misma tabla en netlify/lib/order-mail.js (correo de pedido recibido): si cambias una, cambia la otra.
+export const REYES_UNTIL = Date.parse("2027-01-05T00:00:00+01:00");
+const SL = ["S", "M", "L", "XL"];
+const REYES: Record<string, string[]> = {
+  drop: SL, // todo el drop (camisetas y sudadera)
+  "iso-classic-tee-black": SL,
+  "iso-classic-tee-white": SL,
+  "iso-classic-tee-grey": ["M"],
+  "iso-classic-hoodie-black": SL,
+  "iso-classic-hoodie-grey": ["M", "L", "XL"],
+};
+export const ETA_REYES = "Te llega antes de Reyes, antes del miércoles 6 de enero";
+export const ETA_NORMAL = "Te llega en 5 a 7 días";
+
+const base = (id: string) => id.replace(/-mono$/, "");
+export function arrivesBeforeReyes(id: string, size: string, now = Date.now()): boolean {
+  if (now >= REYES_UNTIL) return false;
+  const key = base(id).startsWith("isolation-") ? "drop" : base(id);
+  return (REYES[key] ?? []).includes(size);
 }
-const MONTH = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const DOW = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-// "entre el mar 30 dic y el lun 4 ene"
-export function etaRange(now = new Date()) {
-  const a = addWorkDays(now, ETA_MIN), b = addWorkDays(now, ETA_MAX);
-  const f = (d: Date) => `${DOW[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`;
-  return { from: a, to: b, text: `entre el ${f(a)} y el ${f(b)}` };
+export function etaText(id: string, size: string, now = Date.now()): string {
+  return arrivesBeforeReyes(id, size, now) ? ETA_REYES : ETA_NORMAL;
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useClassicsOpen } from "./useClassics";
 import SheetCart from "./SheetCart";
 import { SizeGuideInline, guideKindOf } from "./SizeGuide.tsx";
-import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee, classicSizeXmas } from "../lib/shop";
+import { STRIPE_ENABLED, canBuy, eur, isClassic, isClassicTee } from "../lib/shop";
 import { useClassicStock } from "../lib/classicStock";
 import BuyNow from "./BuyNow";
 import ShareWhatsApp from "./ShareWhatsApp";
@@ -417,10 +417,6 @@ export default function CollectionReact({
                     );
                   })}
                 </div>
-                {(() => {
-                  const x = size && isClassic(item.id) ? classicSizeXmas(item.id, size) : null;
-                  return x && <p className={`ps-size-xmas${x.early ? " on" : ""}`} aria-live="polite">{x.text}</p>;
-                })()}
                 <SizeGuideInline key={item.id} kind={guideKindOf(item.id)} />
               </div>
 
@@ -433,7 +429,7 @@ export default function CollectionReact({
                 </div>
               </div>
 
-              {canBuy(item.id) && <EtaLine />}
+              {canBuy(item.id) && <EtaLine id={item.id} size={size} />}
 
               {!canBuy(item.id) ? (
                 <>

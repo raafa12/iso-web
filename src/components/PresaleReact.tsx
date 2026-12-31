@@ -481,7 +481,7 @@ export default function PresaleReact({ items, opensAt, closesAt, shippingCents, 
                 </div>
               </div>
 
-              {phase === "open" && !soldOut && <EtaLine />}
+              {phase === "open" && !soldOut && <EtaLine id={item.id} size={size} />}
 
               {phase === "open" && size && !soldOut ? (
                 <BuyNow

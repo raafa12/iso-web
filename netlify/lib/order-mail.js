@@ -14,6 +14,16 @@ const XMAS_EARLY = {
 };
 const classicEarly = (id = '', size = '') =>
   (XMAS_EARLY[id.replace('iso-classic-', '').replace(/-mono$/, '')] || []).includes(size);
+// Misma tabla que src/lib/eta.ts
+const REYES_UNTIL = Date.parse('2027-01-05T00:00:00+01:00');
+const SL = ['S', 'M', 'L', 'XL'];
+const REYES = { drop: SL, 'iso-classic-tee-black': SL, 'iso-classic-tee-white': SL, 'iso-classic-tee-grey': ['M'], 'iso-classic-hoodie-black': SL, 'iso-classic-hoodie-grey': ['M', 'L', 'XL'] };
+function beforeReyes(id = '', size = '', now = Date.now()) {
+  if (now >= REYES_UNTIL) return false;
+  const b = String(id).replace(/-mono$/, '');
+  return (REYES[b.startsWith('isolation-') ? 'drop' : b] || []).includes(size);
+}
+
 export function etaText(order, now = Date.now()) {
   const items = order.items || [];
   const sant = deliveryOf(order) === 'mano' || deliveryOf(order) === 'recogida';
@@ -24,8 +34,10 @@ export function etaText(order, now = Date.now()) {
   const late = cl.filter((it) => (typeof it.early === 'boolean' ? !it.early : !classicEarly(it.product_id, it.size)));
   const early = cl.length - late.length;
   // 23 dic 2026: el drop deja de prometer Navidad; sus prendas van como los básicos bajo pedido ("en unos días")
-  // Desde el 24 dic 2026: mismo plazo para todo, 3–5 días laborables (igual que la web, src/lib/eta.ts)
-  if (now >= Date.parse('2026-12-24T00:00:00+01:00')) return 'Lo preparamos bajo pedido y te llega en 3–5 días laborables.';
+  // Desde el 31 dic 2026: igual que la web (src/lib/eta.ts): antes de Reyes si todo lo del pedido llega antes; si no, 5 a 7 días
+  if (now >= Date.parse('2026-12-24T00:00:00+01:00')) return items.length && items.every((it) => beforeReyes(it.product_id, it.size, now))
+    ? 'Te llega antes de Reyes, antes del miércoles 6 de enero.'
+    : 'Lo preparamos bajo pedido y te llega en 5 a 7 días.';
   if (!inTime || !early) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];
   parts.push(late.length || drop ? 'Las básicas en stock te llegan antes de Navidad.' : 'Tu pedido te llega antes de Navidad.');

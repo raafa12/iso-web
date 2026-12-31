@@ -426,7 +426,7 @@ export default function CartDrawerReact() {
               {teeUnits % 2 === 1 && (
                 <p className="cart-pack-hint">Añade otra camiseta básica y te llevas las 2 por <b>35 €</b>.</p>
               )}
-              {cart.length > 0 ? <EtaLine compact /> : <p className="cart-shipping-note">Envío gratis en Santander.</p>}
+              {cart.length > 0 ? <EtaLine compact items={cart.map((i) => ({ id: i.id, size: i.size }))} /> : <p className="cart-shipping-note">Envío gratis en Santander.</p>}
               {cart.length > 0 && (
                 <div className="cart-paybtns">
                   <PayButtons
