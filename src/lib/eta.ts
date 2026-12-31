@@ -11,8 +11,8 @@ const REYES: Record<string, string[]> = {
   "iso-classic-hoodie-black": SL,
   "iso-classic-hoodie-grey": ["M", "L", "XL"],
 };
-export const ETA_REYES = "Te llega antes de Reyes, antes del miércoles 6 de enero";
-export const ETA_NORMAL = "Te llega en 5 a 7 días";
+export const ETA_REYES = "Te llega antes de Reyes en Santander, antes del miércoles 6 de enero";
+export const ETA_NORMAL = "Te llega de 5 a 7 días en Santander";
 
 const base = (id: string) => id.replace(/-mono$/, "");
 export function arrivesBeforeReyes(id: string, size: string, now = Date.now()): boolean {

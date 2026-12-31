@@ -35,9 +35,11 @@ export function etaText(order, now = Date.now()) {
   const early = cl.length - late.length;
   // 23 dic 2026: el drop deja de prometer Navidad; sus prendas van como los básicos bajo pedido ("en unos días")
   // Desde el 31 dic 2026: igual que la web (src/lib/eta.ts): antes de Reyes si todo lo del pedido llega antes; si no, 5 a 7 días
-  if (now >= Date.parse('2026-12-24T00:00:00+01:00')) return items.length && items.every((it) => beforeReyes(it.product_id, it.size, now))
-    ? 'Te llega antes de Reyes, antes del miércoles 6 de enero.'
-    : 'Lo preparamos bajo pedido y te llega en 5 a 7 días.';
+  if (now >= Date.parse('2026-12-24T00:00:00+01:00')) {
+    const reyes = items.length && items.every((it) => beforeReyes(it.product_id, it.size, now));
+    if (sant) return reyes ? 'Te llega antes de Reyes, antes del miércoles 6 de enero.' : 'Lo preparamos bajo pedido y te llega de 5 a 7 días.';
+    return reyes ? 'Lo preparamos para que salga antes de Reyes.' : 'Lo preparamos bajo pedido y te llega en unos 5 a 7 días.';
+  }
   if (!inTime || !early) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];
   parts.push(late.length || drop ? 'Las básicas en stock te llegan antes de Navidad.' : 'Tu pedido te llega antes de Navidad.');
