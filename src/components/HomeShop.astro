@@ -1,6 +1,18 @@
 ---
 // Portada, debajo del hero: lo que queda del drop (con las unidades en directo) y los básicos.
 // Todas las prendas salen sobre la misma camiseta/sudadera (public/home/vit-*.webp).
+// Al pasar el ratón (solo en ordenador) sale la foto con modelo de src/data/fotos.ts;
+// la Drip Hoodie no tiene modelo y enseña la espalda.
+import { FOTOS } from "../data/fotos";
+const HOVER_OVERRIDE: Record<string, { src: string; contain?: boolean }> = {
+  "isolation-drip-hoodie": { src: "/drop/drip-hoodie-back.webp?v=4", contain: true },
+};
+const hoverOf = (id: string) => {
+  if (HOVER_OVERRIDE[id]) return HOVER_OVERRIDE[id];
+  const list = FOTOS[id] ?? [];
+  const f = list.find((x) => x.hover) ?? list.find((x) => x.cover) ?? list[0];
+  return f ? { src: f.src, pos: f.pos } : null;
+};
 const DROP = [
   { id: "isolation-not-like-them", name: "Not Like Them", kind: "Camiseta", price: "24,99 €" },
   { id: "isolation-isolate-yourself", name: "Isolate Yourself", kind: "Camiseta", price: "24,99 €" },
@@ -24,7 +36,9 @@ const BASICS = [
   <div class="hs-grid four">
     {DROP.map((p) => (
       <a class="hs-card" href={`/drop001?p=${p.id}&portada`} data-stock-id={p.id}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={p.name} width="800" height="1000" loading="lazy" decoding="async" />
+          {(() => { const h = hoverOf(p.id); return h && <img class={`hs-alt${h.contain ? " contain" : ""}`} src={h.src} alt="" aria-hidden="true" width="800" height="1000" loading="lazy" decoding="async" style={h.pos ? `object-position:${h.pos}` : undefined} />; })()}
+        </span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
         <span class="hs-stock"><span class="hs-dot"></span><span data-stock-text>Unidades limitadas</span></span>
         <span class="hs-bar"><i data-stock-bar></i></span>
@@ -43,7 +57,9 @@ const BASICS = [
   <div class="hs-grid five">
     {BASICS.map((p) => (
       <a class="hs-card light" href={`/coleccion?p=${p.id}&portada`}>
-        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" /></span>
+        <span class="hs-img"><img src={`/home/vit-${p.id}.webp?v=4`} alt={`${p.name} ${p.color}`} width="800" height="1000" loading="lazy" decoding="async" />
+          {(() => { const h = hoverOf(p.id); return h && <img class={`hs-alt${h.contain ? " contain" : ""}`} src={h.src} alt="" aria-hidden="true" width="800" height="1000" loading="lazy" decoding="async" style={h.pos ? `object-position:${h.pos}` : undefined} />; })()}
+        </span>
         <span class="hs-row"><b>{p.name}</b><span class="hs-price">{p.price}</span></span>
       </a>
     ))}
@@ -97,6 +113,17 @@ const BASICS = [
   .hs-card.light .hs-img { background: #e9e7e2; border-color: transparent; }
   .hs-img img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
   .hs-card:hover .hs-img img { transform: translateY(-6px) scale(1.03); }
+  .hs-img { position: relative; }
+  .hs-img .hs-alt { position: absolute; inset: 0; object-fit: cover; opacity: 0; transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hs-img .hs-alt.contain { object-fit: contain; }
+  /* Solo con ratón: en el móvil se queda la prenda */
+  @media (hover: hover) and (pointer: fine) {
+    .hs-card:hover .hs-img .hs-alt { opacity: 1; transform: none; }
+    /* las fotos de modelo están recortadas (fondo transparente): se esconde la prenda de debajo */
+    .hs-img img:not(.hs-alt) { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
+    .hs-card:hover .hs-img img:not(.hs-alt) { opacity: 0; }
+  }
+  @media (hover: none) { .hs-img .hs-alt { display: none; } }
   .hs-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-top: 0.45rem; }
   .hs-row b { font: 800 italic 1.02rem var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
   .hs-price { font: 800 italic 0.98rem var(--font-display); color: var(--accent); white-space: nowrap; }
