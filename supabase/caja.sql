@@ -11,13 +11,6 @@ create table if not exists public.cash_moves (
 );
 alter table public.cash_moves enable row level security;
 
--- Lo cobrado el 16 dic 2026 (Tricount)
-insert into public.cash_moves (day, concept, who, amount_cents)
-select * from (values
-  (date '2026-12-16', 'Contrarreembolso 48 h del drop + Peña', 'Mario', 11897),
-  (date '2026-12-16', 'Tarjeta 48 h del drop', 'Rafa', 72992),
-  (date '2026-12-16', 'Bizum 48 h del drop', 'Mario', 27388)
-) as v(day, concept, who, amount_cents)
-where not exists (select 1 from public.cash_moves);
+-- Los movimientos se apuntan desde /pedidos (Números → Caja); no se guardan importes en el repo (es público).
 
 select day, concept, who, amount_cents / 100.0 as euros from public.cash_moves order by day, id;
