@@ -31,3 +31,5 @@
 .eta-line.compact { border: 0; padding: 0; margin: 0.55rem 0 0.9rem; font-size: 0.8rem; align-items: center; }
 .eta-line.compact svg { width: 16px; height: 16px; margin: 0; }
 .eta-line.compact em { display: block; font-style: normal; color: #8a857e; font-size: 0.74rem; margin-top: 0.1rem; }
+
+.eta-line.compact small { display: block; font-size: 0.74rem; color: #8a857e; margin-top: 0.1rem; }

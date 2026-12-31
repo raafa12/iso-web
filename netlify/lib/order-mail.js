@@ -38,7 +38,7 @@ export function etaText(order, now = Date.now()) {
   if (now >= Date.parse('2026-12-24T00:00:00+01:00')) {
     const reyes = items.length && items.every((it) => beforeReyes(it.product_id, it.size, now));
     if (sant) return reyes ? 'Te llega antes de Reyes, antes del miércoles 6 de enero.' : 'Lo preparamos bajo pedido y te llega de 5 a 7 días.';
-    return reyes ? 'Lo preparamos para que salga antes de Reyes.' : 'Lo preparamos bajo pedido y te llega en unos 5 a 7 días.';
+    return 'Lo preparamos bajo pedido y te llega de 5 a 7 días.';
   }
   if (!inTime || !early) return late.length ? 'Lo preparamos y sale a partir del 28 de diciembre.' : 'Lo preparamos y te llega en unos días.';
   const parts = [];

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { arrivesBeforeReyes, ETA_REYES, ETA_NORMAL } from "../lib/eta";
+import { arrivesBeforeReyes, ETA_REYES, ETA_NORMAL, ETA_FUERA } from "../lib/eta";
 import "./delivery.css";
 // Ficha: plazo solo cuando ya hay talla elegida (el color va en el id de la prenda).
 // Carrito (compact): antes de Reyes solo si todo lo que lleva llega antes de Reyes.
@@ -17,6 +17,7 @@ export default function EtaLine({ id, size, items, compact = false }: { id?: str
       </svg>
       <span>
         <b>{reyes ? ETA_REYES : ETA_NORMAL}</b>
+        {reyes && <small>{ETA_FUERA}</small>}
         {compact && <em>Envío gratis en Santander</em>}
       </span>
     </p>
