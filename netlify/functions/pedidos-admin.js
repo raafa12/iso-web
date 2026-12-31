@@ -38,7 +38,7 @@ export default async (req) => {
         fetch(`${url}/rest/v1/presale_stock?select=product_id,name,initial,stock&order=product_id`, { headers }),
         fetch(`${url}/rest/v1/stock_alerts?select=product_id,product_name,kind,notified_at&limit=5000`, { headers }).catch(() => null),
         fetch(`${url}/rest/v1/classic_stock?select=item,size,stock`, { headers }).catch(() => null),
-        fetch(`${url}/rest/v1/cash_moves?select=id,day,concept,who,amount_cents&order=day.asc,id.asc`, { headers }).catch(() => null),
+        fetch(`${url}/rest/v1/cash_moves?select=id,day,concept,who,source,amount_cents&order=day.asc,id.asc`, { headers }).catch(() => null),
       ]);
       if (!o.ok) throw new Error(`orders ${o.status}: ${await o.text()}`);
       return json({ orders: await o.json(), stock: s.ok ? await s.json() : [], alerts: a && a.ok ? await a.json() : [], classicStock: c && c.ok ? await c.json() : null, cash: m && m.ok ? await m.json() : null });
@@ -81,9 +81,10 @@ export default async (req) => {
       const who = String(body.who || '').trim().slice(0, 40) || null;
       const cents = Math.round(Number(String(body.amount).replace(',', '.')) * 100);
       const day = /^\d{4}-\d{2}-\d{2}$/.test(String(body.day || '')) ? body.day : new Date().toISOString().slice(0, 10);
+      const source = ['bizum', 'tarjeta', 'contrarreembolso', 'otro'].includes(body.source) ? body.source : 'otro';
       if (!concept) return json({ error: 'Pon un concepto' }, 400);
       if (!Number.isFinite(cents) || cents <= 0 || cents > 10_000_000) return json({ error: 'Importe no válido' }, 400);
-      const r = await fetch(`${url}/rest/v1/cash_moves`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ day, concept, who, amount_cents: cents }) });
+      const r = await fetch(`${url}/rest/v1/cash_moves`, { method: 'POST', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ day, concept, who, source, amount_cents: cents }) });
       if (!r.ok) throw new Error(`cash_moves ${r.status}: ${await r.text()}`);
       return json({ ok: true, row: (await r.json())[0] });
     }

@@ -9,6 +9,7 @@ create table if not exists public.cash_moves (
   amount_cents integer not null check (amount_cents > 0),
   created_at timestamptz not null default now()
 );
+alter table public.cash_moves add column if not exists source text; -- de dónde sale: bizum, tarjeta, contrarreembolso u otro
 alter table public.cash_moves enable row level security;
 
 -- Los movimientos se apuntan desde /pedidos (Números → Caja); no se guardan importes en el repo (es público).

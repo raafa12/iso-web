@@ -188,6 +188,9 @@ import Layout from '../layouts/Layout.astro';
   .pd-caja-list em { display: block; font-style: normal; font-size: 0.76rem; color: var(--muted-light); }
   .pd-caja-list button { background: none; border: 0; color: var(--muted-light); font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem; }
   .pd-caja-add { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+  .pd-caja-tab { margin-bottom: 0.9rem; }
+  .pd-caja-tab td.neg { color: #ff6b57; }
+  .pd-caja-add select { background: var(--bg); color: var(--white); border: 1px solid var(--border); padding: 0.55rem 0.6rem; font: inherit; font-size: 0.86rem; }
   .pd-caja-add input { background: var(--bg); color: var(--white); border: 1px solid var(--border); padding: 0.55rem 0.6rem; font: inherit; font-size: 0.86rem; min-width: 0; }
   .pd-caja-add input[name=concept] { grid-column: 1 / -1; }
   .pd-caja-add .pd-btn { grid-column: 1 / -1; }
@@ -339,7 +342,7 @@ import Layout from '../layouts/Layout.astro';
   let stock: Stock[] = [];
   let alerts: Alert[] = [];
   let cstock: CStock[] | null = null;
-  type Cash = { id: number; day: string; concept: string; who: string | null; amount_cents: number };
+  type Cash = { id: number; day: string; concept: string; who: string | null; source?: string | null; amount_cents: number };
   let cash: Cash[] | null = null;
   let tab: Tab | null = null;
   let filter = 'todos';
@@ -771,14 +774,28 @@ import Layout from '../layouts/Layout.astro';
            <p style="margin-top:.7rem;font-size:.82rem;color:var(--muted-light)">Drop: quién quiere cada prenda. Clásicos: cuando vuelvas a ponerlos a la venta, pulsa el botón y les llega el correo.</p>`
         : '<p style="font-size:.88rem;color:var(--muted-light)">Todavía nadie ha pedido aviso de una prenda.</p>'
     }</div>`;
-    return stats + cajaBlock(sum(paid)) + dtfBlock() + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
+    return stats + cajaBlock(paid) + dtfBlock() + byPay + tally + ctally + cstockBlock() + avisos + legend + reset;
   }
 
   // Caja: cobrado en la web − lo que ya os habéis cobrado (repartido) = lo que queda guardado
-  function cajaBlock(cobrado: number) {
+  // Quién tiene el dinero de cada forma de pago (cámbialo aquí si cambia)
+  const HOLDER: Record<string, string> = { tarjeta: 'Stripe', bizum: 'Mario', contrarreembolso: 'Efectivo', paypal: 'PayPal' };
+  const SRC_LABEL: Record<string, string> = { tarjeta: 'Tarjeta / Apple Pay', bizum: 'Bizum', contrarreembolso: 'Contrarreembolso', paypal: 'PayPal', otro: 'Otro' };
+  function cajaBlock(paidOrders: Order[]) {
+    const cobrado = paidOrders.reduce((s, o) => s + o.total_cents, 0);
     if (cash === null) return `<div class="pd-block"><h3>Caja</h3><p style="font-size:.88rem;color:var(--muted-light)">Falta crear la tabla: ejecuta <b>supabase/caja.sql</b> en Supabase.</p></div>`;
     const out = cash.reduce((s, m) => s + m.amount_cents, 0);
     const left = cobrado - out;
+    const srcOf = (m: Cash) => m.source || (/tarjeta/i.test(m.concept) ? 'tarjeta' : /bizum/i.test(m.concept) ? 'bizum' : /contra/i.test(m.concept) ? 'contrarreembolso' : 'otro');
+    const methods = ['tarjeta', 'bizum', 'contrarreembolso', 'paypal', 'otro'];
+    const rowsM = methods.map((k) => {
+      const inn = paidOrders.filter((o) => (k === 'otro' ? !['tarjeta', 'bizum', 'contrarreembolso', 'paypal'].includes(o.payment) : o.payment === k)).reduce((s, o) => s + o.total_cents, 0);
+      const outk = cash.filter((m) => srcOf(m) === k).reduce((s, m) => s + m.amount_cents, 0);
+      return { k, inn, outk, left: inn - outk };
+    }).filter((r) => r.inn || r.outk);
+    const byMethod = `<div class="wrap"><table class="pd-caja-tab"><thead><tr><th>Forma de pago</th><th>Lo tiene</th><th>Cobrado</th><th>Ya cobrado</th><th>Queda</th></tr></thead><tbody>
+      ${rowsM.map((r) => `<tr><td>${SRC_LABEL[r.k]}</td><td>${HOLDER[r.k] ?? '—'}</td><td>${eur(r.inn)}</td><td>${r.outk ? '− ' + eur(r.outk) : '—'}</td><td class="tot${r.left < 0 ? ' neg' : ''}">${eur(r.left)}</td></tr>`).join('')}
+      </tbody></table></div>`;
     const fday = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
     const today = new Date().toISOString().slice(0, 10);
     return `<div class="pd-block pd-caja"><h3>Caja</h3>
@@ -787,12 +804,14 @@ import Layout from '../layouts/Layout.astro';
         <div><span>Ya cobrado por vosotros</span><b class="out">− ${eur(out)}</b></div>
         <div class="left"><span>En caja</span><b>${eur(left)}</b></div>
       </div>
-      ${cash.length ? `<ul class="pd-caja-list">${cash.map((m) => `<li><small>${fday(m.day)}</small><div><b>${esc(m.concept)}</b>${m.who ? `<em>${esc(m.who)}</em>` : ''}</div><strong>${eur(m.amount_cents)}</strong><button type="button" data-cashdel="${m.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>` : ''}
+      ${byMethod}
+      ${cash.length ? `<ul class="pd-caja-list">${cash.map((m) => `<li><small>${fday(m.day)}</small><div><b>${esc(m.concept)}</b><em>${SRC_LABEL[srcOf(m)]}${m.who ? ' · ' + esc(m.who) : ''}</em></div><strong>${eur(m.amount_cents)}</strong><button type="button" data-cashdel="${m.id}" aria-label="Borrar">×</button></li>`).join('')}</ul>` : ''}
       <form class="pd-caja-add" data-cashform>
         <input name="concept" placeholder="Concepto (p. ej. Bizum semana 2)" required />
         <input name="who" placeholder="Quién" list="pd-socios" />
         <datalist id="pd-socios"><option value="Rafa"><option value="Mario"><option value="Rodrigo"></datalist>
         <input name="amount" inputmode="decimal" placeholder="Importe €" required />
+        <select name="source" required><option value="bizum">De Bizum</option><option value="tarjeta">De tarjeta (Stripe)</option><option value="contrarreembolso">De contrarreembolso</option><option value="otro">Otro</option></select>
         <input name="day" type="date" value="${today}" />
         <button type="submit" class="pd-btn">Apuntar</button>
       </form>
