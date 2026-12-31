@@ -808,13 +808,21 @@ import Layout from '../layouts/Layout.astro';
     }).filter((r) => r.inn || r.outk);
     // Tarjeta: lo que de verdad hay en Stripe (le quita comisiones y devoluciones)
     const sReal = stripe ? stripe.available + stripe.pending : null;
-    const stripeNote = (r: { k: string; left: number }) => {
+    const stripeNote = (r: { k: string; inn: number; outk: number; left: number }) => {
       if (r.k !== 'tarjeta' || !stripe || sReal === null) return '';
-      const diff = r.left - sReal;
+      // Diferencia entre lo que dice la web y lo que hay en Stripe, explicada por partes
+      const net = stripe.charges - stripe.refunds; // lo cobrado de verdad (las devoluciones son de pedidos cancelados, que la web ya no cuenta)
+      const dSales = r.inn - net; // ventas: web − Stripe
+      const dPay = r.outk - stripe.payouts; // apuntado en caja − pagado al banco de verdad
+      const rest = r.left - sReal - stripe.fees - dSales; // lo que no explica nada de lo anterior (≈ dPay)
+      const ok = Math.abs(dSales) <= 100 && Math.abs(dPay) <= 100;
       return `<div class="pd-caja-stripe">
         <span>En Stripe ahora <b>${eur(sReal)}</b> <i>(${eur(stripe.available)} disponible · ${eur(stripe.pending)} entrante)</i></span>
-        <span>Comisiones de Stripe ${eur(stripe.fees)}${stripe.refunds ? ` · devoluciones ${eur(stripe.refunds)}` : ''} · pagado al banco ${eur(stripe.payouts)}</span>
-        <span class="${Math.abs(diff - stripe.fees - stripe.refunds) <= 100 ? 'ok' : 'warn'}">${Math.abs(diff - stripe.fees - stripe.refunds) <= 100 ? '✓ Cuadra' : `Diferencia sin explicar: ${eur(diff - stripe.fees - stripe.refunds)}`}</span>
+        <span>De ${eur(r.left)} a ${eur(sReal)} van ${eur(r.left - sReal)}:</span>
+        <span>· ${eur(stripe.fees)} de comisiones de Stripe</span>
+        <span>· ${eur(dSales)} de ventas: la web cuenta ${eur(r.inn)} y Stripe cobró ${eur(net)}${stripe.refunds ? ` (${eur(stripe.charges)} − ${eur(stripe.refunds)} devueltos)` : ''}</span>
+        <span>· ${eur(rest)} de pagos al banco: apuntado ${eur(r.outk)}, pagado de verdad ${eur(stripe.payouts)}</span>
+        <span class="${ok ? 'ok' : 'warn'}">${ok ? '✓ Cuadra (solo comisiones y céntimos)' : 'Revisa las ventas o los pagos al banco: hay más de 1 € de diferencia'}</span>
       </div>`;
     };
     const byMethod = `<ul class="pd-caja-m">${rowsM.map((r) => `<li>
